@@ -1,23 +1,40 @@
 # 🛠️ Documentação Técnica - Gerador Multi-Modelo de Currículos
 
-Documentação voltada para desenvolvedores sobre a arquitetura, estrutura de templates, fontes de dados e execução do gerador.
+Documentação voltada para desenvolvedores sobre a arquitetura modular, padrões de projeto, estrutura de templates, fontes de dados e opções de execução via CLI.
 
 ---
 
-## 🏗️ Arquitetura e Estrutura de Arquivos
+## 🏗️ Arquitetura e Estrutura de Diretórios
+
+O projeto adota uma arquitetura em camadas modular com separação clara de responsabilidades (Single Responsibility Principle):
 
 ```text
 cvs/
-├── README.md                     # Documentação funcional para o usuário final
-├── TECHNICAL_README.md           # Documentação técnica e guia de desenvolvimento
-├── dados_cv.json                 # Fonte de dados centralizada do currículo (JSON Schema)
-├── gerar_word.py                 # Engine Python para geração dinâmica dos 5 modelos Word (.docx)
+├── README.md                          # Documentação funcional para o usuário final
+├── TECHNICAL_README.md                # Documentação técnica e guia de desenvolvimento
+├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
+├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
 │
-├── modelo_01_classico.html       # Template HTML 01: Clássico Corporativo (Navy & Red)
-├── modelo_02_executivo.html      # Template HTML 02: Executivo Elegante (Deep Blue & Amber)
-├── modelo_03_minimalista.html    # Template HTML 03: Minimalista Clean (Charcoal & Emerald)
-├── modelo_04_sidebar.html        # Template HTML 04: Sidebar 2 Colunas (Dark Slate Sidebar)
-└── modelo_05_tech.html           # Template HTML 05: Tech & Inovação (Indigo & Modern Violet)
+├── src/                               # Módulos do Core POO
+│   ├── __init__.py                    # Exportação pública dos componentes do pacote
+│   ├── models.py                      # Entidades de Domínio e Dataclasses
+│   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
+│   ├── factory.py                     # CurriculoGeneratorFactory (Factory Pattern)
+│   ├── manager.py                     # CurriculoManager (Orchestrator / Facade)
+│   └── generators/                    # Estratégias de Renderização (.docx)
+│       ├── __init__.py
+│       ├── base.py                    # AbstractCurriculoGenerator (Template Method)
+│       ├── classico.py                # CurriculoClassicoGenerator (Modelo 01)
+│       ├── executivo.py               # CurriculoExecutivoGenerator (Modelo 02)
+│       ├── minimalista.py             # CurriculoMinimalistaGenerator (Modelo 03)
+│       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
+│       └── tech.py                    # CurriculoTechGenerator (Modelo 05)
+│
+├── modelo_01_classico.html            # Template HTML 01: Clássico Corporativo (Navy & Red)
+├── modelo_02_executivo.html           # Template HTML 02: Executivo Elegante (Deep Blue & Amber)
+├── modelo_03_minimalista.html         # Template HTML 03: Minimalista Clean (Charcoal & Forest Green)
+├── modelo_04_sidebar.html             # Template HTML 04: Sidebar 2 Colunas (Dark Slate Sidebar)
+└── modelo_05_tech.html                # Template HTML 05: Tech & Inovação (Indigo & Modern Violet)
 ```
 
 ---
@@ -74,43 +91,64 @@ pip install python-docx
 
 ---
 
-## 🏛️ Arquitetura Orientada a Objetos (POO)
+## 🏛️ Padrões de Projeto (Design Patterns)
 
-O script [`gerar_word.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py) foi estruturado seguindo princípios de **Clean Code**, **SOLID** e padrões de projeto consolidados:
+### 1. Entidades de Domínio ([`src/models.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py))
+- [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Representação tipada do candidato e métodos auxiliares de formatação de contato.
+- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Registros profissionais com listas de realizações.
+- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Formação acadêmica regular.
+- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Certificações e cursos complementares.
+- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`).
 
-### 1. Entidades de Domínio (Dataclasses)
-Tipagem estrita e imutabilidade dos dados carregados do JSON:
-- [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Dados pessoais e contato.
-- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Histórico profissional e realizações.
-- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Formação acadêmica.
-- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Cursos livres e certificações.
-- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Agregador raiz de dados com método fábrica `from_json()`.
+### 2. Template Method Pattern ([`src/generators/base.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py))
+A classe [`AbstractCurriculoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py) define o algoritmo esqueleto de geração:
+- `generate()` -> `_setup_page()` -> `_build_header()` -> `_build_objetivo()` -> `_build_experiencias()` -> `_build_educacao_certificados()` -> `_build_habilidades()` -> `_save()`.
 
-### 2. Design Patterns Aplicados
-- **Template Method Pattern (`AbstractCurriculoGenerator`)**: Define o ciclo de vida e a ordem de montagem do documento (`gerar()` orquestra setup, cabeçalho, objetivo, experiência, educação, cursos e habilidades).
-- **Strategy Pattern (Concrete Generators)**:
-  - [`CurriculoClassicoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 01 (Corporativo Navy & Coral).
-  - [`CurriculoExecutivoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 02 (Deep Blue & Linhas Amber).
-  - [`CurriculoMinimalistaGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 03 (Nordic Clean & Charcoal).
-  - [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 04 (Tabela com Shading XML para Sidebar).
-  - [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 05 (Modern Tech Indigo & Cards).
-- **Factory Pattern (`CurriculoGeneratorFactory`)**: Cria instâncias de geradores com base no identificador do modelo.
-- **Orchestrator / Facade (`CurriculoManager`)**: Ponto de entrada que carrega os dados e orquestra a exportação de todos os modelos em lote.
-- **Helper OpenXML (`DocxStyleHelper`)**: Encapsula a manipulação de baixo nível da árvore XML (`parse_xml`, `w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
+### 3. Strategy Pattern (Geradores Concretos em [`src/generators/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/))
+Cada estilo visual é isolado em seu próprio módulo:
+- [`CurriculoClassicoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/classico.py): Clássico Corporativo (Navy & Coral).
+- [`CurriculoExecutivoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/executivo.py): Executivo Elegante (Deep Blue & Amber).
+- [`CurriculoMinimalistaGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/minimalista.py): Minimalista Clean (Charcoal & Forest Green).
+- [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/sidebar.py): Duas Colunas com Dark Sidebar via XML Shading.
+- [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech.py): Modern Tech Indigo com cards e emojis.
+
+### 4. Factory Pattern ([`src/factory.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py))
+A classe [`CurriculoGeneratorFactory`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py) mapeia chaves, números (1 a 5) e slugs para suas respectivas classes e metadados.
+
+### 5. Facade / Orchestrator ([`src/manager.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py))
+A classe [`CurriculoManager`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py) encapsula todo o fluxo de ingestão de dados e disparo individual ou em lote.
+
+### 6. XML Style Helper ([`src/helpers.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py))
+A classe [`DocxStyleHelper`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py) provê utilitários estáticos para manipulação da árvore OpenXML (`w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
 
 ---
 
-## 🚀 Execução do Script Python
+## 🚀 Opções de Execução da CLI (`main.py`)
 
-Para gerar simultaneamente todos os 5 modelos em `.docx`:
+O arquivo [`main.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/main.py) suporta tanto modo interativo quanto parâmetros de linha de comando:
 
+### 1. Modo Interativo (Menu no Terminal):
 ```bash
-python gerar_word.py
+python main.py
 ```
 
-### Arquivos gerados na saída:
-1. `CV_Modelo_01_Classico.docx`
-2. `CV_Modelo_02_Executivo.docx`
-3. `CV_Modelo_03_Minimalista.docx`
-4. `CV_Modelo_04_Sidebar.docx` *(construído via tabela Word estilizada com shading XML)*
-5. `CV_Modelo_05_Tech.docx`
+### 2. Gerar Modelo Específico via Argumento:
+```bash
+# Pelo número do modelo (1 a 5):
+python main.py -m 1
+python main.py --model 5
+
+# Pelo nome/slug:
+python main.py -m tech
+python main.py -m sidebar
+```
+
+### 3. Gerar Todos os Modelos:
+```bash
+python main.py --all
+```
+
+### 4. Customizar arquivo de entrada ou pasta de saída:
+```bash
+python main.py --model 2 --data dados_cv.json --outdir ./output
+```

@@ -25,8 +25,11 @@ Este projeto permite que você mantenha suas informações profissionais organiz
 ## 🚀 Como usar e personalizar
 
 1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize seus dados pessoais, experiências, cursos e competências.
-2. **Gere seus arquivos Word:** Ao executar a automação, os 5 arquivos Word (`CV_Modelo_01_Classico.docx` até `CV_Modelo_05_Tech.docx`) são criados e atualizados simultaneamente.
-3. **Visualize ou imprima via Web:** Abra qualquer um dos arquivos HTML no seu navegador (`modelo_01_classico.html` a `modelo_05_tech.html`) para visualizar ou salvar diretamente em PDF.
+2. **Escolha e gere seus currículos no Word:**
+   - Execute o comando: `python main.py`
+   - O sistema apresentará um menu para você escolher gerar um modelo específico (1 a 5) ou gerar todos simultaneamente.
+   - Os arquivos `.docx` serão salvos diretamente na pasta do projeto prontos para envio.
+3. **Visualize ou imprima via Web:** Abra qualquer um dos arquivos HTML no seu navegador (`modelo_01_classico.html` a `modelo_05_tech.html`) para visualizar na tela ou salvar diretamente em PDF.
 
 ---
 
