@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gerador de Currículos Pro | Python no Navegador (WebAssembly)</title>
+  <title>Gerador de Currículos • PDF | Word</title>
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Lucide Icons -->
@@ -41,6 +41,24 @@
       display: flex;
       flex-direction: column;
       justify-content: flex-start;
+      transform-origin: top center;
+    }
+
+    /* Container de visualização com escala responsiva mobile */
+    .a4-viewport-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 20px;
+    }
+
+    /* Ajuste de escala para smartphones menores que A4 (210mm ~ 794px) */
+    @media screen and (max-width: 850px) {
+      .a4-page-card {
+        transform-origin: top center;
+      }
     }
 
     /* Borda e espaçador visual entre páginas no Preview */
@@ -79,50 +97,70 @@
         size: A4 portrait;
         margin: 0;
       }
+      *, *::before, *::after {
+        box-sizing: border-box !important;
+      }
       html, body {
         background: #ffffff !important;
         height: auto !important;
-        min-height: auto !important;
+        min-height: 0 !important;
+        max-height: none !important;
         overflow: visible !important;
         margin: 0 !important;
         padding: 0 !important;
       }
-      header, .no-print, #toast-container, section.no-print, .a4-page-header-tag, .a4-page-footer-border {
+      header, footer, .no-print, #toast-container, section.no-print, #main-panel-editor, .a4-page-header-tag, .a4-page-footer-border {
         display: none !important;
+        height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
       }
       main {
         display: block !important;
         height: auto !important;
+        min-height: 0 !important;
         overflow: visible !important;
         padding: 0 !important;
         margin: 0 !important;
       }
-      section {
+      #main-panel-preview {
         display: block !important;
         height: auto !important;
+        min-height: 0 !important;
         overflow: visible !important;
         background: transparent !important;
         padding: 0 !important;
         margin: 0 !important;
+      }
+      .a4-viewport-wrapper {
+        display: block !important;
+        width: 210mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+        overflow: visible !important;
       }
       #preview-container {
         display: block !important;
         width: 210mm !important;
         margin: 0 auto !important;
         padding: 0 !important;
+        overflow: visible !important;
       }
       .a4-page-card {
         display: block !important;
         width: 210mm !important;
         max-width: 210mm !important;
+        height: 297mm !important;
+        max-height: 297mm !important;
         margin: 0 !important;
         padding: 0 !important;
+        transform: none !important;
         page-break-after: always !important;
         break-after: page !important;
       }
       .a4-page-card:last-child {
-        page-break-after: auto !important;
-        break-after: auto !important;
+        page-break-after: avoid !important;
+        break-after: avoid !important;
       }
       .a4-page {
         width: 210mm !important;
@@ -139,6 +177,7 @@
         background: #ffffff !important;
         overflow: hidden !important;
         box-sizing: border-box !important;
+        transform: none !important;
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
@@ -167,79 +206,96 @@
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
   <!-- HEADER NAVBAR -->
-  <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm flex-shrink-0 no-print">
-    <div class="flex items-center gap-3">
-      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md">
-        <i data-lucide="file-text" class="w-6 h-6"></i>
+  <header class="bg-white border-b border-slate-200 px-3 sm:px-6 py-2.5 sm:py-3 flex flex-wrap items-center justify-between shadow-sm flex-shrink-0 no-print gap-2">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md flex-shrink-0">
+        <i data-lucide="file-text" class="w-5 h-5 sm:w-6 sm:h-6"></i>
       </div>
       <div>
-        <h1 class="text-lg font-bold text-slate-900 leading-tight flex items-center gap-2">
-          Gerador de Currículos Pro
-          <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full border border-indigo-200">
+        <h1 class="text-base sm:text-lg font-bold text-slate-900 leading-tight flex items-center gap-1.5 sm:gap-2">
+          Gerador de Currículos
+          <span class="text-[10px] sm:text-xs bg-indigo-100 text-indigo-700 font-semibold px-1.5 sm:px-2 py-0.5 rounded-full border border-indigo-200 hidden xs:inline-block">
             WASM Client-Side
           </span>
         </h1>
-        <p class="text-xs text-slate-500">100% no navegador, grátis e sem burocracia</p>
+        <p class="text-[11px] sm:text-xs text-slate-500">100% no navegador, grátis e sem burocracia</p>
       </div>
     </div>
 
     <!-- STATUS PYODIDE E AÇÕES -->
-    <div class="flex items-center gap-2 sm:gap-3">
+    <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
       <!-- Botão Termos / Privacidade -->
-      <button onclick="abrirModalTermos()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm" title="Termos de Uso, Privacidade e LGPD">
+      <button onclick="abrirModalTermos()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm" title="Termos de Uso, Privacidade e LGPD">
         <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
         <span class="hidden sm:inline">Termos & LGPD</span>
       </button>
 
       <!-- Botão Limpar / Resetar -->
-      <button onclick="restaurarDadosExemplo()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition shadow-sm" title="Restaurar dados de exemplo">
+      <button onclick="restaurarDadosExemplo()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition shadow-sm" title="Restaurar dados de exemplo">
         <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-600"></i>
         <span class="hidden md:inline">Limpar Dados</span>
       </button>
 
       <!-- Status Pyodide -->
-      <div id="pyodide-status" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+      <div id="pyodide-status" class="flex items-center gap-1.5 px-2 sm:px-3 py-1 sm:py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-[11px] sm:text-xs font-medium">
         <div class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></div>
-        <span>Carregando Python...</span>
+        <span class="hidden sm:inline">Carregando Python...</span>
+        <span class="sm:hidden">Python...</span>
       </div>
 
       <!-- Botões de Ação -->
-      <button id="btn-print" onclick="window.print()" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm">
+      <button id="btn-print" onclick="window.print()" class="flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 sm:py-2 text-xs sm:text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm">
         <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
-        <span>Imprimir / PDF</span>
+        <span class="hidden sm:inline">Imprimir / PDF</span>
+        <span class="sm:hidden">PDF</span>
       </button>
 
-      <button id="btn-download-docx" onclick="gerarWordClientSide()" disabled class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
+      <button id="btn-download-docx" onclick="gerarWordClientSide()" disabled class="flex items-center gap-1.5 sm:gap-2 px-3 sm:px-4 py-1.5 sm:py-2 text-xs sm:text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
         <i data-lucide="download" class="w-4 h-4"></i>
-        <span>Baixar (WORD)</span>
+        <span class="hidden sm:inline">Baixar (WORD)</span>
+        <span class="sm:hidden">DOCX</span>
       </button>
     </div>
   </header>
 
-  <!-- CORPO PRINCIPAL (2 COLUNAS) -->
-  <main class="flex-1 flex overflow-hidden">
+  <!-- SELETOR MOBILE ENTRE EDITOR E PREVIEW (VISÍVEL APENAS EM TELAS < MD) -->
+  <div class="md:hidden bg-slate-200 border-b border-slate-300 px-3 py-1.5 flex items-center justify-between no-print z-20">
+    <div class="grid grid-cols-2 gap-1 w-full bg-slate-300/80 p-1 rounded-xl">
+      <button id="mobile-view-btn-editor" onclick="switchMobileView('editor')" class="py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+        <span>Editar Dados</span>
+      </button>
+      <button id="mobile-view-btn-preview" onclick="switchMobileView('preview')" class="py-2 text-xs font-bold rounded-lg text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <span>Ver Preview A4</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CORPO PRINCIPAL (2 COLUNAS EM DESKTOP / SEÇÃO ATIVA EM MOBILE) -->
+  <main class="flex-1 flex flex-col md:flex-row overflow-hidden relative">
     
     <!-- COLUNA ESQUERDA: PAINEL DE CONTROLE / EDITOR (40%) -->
-    <section class="w-full md:w-[45%] lg:w-[40%] bg-white border-r border-slate-200 flex flex-col h-full shadow-sm z-10 no-print">
+    <section id="main-panel-editor" class="w-full md:w-[45%] lg:w-[40%] bg-white border-r border-slate-200 flex flex-col h-full shadow-sm z-10 no-print flex-shrink-0">
       
-      <!-- ABAS SUPERIORES -->
-      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
-        <button id="tab-btn-templates" onclick="switchTab('templates')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-indigo-600 bg-white text-indigo-700 flex items-center gap-1.5 shadow-sm">
+      <!-- ABAS SUPERIORES DO EDITOR -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-3 sm:px-4 pt-2.5 sm:pt-3 gap-1.5 sm:gap-2">
+        <button id="tab-btn-templates" onclick="switchTab('templates')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-indigo-600 bg-white text-indigo-700 flex items-center gap-1.5 shadow-sm">
           <i data-lucide="palette" class="w-3.5 h-3.5"></i>
           <span>Modelos</span>
         </button>
-        <button id="tab-btn-form" onclick="switchTab('form')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+        <button id="tab-btn-form" onclick="switchTab('form')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
           <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
           <span>Formulário</span>
         </button>
-        <button id="tab-btn-json" onclick="switchTab('json')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+        <button id="tab-btn-json" onclick="switchTab('json')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
           <i data-lucide="code" class="w-3.5 h-3.5"></i>
           <span>JSON Editor</span>
         </button>
       </div>
 
       <!-- CONTEÚDO DAS ABAS -->
-      <div class="flex-1 overflow-y-auto p-5">
+      <div class="flex-1 overflow-y-auto p-3.5 sm:p-5">
         
         <!-- ABA 1: MODELOS VISUAIS -->
         <div id="tab-content-templates" class="space-y-3">
@@ -249,7 +305,7 @@
           </div>
 
           <!-- Modelo 01 -->
-          <div onclick="selectModel('1')" id="card-model-1" class="model-card border-2 border-indigo-600 bg-indigo-50/40 rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+          <div onclick="selectModel('1')" id="card-model-1" class="model-card border-2 border-indigo-600 bg-indigo-50/40 rounded-xl p-3 sm:p-3.5 cursor-pointer transition flex items-start gap-3">
             <div class="w-10 h-10 rounded-lg bg-[#2C3E50] border-2 border-[#E74C3C] flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
               01
             </div>
@@ -263,7 +319,7 @@
           </div>
 
           <!-- Modelo 02 -->
-          <div onclick="selectModel('2')" id="card-model-2" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+          <div onclick="selectModel('2')" id="card-model-2" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3 sm:p-3.5 cursor-pointer transition flex items-start gap-3">
             <div class="w-10 h-10 rounded-lg bg-[#1A365D] border-b-2 border-[#C05621] flex items-center justify-center text-amber-400 font-bold text-sm shadow-sm flex-shrink-0">
               02
             </div>
@@ -277,7 +333,7 @@
           </div>
 
           <!-- Modelo 03 -->
-          <div onclick="selectModel('3')" id="card-model-3" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+          <div onclick="selectModel('3')" id="card-model-3" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3 sm:p-3.5 cursor-pointer transition flex items-start gap-3">
             <div class="w-10 h-10 rounded-lg bg-[#111827] border-l-4 border-[#059669] flex items-center justify-center text-emerald-400 font-bold text-sm shadow-sm flex-shrink-0">
               03
             </div>
@@ -291,7 +347,7 @@
           </div>
 
           <!-- Modelo 04 -->
-          <div onclick="selectModel('4')" id="card-model-4" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+          <div onclick="selectModel('4')" id="card-model-4" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3 sm:p-3.5 cursor-pointer transition flex items-start gap-3">
             <div class="w-10 h-10 rounded-lg bg-[#1E293B] border-r-4 border-[#38BDF8] flex items-center justify-center text-sky-400 font-bold text-sm shadow-sm flex-shrink-0">
               04
             </div>
@@ -305,7 +361,7 @@
           </div>
 
           <!-- Modelo 05 -->
-          <div onclick="selectModel('5')" id="card-model-5" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+          <div onclick="selectModel('5')" id="card-model-5" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3 sm:p-3.5 cursor-pointer transition flex items-start gap-3">
             <div class="w-10 h-10 rounded-lg bg-[#4F46E5] flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
               05
             </div>
@@ -330,7 +386,7 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo</label>
               <input type="text" id="form-nome" placeholder="Ex: Carlos Eduardo da Silva" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
                 <input type="email" id="form-email" placeholder="Ex: carlos.silva@email.com" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -340,7 +396,7 @@
                 <input type="text" id="form-telefone" placeholder="Ex: (11) 98765-4321" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
               </div>
             </div>
-            <div class="grid grid-cols-2 gap-2">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Localidade (Cidade - UF)</label>
                 <input type="text" id="form-localidade" placeholder="Ex: São Paulo - SP" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
@@ -438,7 +494,7 @@
               <button onclick="carregarExemploJson()" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Resetar Exemplo</button>
             </div>
           </div>
-          <textarea id="json-editor" class="flex-1 w-full h-[400px] p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-lg border border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none" spellcheck="false"></textarea>
+          <textarea id="json-editor" class="flex-1 w-full h-[300px] sm:h-[400px] p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-lg border border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none" spellcheck="false"></textarea>
         </div>
 
       </div>
@@ -448,29 +504,35 @@
         <div class="flex items-center gap-2">
           <button onclick="restaurarDadosExemplo()" class="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition flex items-center gap-1 font-semibold" title="Restaurar dados de exemplo">
             <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-600"></i>
-            <span>Limpar Dados</span>
+            <span>Limpar</span>
           </button>
           <span class="text-slate-300">|</span>
           <button onclick="abrirModalTermos()" class="text-xs text-slate-500 hover:text-slate-800 hover:underline flex items-center gap-1" title="Ver Termos e LGPD">
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>LGPD / Termos</span>
+            <span>Termos</span>
           </button>
         </div>
-        <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0">
-          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-          <span>Atualizar Preview</span>
-        </button>
+        <div class="flex items-center gap-1.5">
+          <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span>Atualizar</span>
+          </button>
+          <button onclick="switchMobileView('preview')" class="md:hidden text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0 shadow-sm">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+            <span>Ver Preview</span>
+          </button>
+        </div>
       </div>
 
     </section>
 
     <!-- COLUNA DIREITA: LIVE PREVIEW DO CURRÍCULO (60%) -->
-    <section class="flex-1 bg-slate-200/80 overflow-y-auto p-6 flex flex-col items-center">
+    <section id="main-panel-preview" class="hidden md:flex flex-1 bg-slate-200/80 overflow-y-auto overflow-x-hidden p-3 sm:p-6 flex-col items-center h-full">
       
       <!-- CONTROLES DO PREVIEW -->
-      <div class="w-full max-w-[210mm] flex items-center justify-between mb-4 no-print">
+      <div class="w-full max-w-[210mm] flex items-center justify-between mb-3 sm:mb-4 no-print gap-2">
         <div class="flex items-center gap-2">
-          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Preview em Tempo Real</span>
+          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider hidden sm:inline">Preview em Tempo Real</span>
           <span id="preview-badge" class="text-[11px] font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full border border-indigo-200">
             Modelo 01 - Clássico
           </span>
@@ -480,12 +542,18 @@
             <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span>Folha A4 (1 pág)</span>
           </span>
+          <button onclick="switchMobileView('editor')" class="md:hidden text-xs bg-white text-indigo-600 border border-indigo-200 font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 shadow-sm">
+            <i data-lucide="edit" class="w-3.5 h-3.5"></i>
+            <span>Editar</span>
+          </button>
         </div>
       </div>
 
-      <!-- FOLHA A4 CONTAINER (ENVÓLUCRO DE PÁGINAS) -->
-      <div id="preview-container" class="w-full flex flex-col items-center">
-        <!-- As páginas A4 (.a4-page) são geradas dinamicamente aqui -->
+      <!-- FOLHA A4 CONTAINER (ENVÓLUCRO DE PÁGINAS COM ZOOM INTELIGENTE) -->
+      <div class="a4-viewport-wrapper w-full">
+        <div id="preview-container" class="w-full flex flex-col items-center">
+          <!-- As páginas A4 (.a4-page) são geradas dinamicamente aqui -->
+        </div>
       </div>
 
     </section>
@@ -493,15 +561,15 @@
   </main>
 
   <!-- FOOTER INFORMATIVO & CRÉDITOS -->
-  <footer class="bg-white border-t border-slate-200 px-6 py-2.5 flex flex-wrap items-center justify-between text-xs text-slate-500 flex-shrink-0 no-print gap-2">
-    <div class="flex items-center gap-2">
+  <footer class="bg-white border-t border-slate-200 px-4 sm:px-6 py-2.5 flex flex-wrap items-center justify-between text-xs text-slate-500 flex-shrink-0 no-print gap-2">
+    <div class="flex items-center gap-1.5 sm:gap-2">
       <span class="text-slate-500">Desenvolvido por</span>
       <a href="https://github.com/JBSilvaDev" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1.5 transition">
         <i data-lucide="github" class="w-3.5 h-3.5 text-slate-700"></i>
         <span>JBSilvaDev (Juliano Silva)</span>
       </a>
     </div>
-    <div class="flex items-center gap-4">
+    <div class="flex items-center gap-3 sm:gap-4">
       <a href="mailto:jbsilva.dev@outlook.com" class="text-slate-600 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition" title="Enviar e-mail de contato">
         <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i>
         <span>jbsilva.dev@outlook.com</span>
@@ -884,7 +952,64 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }
     }
 
-    // ALTERNAR ABAS
+    // ALTERNAR VISÃO MOBILE (EDITOR vs PREVIEW)
+    function switchMobileView(view) {
+      const panelEditor = document.getElementById('main-panel-editor');
+      const panelPreview = document.getElementById('main-panel-preview');
+      const btnEditor = document.getElementById('mobile-view-btn-editor');
+      const btnPreview = document.getElementById('mobile-view-btn-preview');
+
+      if (view === 'editor') {
+        if (panelEditor) panelEditor.classList.remove('hidden');
+        if (panelPreview) panelPreview.classList.add('hidden');
+        if (btnEditor) btnEditor.className = "py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5 transition";
+        if (btnPreview) btnPreview.className = "py-2 text-xs font-bold rounded-lg text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition";
+      } else {
+        if (panelEditor) panelEditor.classList.add('hidden');
+        if (panelPreview) panelPreview.classList.remove('hidden');
+        if (panelPreview) panelPreview.classList.add('flex');
+        if (btnEditor) btnEditor.className = "py-2 text-xs font-bold rounded-lg text-slate-700 hover:text-slate-900 flex items-center justify-center gap-1.5 transition";
+        if (btnPreview) btnPreview.className = "py-2 text-xs font-bold rounded-lg bg-white text-indigo-700 shadow-sm flex items-center justify-center gap-1.5 transition";
+        ajustarEscalaMobilePreview();
+      }
+      lucide.createIcons();
+    }
+
+    // AJUSTA ESCALA DO PREVIEW A4 CONFORME LARGURA DA TELA
+    function ajustarEscalaMobilePreview() {
+      const container = document.getElementById('preview-container');
+      if (!container) return;
+      const cards = container.querySelectorAll('.a4-page-card');
+      const screenWidth = window.innerWidth;
+
+      if (screenWidth < 850 && cards.length > 0) {
+        // Largura base da folha A4 (210mm ≈ 794px em 96dpi)
+        const a4WidthPx = 794;
+        const availableWidth = screenWidth - 32; // margens laterais
+        const scale = Math.min(1, Math.max(0.42, availableWidth / a4WidthPx));
+
+        cards.forEach(card => {
+          card.style.transform = `scale(${scale})`;
+          card.style.transformOrigin = 'top center';
+          // Ajusta a margem inferior para compensar o espaço visual da escala
+          const cardHeight = card.offsetHeight || 1122;
+          const scaledHeight = cardHeight * scale;
+          const diff = cardHeight - scaledHeight;
+          card.style.marginBottom = `-${diff - 16}px`;
+        });
+      } else {
+        cards.forEach(card => {
+          card.style.transform = 'none';
+          card.style.marginBottom = '24px';
+        });
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      ajustarEscalaMobilePreview();
+    });
+
+    // ALTERNAR ABAS DO EDITOR
     function switchTab(tab) {
       ['templates', 'form', 'json'].forEach(t => {
         const btn = document.getElementById(`tab-btn-${t}`);
@@ -1358,6 +1483,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           </div>
         `;
         atualizarBadgePaginas(1);
+        ajustarEscalaMobilePreview();
         return;
       }
 
@@ -1416,6 +1542,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
 
           container.innerHTML = htmlFinal;
           atualizarBadgePaginas(totalPaginas);
+          ajustarEscalaMobilePreview();
           return;
         }
       }
@@ -1514,6 +1641,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
 
       container.innerHTML = htmlFinal;
       atualizarBadgePaginas(totalPaginas);
+      ajustarEscalaMobilePreview();
     }
 
     function atualizarBadgePaginas(numPaginas) {
