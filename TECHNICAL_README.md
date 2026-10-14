@@ -16,6 +16,9 @@ cvs/
 ├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
 ├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
 │
+├── js/                                # Módulos JavaScript da Aplicação Web
+│   └── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
+│
 ├── src/                               # Módulos do Core POO (Python)
 │   ├── __init__.py                    # Exportação pública dos componentes do pacote
 │   ├── models.py                      # Entidades de Domínio e Dataclasses
@@ -160,6 +163,7 @@ O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20
 - **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para executar CPython em WebAssembly no navegador.
 - **Gerenciador de Pacotes no Browser:** O `micropip` instala a biblioteca `python-docx` em memória virtual durante a inicialização.
 - **Carregamento Modular Dinâmico (`src/`):** Em vez de duplicar código embutido no HTML, a aplicação realiza `fetch()` assíncrono de todos os arquivos da pasta [`src/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/) e os monta na árvore de diretórios do Virtual File System do Pyodide (`/home/pyodide/src/`).
+- **Módulo Modular de Previews (`js/previews.js`):** As funções de template HTML dos 5 modelos de folha A4 foram desacopladas do [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) e centralizadas no objeto [`CurriculoPreviews`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/js/previews.js), simplificando a manutenção visual de cada design.
 - **Bridge JS-Python:** O JavaScript invoca diretamente `CurriculoGeneratorFactory.get_generator(modelo_id, curriculo)` e compila o `.docx` em `/tmp/`.
 - **Download Binário sem Servidor:** O Pyodide exporta os bytes gerados via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
 
