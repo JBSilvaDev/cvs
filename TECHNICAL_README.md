@@ -48,7 +48,7 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
 O projeto utiliza **Python 3.8+** e a biblioteca `python-docx`:
 
 ```bash
-pip install python-docx
+pip install python-docx google-genai
 ```
 
 ---

@@ -1,5 +1,9 @@
 from typing import Dict, Any, Optional
-from google import genai
+
+try:
+    from google import genai
+except ImportError:
+    genai = None
 
 
 class AIEnhancer:
@@ -16,6 +20,12 @@ class AIEnhancer:
     @classmethod
     def _call_gemini_api(cls, api_key: str, prompt: str, model_name: Optional[str] = None) -> str:
         """Executa a chamada usando a biblioteca oficial google.genai."""
+        if genai is None:
+            raise RuntimeError(
+                "A biblioteca 'google-genai' não está instalada no ambiente Python. "
+                "Execute: pip install google-genai"
+            )
+
         if not api_key or not api_key.strip():
             raise ValueError("Chave de API do Gemini não informada.")
 
