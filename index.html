@@ -2107,72 +2107,176 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         return;
       }
 
+      // Contexto global do candidato para máxima relevância
+      const objetivoGeral = (document.getElementById('form-objetivo')?.value || dadosCV.objetivo || '').trim();
+      const sobreMimGeral = (document.getElementById('form-sobre-mim')?.value || dadosCV.sobre_mim || '').trim();
+      const cargosRecentes = (dadosCV.experiencias || [])
+        .map(e => e.cargo ? `${e.cargo} (${e.empresa || 'Empresa'})` : '')
+        .filter(Boolean)
+        .join(', ');
+      const formacaoPrincipal = (dadosCV.educacao || [])
+        .map(e => e.curso ? `${e.curso} (${e.instituicao || ''})` : '')
+        .filter(Boolean)
+        .join(', ');
+
       let textoOriginal = "";
-      let contextoAdicional = "";
       let elementoAlvo = null;
+      let userPrompt = "";
+
+      const systemPrompt = "Você é um especialista sênior em recrutamento, RH corporativo e otimização de currículos para sistemas ATS e recrutadores humanos.\n" +
+        "REGRA CRÍTICA DE OURO: O candidato redigiu o texto com suas experiências, responsabilidades e objetivos REAIS. " +
+        "Você DEVE ler com atenção o que ele escreveu, entender as atividades, o cargo, a empresa e a intenção, e MELHORAR o texto preservando a essência e os fatos informados. " +
+        "NÃO ignore o que o usuário escreveu. NÃO invente uma história ou experiência fictícia aleatória do zero que desconsidere o texto digitado. " +
+        "Sua função é aperfeiçoar o vocabulário, aplicar verbos de ação fortes, eliminar repetições, corrigir pontuação/gramática e estruturar o texto para um padrão executivo de alto impacto.\n" +
+        "Retorne APENAS o texto aprimorado final, sem introduções, sem aspas, sem títulos ou notas.";
 
       if (tipo === 'sobre_mim') {
         elementoAlvo = document.getElementById('form-sobre-mim');
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        contextoAdicional = document.getElementById('form-objetivo')?.value || '';
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.sobre_mim || '')).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore o texto 'Sobre Mim' redigido pelo candidato, interpretando o que ele escreveu sobre sua trajetória e postura profissional:\n\n` +
+            `TEXTO DIGITADO PELO CANDIDATO:\n"${textoOriginal}"\n\n` +
+            `CONTEXTO DO CANDIDATO:\n` +
+            `- Objetivo Profissional / Área: ${objetivoGeral || 'Não informado'}\n` +
+            `- Cargos / Experiências: ${cargosRecentes || 'Não informado'}\n` +
+            `- Formação: ${formacaoPrincipal || 'Não informada'}\n\n` +
+            `INSTRUÇÕES:\n` +
+            `1. Mantenha os diferenciais, experiências e características reais descritos pelo candidato no texto original.\n` +
+            `2. Reescreva em 1 ou 2 parágrafos concisos e fluidos (3 a 5 linhas no total), usando tom profissional, confiante e colaborativo.`;
+        } else {
+          userPrompt = `Crie um resumo profissional 'Sobre Mim' atrativo (1 a 2 parágrafos curtos) com base no perfil do candidato:\n` +
+            `- Objetivo / Foco: ${objetivoGeral || 'Geral'}\n` +
+            `- Experiências: ${cargosRecentes || 'Diversas'}\n` +
+            `- Formação: ${formacaoPrincipal || 'Geral'}\n\n` +
+            `Destaque compromisso, dinamismo, responsabilidade e postura profissional.`;
+        }
+
       } else if (tipo === 'objetivo') {
         elementoAlvo = document.getElementById('form-objetivo');
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        contextoAdicional = document.getElementById('form-nome')?.value || '';
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.objetivo || '')).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore o 'Objetivo Profissional' redigido pelo candidato:\n\n` +
+            `TEXTO DIGITADO PELO CANDIDATO:\n"${textoOriginal}"\n\n` +
+            `CONTEXTO:\n` +
+            `- Experiências / Cargos: ${cargosRecentes || 'Não informado'}\n` +
+            `- Formação: ${formacaoPrincipal || 'Não informada'}\n\n` +
+            `INSTRUÇÕES:\n` +
+            `1. Mantenha o cargo/área de interesse que o candidato expressou no texto original.\n` +
+            `2. Torne a frase direta, objetiva e atrativa para recrutadores, focando na contribuição para a organização.\n` +
+            `3. Retorne em um único parágrafo fluido de 2 a 3 frases.`;
+        } else {
+          userPrompt = `Elabore um Objetivo Profissional direto e atrativo (1 parágrafo conciso, 2 a 3 frases) com foco na área de atuação com base no histórico: ${cargosRecentes || formacaoPrincipal || 'profissional'}.`;
+        }
+
       } else if (tipo === 'sem_experiencia') {
         elementoAlvo = document.getElementById('form-sem-experiencia-texto');
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        contextoAdicional = document.getElementById('form-objetivo')?.value || '';
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.sem_experiencia_texto || '')).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore a mensagem de apresentação do candidato que busca sua 1ª oportunidade profissional:\n\n` +
+            `TEXTO DIGITADO:\n"${textoOriginal}"\n\n` +
+            `CONTEXTO:\n- Objetivo: ${objetivoGeral || '1ª Oportunidade'}\n- Formação: ${formacaoPrincipal}\n\n` +
+            `INSTRUÇÕES:\n1. Considere as ideias e intenções que o candidato digitou.\n2. Reescreva em 1 parágrafo motivado e profissional, destacando dedicação, vontade de aprender, pontualidade e cooperação.`;
+        } else {
+          userPrompt = `Crie uma apresentação profissional (1 parágrafo) para candidato em busca da 1ª oportunidade na área de ${objetivoGeral || 'atuação'}, destacando dedicação, facilidade de aprendizado e responsabilidade.`;
+        }
+
       } else if (tipo === 'resumo_experiencia') {
         const idx = params.index;
         elementoAlvo = document.getElementById(`exp-resumo-${idx}`);
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
-          contextoAdicional = `Cargo: ${dadosCV.experiencias[idx].cargo || ''}, Empresa: ${dadosCV.experiencias[idx].empresa || ''}`;
+        const cargoEl = document.getElementById(`exp-cargo-${idx}`);
+        const empresaEl = document.getElementById(`exp-empresa-${idx}`);
+
+        const cargo = (cargoEl ? cargoEl.value : (dadosCV.experiencias?.[idx]?.cargo || '')).trim();
+        const empresa = (empresaEl ? empresaEl.value : (dadosCV.experiencias?.[idx]?.empresa || '')).trim();
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.experiencias?.[idx]?.descricao || '')).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore a síntese/resumo das responsabilidades da experiência profissional:\n\n` +
+            `CARGO: ${cargo || 'Profissional'}\n` +
+            `EMPRESA: ${empresa || 'Empresa'}\n` +
+            `TEXTO DIGITADO PELO CANDIDATO:\n"${textoOriginal}"\n\n` +
+            `INSTRUÇÕES:\n` +
+            `1. Analise exatamente o que o candidato escreveu que fazia nesta empresa.\n` +
+            `2. Reescreva e aprimore essa síntese em 1 frase formal, técnica e concisa, destacando o escopo de atuação e o impacto das suas atividades, SEM desvirtuar o que ele informou.`;
+        } else {
+          userPrompt = `Gere 1 frase formal e objetiva que sintetize as principais responsabilidades para a função de '${cargo}' na empresa '${empresa}'.`;
         }
+
       } else if (tipo === 'atividades_experiencia') {
         const idx = params.index;
         elementoAlvo = document.getElementById(`exp-atividades-${idx}`);
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
-          contextoAdicional = `Cargo: ${dadosCV.experiencias[idx].cargo || ''}, Empresa: ${dadosCV.experiencias[idx].empresa || ''}`;
+        const cargoEl = document.getElementById(`exp-cargo-${idx}`);
+        const empresaEl = document.getElementById(`exp-empresa-${idx}`);
+        const resumoEl = document.getElementById(`exp-resumo-${idx}`);
+
+        const cargo = (cargoEl ? cargoEl.value : (dadosCV.experiencias?.[idx]?.cargo || '')).trim();
+        const empresa = (empresaEl ? empresaEl.value : (dadosCV.experiencias?.[idx]?.empresa || '')).trim();
+        const resumo = (resumoEl ? resumoEl.value : (dadosCV.experiencias?.[idx]?.descricao || '')).trim();
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : ((dadosCV.experiencias?.[idx]?.atividades || []).join('\n'))).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore a lista de atividades e conquistas profissionais para a seguinte experiência:\n\n` +
+            `CARGO: ${cargo || 'Função'}\n` +
+            `EMPRESA: ${empresa || 'Empresa'}\n` +
+            `RESUMO DA FUNÇÃO: ${resumo || 'Atuação no setor'}\n\n` +
+            `ATIVIDADES DIGITADAS PELO CANDIDATO:\n${textoOriginal}\n\n` +
+            `INSTRUÇÕES OBRIGATÓRIAS:\n` +
+            `1. Leia atentamente CADA atividade/tarefa que o usuário digitou.\n` +
+            `2. Transforme e reescreva CADA item em um tópico profissional de alto impacto para recrutadores, PRESERVANDO o que ele realmente executava.\n` +
+            `3. Inicie cada item com verbos de ação fortes no infinitivo ou pretérito (ex: Desenvolver, Coordenar, Realizar, Otimizar, Apoiar, Monitorar, Executar).\n` +
+            `4. Destaque organização, qualidade, conformidade de processos e colaboração.\n` +
+            `5. Retorne APENAS as frases aprimoradas, UMA POR LINHA, sem marcadores (sem -, *, • ou números no início).`;
+        } else {
+          userPrompt = `Gere de 3 a 5 principais atividades e conquistas de alto impacto para a função de '${cargo}' na empresa '${empresa}' (Resumo: ${resumo}). Inicie cada item com verbo de ação. Retorne cada atividade em uma nova linha, sem marcadores ou números.`;
         }
+
       } else if (tipo === 'curso_descricao') {
         const idx = params.index;
         elementoAlvo = document.getElementById(`curso-descricao-${idx}`);
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        if (dadosCV.cursos_certificados && dadosCV.cursos_certificados[idx]) {
-          contextoAdicional = `Curso: ${dadosCV.cursos_certificados[idx].titulo || ''}, Instituição: ${dadosCV.cursos_certificados[idx].instituicao || ''}`;
+        const titEl = document.getElementById(`curso-titulo-${idx}`);
+        const instEl = document.getElementById(`curso-instituicao-${idx}`);
+
+        const titulo = (titEl ? titEl.value : (dadosCV.cursos_certificados?.[idx]?.titulo || '')).trim();
+        const instituicao = (instEl ? instEl.value : (dadosCV.cursos_certificados?.[idx]?.instituicao || '')).trim();
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.cursos_certificados?.[idx]?.descricao || '')).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore a descrição das competências e aprendizados do curso:\n\n` +
+            `CURSO: ${titulo || 'Curso'}\n` +
+            `INSTITUIÇÃO: ${instituicao || 'Instituição'}\n` +
+            `TEXTO DIGITADO PELO CANDIDATO:\n"${textoOriginal}"\n\n` +
+            `INSTRUÇÕES:\n` +
+            `1. Entenda os conhecimentos e ferramentas que o candidato relatou ter aprendido.\n` +
+            `2. Reescreva em 1 ou 2 frases profissionais valorizando a aplicação prática dessas competências no ambiente de trabalho.`;
+        } else {
+          userPrompt = `Descreva em 1 ou 2 frases profissionais as principais competências e conhecimentos práticos adquiridos no curso '${titulo}' (${instituicao}).`;
         }
+
       } else if (tipo === 'habilidades') {
         elementoAlvo = document.getElementById('form-habilidades');
-        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
-        contextoAdicional = `Objetivo: ${document.getElementById('form-objetivo')?.value || ''}`;
+        textoOriginal = (elementoAlvo ? elementoAlvo.value : ((dadosCV.habilidades || []).join(', '))).trim();
+
+        if (textoOriginal) {
+          userPrompt = `Aprimore e padronize a lista de competências e habilidades do candidato:\n\n` +
+            `HABILIDADES DIGITADAS PELO CANDIDATO:\n"${textoOriginal}"\n\n` +
+            `CONTEXTO DO PERFIL:\n` +
+            `- Objetivo / Área: ${objetivoGeral || 'Geral'}\n` +
+            `- Cargos exercidos: ${cargosRecentes || 'Diversos'}\n\n` +
+            `INSTRUÇÕES:\n` +
+            `1. Mantenha as habilidades informadas pelo candidato, corrigindo nomenclaturas para os termos técnicos e comportamentais mais valorizados pelo mercado e filtros ATS.\n` +
+            `2. Retorne APENAS os nomes das habilidades separados por vírgula (ex: Trabalho em Equipe, Organização, Comunicação Assertiva, Resolução de Problemas), sem números ou marcadores.`;
+        } else {
+          userPrompt = `Sugira de 4 a 6 habilidades técnicas e comportamentais de alto valor no mercado para o perfil de ${cargosRecentes || objetivoGeral || 'profissional qualificado'}. Retorne apenas os nomes separados por vírgula.`;
+        }
       }
 
       showToast("Solicitando aprimoramento ao Gemini IA...", "info");
 
       try {
         let resultadoTexto = "";
-        let systemPrompt = "Você é um especialista em recrutamento, RH e otimização de currículos para sistemas ATS e recrutadores humanos. Retorne APENAS o texto aprimorado final, sem saudações ou explicações.";
-        let userPrompt = "";
-
-        if (tipo === 'sobre_mim') {
-          userPrompt = `Reescreva e aprimore o resumo profissional 'Sobre Mim'. Destaque postura profissional, responsabilidade e competências essenciais. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 a 2 parágrafos objetivos.`;
-        } else if (tipo === 'objetivo') {
-          userPrompt = `Reescreva e otimize o 'Objetivo Profissional' de forma direta e atrativa para vagas. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 parágrafo fluido de 2 a 3 frases.`;
-        } else if (tipo === 'sem_experiencia') {
-          userPrompt = `Aprimore o texto de apresentação para candidato sem experiência prévia buscando 1ª oportunidade. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 parágrafo profissional.`;
-        } else if (tipo === 'resumo_experiencia') {
-          userPrompt = `Aprimore a síntese/resumo de uma experiência profissional (${contextoAdicional}). Texto original: "${textoOriginal}". Retorne 1 frase objetiva.`;
-        } else if (tipo === 'atividades_experiencia') {
-          userPrompt = `Transforme as seguintes atividades/conquistas da experiência (${contextoAdicional}) em bullets profissionais usando verbos de ação no infinitivo ou pretérito. Texto original:\n${textoOriginal}\nRetorne cada item em uma nova linha, sem marcadores ou hífens.`;
-        } else if (tipo === 'curso_descricao') {
-          userPrompt = `Aprimore a descrição dos aprendizados e competências desenvolvidas no curso (${contextoAdicional}). Texto original: "${textoOriginal}". Retorne 1 a 2 frases profissionais.`;
-        } else if (tipo === 'habilidades') {
-          userPrompt = `Otimize e sugira uma lista de habilidades técnicas e comportamentais relevantes para o perfil. Habilidades atuais: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne apenas as habilidades separadas por vírgula.`;
-        }
-
         const promptCompleto = `${systemPrompt}\n\n${userPrompt}`;
         const models = [
           'gemini-3.6-flash',
