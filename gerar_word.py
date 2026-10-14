@@ -1,16 +1,15 @@
 """
-Gerador de Currículos em formato Word (.docx) a partir de arquivo JSON.
-Implementa fidelidade visual e estrutural aos 5 modelos HTML:
-1. Clássico Corporativo (Navy & Red - Banner Escuro e Linhas de Destaque)
-2. Executivo Elegante (Deep Blue & Amber - Tipografia Clássica, Timeline e Cards)
-3. Minimalista Clean (Charcoal & Forest Green - Grade Assimétrica Nórdica)
-4. Sidebar Duas Colunas (Dark Slate Sidebar à esquerda & Conteúdo Principal à direita)
-5. Tech & Inovação (Índigo & Violeta - Banner Gradiente, Cards, Chips e Emojis)
+Módulo Orientado a Objetos para Geração de Currículos em formato Word (.docx).
+Arquitetura baseada em Strategy Pattern, Factory Pattern e Domain Dataclasses.
 """
 
+from abc import ABC, abstractmethod
+from dataclasses import dataclass, field
 import json
 import os
 import sys
+from typing import Dict, List, Optional, Type
+
 from docx import Document
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
@@ -19,1039 +18,1149 @@ from docx.oxml.ns import qn, nsdecls
 from docx.oxml import OxmlElement, parse_xml
 
 
-def carregar_dados_json(caminho_json: str) -> dict:
-    """Carrega os dados do currículo a partir do arquivo JSON."""
-    try:
-        with open(caminho_json, "r", encoding="utf-8") as f:
-            return json.load(f)
-    except FileNotFoundError:
-        print(f"❌ Erro: Arquivo JSON não encontrado em '{caminho_json}'")
-        sys.exit(1)
-    except json.JSONDecodeError as e:
-        print(f"❌ Erro ao decodificar JSON: {e}")
-        sys.exit(1)
-    except Exception as e:
-        print(f"❌ Erro inesperado ao ler o JSON: {e}")
-        sys.exit(1)
+# ==========================================================
+# 1. MODELOS DE DOMÍNIO (DATACLASSES)
+# ==========================================================
+@dataclass
+class Candidato:
+    nome: str = ""
+    email: str = ""
+    telefone: str = ""
+    localidade: str = ""
+    nacionalidade: str = ""
+
+    def obter_contato_formatado(self, separador: str = " | ") -> str:
+        campos = [self.email, self.telefone, self.localidade, self.nacionalidade]
+        return separador.join(filter(None, campos))
+
+
+@dataclass
+class Experiencia:
+    cargo: str = ""
+    periodo: str = ""
+    empresa: str = ""
+    descricao: str = ""
+    atividades: List[str] = field(default_factory=list)
+
+
+@dataclass
+class Educacao:
+    curso: str = ""
+    periodo: str = ""
+    instituicao: str = ""
+
+
+@dataclass
+class CursoCertificado:
+    titulo: str = ""
+    periodo: str = ""
+    instituicao: str = ""
+    descricao: str = ""
+
+
+@dataclass
+class Curriculo:
+    candidato: Candidato = field(default_factory=Candidato)
+    objetivo: str = ""
+    experiencias: List[Experiencia] = field(default_factory=list)
+    educacao: List[Educacao] = field(default_factory=list)
+    cursos_certificados: List[CursoCertificado] = field(default_factory=list)
+    habilidades: List[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Curriculo":
+        cand_data = data.get("candidato", {})
+        candidato = Candidato(
+            nome=cand_data.get("nome", ""),
+            email=cand_data.get("email", ""),
+            telefone=cand_data.get("telefone", ""),
+            localidade=cand_data.get("localidade", ""),
+            nacionalidade=cand_data.get("nacionalidade", ""),
+        )
+
+        experiencias = [
+            Experiencia(
+                cargo=e.get("cargo", ""),
+                periodo=e.get("periodo", ""),
+                empresa=e.get("empresa", ""),
+                descricao=e.get("descricao", ""),
+                atividades=e.get("atividades", []),
+            )
+            for e in data.get("experiencias", [])
+        ]
+
+        educacao = [
+            Educacao(
+                curso=ed.get("curso", ""),
+                periodo=ed.get("periodo", ""),
+                instituicao=ed.get("instituicao", ""),
+            )
+            for ed in data.get("educacao", [])
+        ]
+
+        cursos_certificados = [
+            CursoCertificado(
+                titulo=c.get("titulo", ""),
+                periodo=c.get("periodo", ""),
+                instituicao=c.get("instituicao", ""),
+                descricao=c.get("descricao", ""),
+            )
+            for c in data.get("cursos_certificados", [])
+        ]
+
+        return cls(
+            candidato=candidato,
+            objetivo=data.get("objetivo", ""),
+            experiencias=experiencias,
+            educacao=educacao,
+            cursos_certificados=cursos_certificados,
+            habilidades=data.get("habilidades", []),
+        )
+
+    @classmethod
+    def from_json(cls, caminho_json: str) -> "Curriculo":
+        try:
+            with open(caminho_json, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            return cls.from_dict(data)
+        except FileNotFoundError:
+            print(f"❌ Erro: Arquivo JSON não encontrado em '{caminho_json}'")
+            sys.exit(1)
+        except json.JSONDecodeError as e:
+            print(f"❌ Erro ao decodificar JSON: {e}")
+            sys.exit(1)
 
 
 # ==========================================================
-# UTILITÁRIOS XML PARA FORMATAÇÃO AVANÇADA DE TABELAS / BOXES
+# 2. HELPER OPENXML (ESTILIZAÇÃO DE BAIXO NÍVEL)
 # ==========================================================
-def set_cell_background(cell, hex_color: str) -> None:
-    """Aplica cor de fundo a uma célula de tabela Word."""
-    shading_elm = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
-    cell._tc.get_or_add_tcPr().append(shading_elm)
+class DocxStyleHelper:
+    """Utilitário estático para manipulação de estilos e nós XML do Word."""
 
+    @staticmethod
+    def set_cell_background(cell, hex_color: str) -> None:
+        shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
+        cell._tc.get_or_add_tcPr().append(shading)
 
-def set_cell_margins(cell, top=120, bottom=120, left=150, right=150) -> None:
-    """Define margens internas (padding) de uma célula de tabela em dxa."""
-    tcPr = cell._tc.get_or_add_tcPr()
-    tcMar = OxmlElement('w:tcMar')
-    for m, val in [('top', top), ('bottom', bottom), ('left', left), ('right', right)]:
-        node = OxmlElement(f'w:{m}')
-        node.set(qn('w:w'), str(val))
-        node.set(qn('w:type'), 'dxa')
-        tcMar.append(node)
-    tcPr.append(tcMar)
+    @staticmethod
+    def set_cell_margins(cell, top: int = 120, bottom: int = 120, left: int = 150, right: int = 150) -> None:
+        tcPr = cell._tc.get_or_add_tcPr()
+        tcMar = OxmlElement("w:tcMar")
+        for m, val in [("top", top), ("bottom", bottom), ("left", left), ("right", right)]:
+            node = OxmlElement(f"w:{m}")
+            node.set(qn("w:w"), str(val))
+            node.set(qn("w:type"), "dxa")
+            tcMar.append(node)
+        tcPr.append(tcMar)
 
+    @staticmethod
+    def set_cell_borders(cell, top=None, bottom=None, left=None, right=None) -> None:
+        def border_tag(name, spec):
+            if not spec or spec.get("val") == "none":
+                return f'<w:{name} w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+            return f'<w:{name} w:val="{spec.get("val", "single")}" w:sz="{spec.get("sz", "4")}" w:space="0" w:color="{spec.get("color", "auto")}"/>'
 
-def set_cell_borders(cell, top=None, bottom=None, left=None, right=None) -> None:
-    """Define bordas personalizadas para uma célula."""
-    def border_tag(name, spec):
-        if not spec or spec.get("val") == "none":
-            return f'<w:{name} w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
-        return f'<w:{name} w:val="{spec.get("val", "single")}" w:sz="{spec.get("sz", "4")}" w:space="0" w:color="{spec.get("color", "auto")}"/>'
+        borders_xml = f"""
+            <w:tcBorders {nsdecls("w")}>
+                {border_tag("top", top)}
+                {border_tag("left", left)}
+                {border_tag("bottom", bottom)}
+                {border_tag("right", right)}
+            </w:tcBorders>
+        """
+        cell._tc.get_or_add_tcPr().append(parse_xml(borders_xml))
 
-    borders_xml = f'''
-        <w:tcBorders {nsdecls("w")}>
-            {border_tag("top", top)}
-            {border_tag("left", left)}
-            {border_tag("bottom", bottom)}
-            {border_tag("right", right)}
-        </w:tcBorders>
-    '''
-    cell._tc.get_or_add_tcPr().append(parse_xml(borders_xml))
+    @staticmethod
+    def remove_table_borders(table) -> None:
+        tblPr = table._tbl.tblPr
+        tblBorders = parse_xml(f"""
+            <w:tblBorders {nsdecls("w")}>
+                <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            </w:tblBorders>
+        """)
+        tblPr.append(tblBorders)
 
+    @staticmethod
+    def add_bottom_paragraph_border(paragraph, color_hex: str, size: str = "18", style: str = "single") -> None:
+        pPr = paragraph._element.get_or_add_pPr()
+        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="{style}" w:sz="{size}" w:space="2" w:color="{color_hex}"/></w:pBdr>')
+        pPr.append(pBdr)
 
-def remove_table_borders(table) -> None:
-    """Remove todas as bordas padrão de uma tabela."""
-    tblPr = table._tbl.tblPr
-    tblBorders = parse_xml(f'''
-        <w:tblBorders {nsdecls("w")}>
-            <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-            <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-            <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-            <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-            <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-            <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
-        </w:tblBorders>
-    ''')
-    tblPr.append(tblBorders)
+    @staticmethod
+    def add_top_paragraph_border(paragraph, color_hex: str, size: str = "24") -> None:
+        pPr = paragraph._element.get_or_add_pPr()
+        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="{size}" w:space="2" w:color="{color_hex}"/></w:pBdr>')
+        pPr.append(pBdr)
 
 
 # ==========================================================
-# MODELO 01: CLÁSSICO CORPORATIVO (Navy & Coral Red)
+# 3. CLASSE BASE ABSTRATA (TEMPLATE METHOD PATTERN)
 # ==========================================================
-def gerar_modelo_01(dados: dict, output_path: str) -> None:
-    doc = Document()
-    for s in doc.sections:
-        s.top_margin = Inches(0.4)
-        s.bottom_margin = Inches(0.4)
-        s.left_margin = Inches(0.6)
-        s.right_margin = Inches(0.6)
+class AbstractCurriculoGenerator(ABC):
+    """Classe base abstrata para renderização de currículos no Word."""
 
-    c_navy = RGBColor(44, 62, 80)      # #2c3e50
-    c_coral = RGBColor(231, 76, 60)    # #e74c3c
-    c_gray = RGBColor(127, 140, 141)   # #7f8c8d
-    c_white = RGBColor(255, 255, 255)
-    c_dark = RGBColor(51, 51, 51)
+    def __init__(self, curriculo: Curriculo):
+        self.curriculo = curriculo
+        self.doc = Document()
 
-    candidato = dados.get("candidato", {})
+    def generate(self, output_path: str) -> None:
+        """Executa o pipeline de montagem do documento."""
+        self._setup_page()
+        self._build_header()
+        if self.curriculo.objetivo:
+            self._build_objetivo()
+        if self.curriculo.experiencias:
+            self._build_experiencias()
+        if self.curriculo.educacao or self.curriculo.cursos_certificados:
+            self._build_educacao_certificados()
+        if self.curriculo.habilidades:
+            self._build_habilidades()
+        self._save(output_path)
 
-    # Banner Header Azul Marinho com Borda Inferior Coral
-    tbl_h = doc.add_table(rows=1, cols=1)
-    tbl_h.alignment = WD_TABLE_ALIGNMENT.CENTER
-    cell_h = tbl_h.cell(0, 0)
-    cell_h.width = Inches(7.3)
-    set_cell_background(cell_h, "2C3E50")
-    set_cell_margins(cell_h, top=240, bottom=200, left=200, right=200)
-    set_cell_borders(cell_h, bottom={"val": "single", "sz": "24", "color": "E74C3C"})
+    @abstractmethod
+    def _setup_page(self) -> None:
+        """Configura margens da página."""
+        pass
 
-    p_name = cell_h.paragraphs[0]
-    p_name.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_name.paragraph_format.space_after = Pt(4)
-    r_name = p_name.add_run(candidato.get("nome", "").upper())
-    r_name.font.size = Pt(22)
-    r_name.font.bold = True
-    r_name.font.color.rgb = c_white
+    @abstractmethod
+    def _build_header(self) -> None:
+        """Renderiza o cabeçalho e contatos."""
+        pass
 
-    info = [candidato.get("email"), candidato.get("telefone"), candidato.get("localidade"), candidato.get("nacionalidade")]
-    p_ct = cell_h.add_paragraph("  •  ".join(filter(None, info)))
-    p_ct.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_ct.paragraph_format.space_after = Pt(0)
-    p_ct.runs[0].font.size = Pt(9.5)
-    p_ct.runs[0].font.color.rgb = RGBColor(236, 240, 241)
+    @abstractmethod
+    def _build_objetivo(self) -> None:
+        """Renderiza o objetivo profissional."""
+        pass
 
-    def add_section_header(titulo):
-        p = doc.add_paragraph()
+    @abstractmethod
+    def _build_experiencias(self) -> None:
+        """Renderiza as experiências profissionais."""
+        pass
+
+    @abstractmethod
+    def _build_educacao_certificados(self) -> None:
+        """Renderiza educação e certificados."""
+        pass
+
+    @abstractmethod
+    def _build_habilidades(self) -> None:
+        """Renderiza as habilidades e competências."""
+        pass
+
+    def _save(self, output_path: str) -> None:
+        self.doc.save(output_path)
+        print(f"✅ [{self.__class__.__name__}] salvo em: {output_path}")
+
+
+# ==========================================================
+# 4. IMPLEMENTAÇÕES CONCRETAS DOS MODELOS (STRATEGIES)
+# ==========================================================
+
+class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
+    """Modelo 01: Clássico Corporativo (Navy & Coral Red)."""
+
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_navy = RGBColor(44, 62, 80)
+        self.c_coral = RGBColor(231, 76, 60)
+        self.c_gray = RGBColor(127, 140, 141)
+        self.c_dark = RGBColor(51, 51, 51)
+
+    def _setup_page(self) -> None:
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.4)
+            s.bottom_margin = Inches(0.4)
+            s.left_margin = Inches(0.6)
+            s.right_margin = Inches(0.6)
+
+    def _add_section_title(self, titulo: str) -> None:
+        p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(14)
         p.paragraph_format.space_after = Pt(4)
-        pPr = p._element.get_or_add_pPr()
-        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="18" w:space="1" w:color="E74C3C"/></w:pBdr>')
-        pPr.append(pBdr)
+        DocxStyleHelper.add_bottom_paragraph_border(p, "E74C3C", size="18")
         r = p.add_run(titulo.upper())
         r.font.size = Pt(11.5)
         r.font.bold = True
-        r.font.color.rgb = c_navy
+        r.font.color.rgb = self.c_navy
 
-    # Objetivo
-    if dados.get("objetivo"):
-        add_section_header("Objetivo")
-        tbl_o = doc.add_table(rows=1, cols=1)
-        tbl_o.alignment = WD_TABLE_ALIGNMENT.CENTER
-        c_o = tbl_o.cell(0, 0)
-        c_o.width = Inches(7.3)
-        set_cell_background(c_o, "F9F9F9")
-        set_cell_margins(c_o, top=140, bottom=140, left=160, right=160)
-        set_cell_borders(c_o, left={"val": "single", "sz": "24", "color": "E74C3C"})
-        po = c_o.paragraphs[0]
-        po.paragraph_format.space_after = Pt(0)
-        ro = po.add_run(dados["objetivo"])
-        ro.font.size = Pt(9.5)
-        ro.font.italic = True
-        ro.font.color.rgb = c_dark
+    def _build_header(self) -> None:
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        cell = tbl.cell(0, 0)
+        cell.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(cell, "2C3E50")
+        DocxStyleHelper.set_cell_margins(cell, top=240, bottom=200, left=200, right=200)
+        DocxStyleHelper.set_cell_borders(cell, bottom={"val": "single", "sz": "24", "color": "E74C3C"})
 
-    # Experiência Profissional
-    if dados.get("experiencias"):
-        add_section_header("Experiência Profissional")
-        for exp in dados["experiencias"]:
-            p = doc.add_paragraph()
+        p_name = cell.paragraphs[0]
+        p_name.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_name.paragraph_format.space_after = Pt(4)
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(22)
+        r_name.font.bold = True
+        r_name.font.color.rgb = RGBColor(255, 255, 255)
+
+        contato_str = self.curriculo.candidato.obter_contato_formatado("  •  ")
+        p_ct = cell.add_paragraph(contato_str)
+        p_ct.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = RGBColor(236, 240, 241)
+
+    def _build_objetivo(self) -> None:
+        self._add_section_title("Objetivo")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(c, "F9F9F9")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "E74C3C"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.italic = True
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self) -> None:
+        self._add_section_title("Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(exp.get("cargo", ""))
+            rc = p.add_run(exp.cargo)
             rc.font.bold = True
             rc.font.size = Pt(11)
-            rc.font.color.rgb = c_navy
+            rc.font.color.rgb = self.c_navy
 
-            if exp.get("periodo"):
-                rd = p.add_run(f"  |  {exp['periodo']}")
+            if exp.periodo:
+                rd = p.add_run(f"  |  {exp.periodo}")
                 rd.font.size = Pt(9.5)
                 rd.font.bold = True
-                rd.font.color.rgb = c_coral
+                rd.font.color.rgb = self.c_coral
 
-            if exp.get("empresa"):
-                pe = doc.add_paragraph(exp["empresa"])
+            if exp.empresa:
+                pe = self.doc.add_paragraph(exp.empresa)
                 pe.paragraph_format.space_after = Pt(3)
                 pe.runs[0].font.size = Pt(9.5)
-                pe.runs[0].font.color.rgb = c_gray
+                pe.runs[0].font.color.rgb = self.c_gray
 
-            if exp.get("descricao"):
-                pd = doc.add_paragraph(exp["descricao"])
+            if exp.descricao:
+                pd = self.doc.add_paragraph(exp.descricao)
                 pd.paragraph_format.space_after = Pt(3)
                 pd.paragraph_format.left_indent = Inches(0.15)
                 pd.runs[0].font.size = Pt(9.5)
 
-            for act in exp.get("atividades", []):
-                pa = doc.add_paragraph(f"▸  {act}")
+            for act in exp.atividades:
+                pa = self.doc.add_paragraph(f"▸  {act}")
                 pa.paragraph_format.left_indent = Inches(0.25)
                 pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(9)
-                pa.runs[0].font.color.rgb = c_dark
+                pa.runs[0].font.color.rgb = self.c_dark
 
-    # Educação & Cursos
-    if dados.get("educacao") or dados.get("cursos_certificados"):
-        add_section_header("Educação & Certificados")
-        for edu in dados.get("educacao", []):
-            p = doc.add_paragraph()
+    def _build_educacao_certificados(self) -> None:
+        self._add_section_title("Educação & Certificados")
+        for edu in self.curriculo.educacao:
+            p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(6)
             p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(edu.get("curso", ""))
+            rc = p.add_run(edu.curso)
             rc.font.bold = True
             rc.font.size = Pt(10.5)
-            rc.font.color.rgb = c_navy
-            if edu.get("periodo"):
-                rd = p.add_run(f"  ({edu['periodo']})")
-                rd.font.size = Pt(9)
-                rd.font.color.rgb = c_coral
-            if edu.get("instituicao"):
-                pi = doc.add_paragraph(edu["instituicao"])
+            rc.font.color.rgb = self.c_navy
+            if edu.periodo:
+                p.add_run(f"  ({edu.periodo})").font.color.rgb = self.c_coral
+            if edu.instituicao:
+                pi = self.doc.add_paragraph(edu.instituicao)
                 pi.paragraph_format.space_after = Pt(4)
                 pi.runs[0].font.size = Pt(9.5)
-                pi.runs[0].font.color.rgb = c_gray
+                pi.runs[0].font.color.rgb = self.c_gray
 
-        for cert in dados.get("cursos_certificados", []):
-            p = doc.add_paragraph()
+        for cert in self.curriculo.cursos_certificados:
+            p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(6)
             p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(cert.get("titulo", ""))
+            rc = p.add_run(cert.titulo)
             rc.font.bold = True
             rc.font.size = Pt(10.5)
-            rc.font.color.rgb = c_navy
-            if cert.get("periodo"):
-                rd = p.add_run(f"  [{cert['periodo']}]")
-                rd.font.size = Pt(9)
-                rd.font.color.rgb = c_coral
-            if cert.get("instituicao"):
-                pi = doc.add_paragraph(cert["instituicao"])
+            rc.font.color.rgb = self.c_navy
+            if cert.periodo:
+                p.add_run(f"  [{cert.periodo}]").font.color.rgb = self.c_coral
+            if cert.instituicao:
+                pi = self.doc.add_paragraph(cert.instituicao)
                 pi.paragraph_format.space_after = Pt(2)
                 pi.runs[0].font.size = Pt(9.5)
-                pi.runs[0].font.color.rgb = c_gray
-            if cert.get("descricao"):
-                pd = doc.add_paragraph(cert["descricao"])
+                pi.runs[0].font.color.rgb = self.c_gray
+            if cert.descricao:
+                pd = self.doc.add_paragraph(cert.descricao)
                 pd.paragraph_format.space_after = Pt(4)
                 pd.paragraph_format.left_indent = Inches(0.15)
                 pd.runs[0].font.size = Pt(9)
 
-    # Habilidades em Caixas
-    if dados.get("habilidades"):
-        add_section_header("Habilidades")
-        tbl_hab = doc.add_table(rows=0, cols=2)
-        tbl_hab.alignment = WD_TABLE_ALIGNMENT.CENTER
-        remove_table_borders(tbl_hab)
-        habs = dados["habilidades"]
+    def _build_habilidades(self) -> None:
+        self._add_section_title("Habilidades")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        DocxStyleHelper.remove_table_borders(tbl)
+        habs = self.curriculo.habilidades
         for i in range(0, len(habs), 2):
-            row = tbl_hab.add_row()
+            row = tbl.add_row()
             for col_idx in range(2):
                 if i + col_idx < len(habs):
                     cell = row.cells[col_idx]
                     cell.width = Inches(3.6)
-                    set_cell_background(cell, "F9F9F9")
-                    set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
-                    set_cell_borders(cell, left={"val": "single", "sz": "18", "color": "E74C3C"})
+                    DocxStyleHelper.set_cell_background(cell, "F9F9F9")
+                    DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(cell, left={"val": "single", "sz": "18", "color": "E74C3C"})
                     p = cell.paragraphs[0]
-                    p.paragraph_format.space_after = Pt(0)
                     r = p.add_run(f"✓  {habs[i + col_idx]}")
                     r.font.size = Pt(9)
                     r.font.bold = True
-                    r.font.color.rgb = c_navy
-
-    doc.save(output_path)
-    print(f"✅ [Modelo 01 - Clássico] sincronizado e gerado em: {output_path}")
+                    r.font.color.rgb = self.c_navy
 
 
-# ==========================================================
-# MODELO 02: EXECUTIVO ELEGANTE (Deep Blue & Amber)
-# ==========================================================
-def gerar_modelo_02(dados: dict, output_path: str) -> None:
-    doc = Document()
-    for s in doc.sections:
-        s.top_margin = Inches(0.5)
-        s.bottom_margin = Inches(0.5)
-        s.left_margin = Inches(0.65)
-        s.right_margin = Inches(0.65)
+class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
+    """Modelo 02: Executivo Elegante (Deep Blue & Amber)."""
 
-    c_blue = RGBColor(26, 54, 93)      # #1A365D
-    c_amber = RGBColor(192, 86, 33)    # #C05621
-    c_dark = RGBColor(45, 55, 72)      # #2D3748
-    c_gray = RGBColor(113, 128, 150)   # #718096
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_blue = RGBColor(26, 54, 93)
+        self.c_amber = RGBColor(192, 86, 33)
+        self.c_dark = RGBColor(45, 55, 72)
+        self.c_gray = RGBColor(113, 128, 150)
 
-    candidato = dados.get("candidato", {})
+    def _setup_page(self) -> None:
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.5)
+            s.bottom_margin = Inches(0.5)
+            s.left_margin = Inches(0.65)
+            s.right_margin = Inches(0.65)
 
-    # Top Border Decorativo
-    p_top = doc.add_paragraph()
-    p_top.paragraph_format.space_after = Pt(4)
-    pPr = p_top._element.get_or_add_pPr()
-    pPr.append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="36" w:space="1" w:color="1A365D"/></w:pBdr>'))
-
-    # Header
-    p_name = doc.add_paragraph()
-    p_name.paragraph_format.space_before = Pt(6)
-    p_name.paragraph_format.space_after = Pt(2)
-    r_name = p_name.add_run(candidato.get("nome", "").upper())
-    r_name.font.size = Pt(22)
-    r_name.font.bold = True
-    r_name.font.color.rgb = c_blue
-
-    p_sub = doc.add_paragraph()
-    p_sub.paragraph_format.space_after = Pt(6)
-    r_sub = p_sub.add_run("PROFISSIONAL DE OPERAÇÕES & SEGURANÇA")
-    r_sub.font.size = Pt(10)
-    r_sub.font.bold = True
-    r_sub.font.color.rgb = c_amber
-
-    info = [
-        f"✉ {candidato.get('email')}" if candidato.get('email') else None,
-        f"☎ {candidato.get('telefone')}" if candidato.get('telefone') else None,
-        f"📍 {candidato.get('localidade')}" if candidato.get('localidade') else None,
-        f"🏳 {candidato.get('nacionalidade')}" if candidato.get('nacionalidade') else None
-    ]
-    p_ct = doc.add_paragraph("   ".join(filter(None, info)))
-    p_ct.paragraph_format.space_after = Pt(10)
-    p_ct.runs[0].font.size = Pt(9.5)
-    p_ct.runs[0].font.color.rgb = c_gray
-    p_ct._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="dashed" w:sz="6" w:space="4" w:color="CBD5E0"/></w:pBdr>'))
-
-    def add_exec_header(titulo):
-        p = doc.add_paragraph()
+    def _add_section_title(self, titulo: str) -> None:
+        p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(14)
         p.paragraph_format.space_after = Pt(4)
-        p._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="12" w:space="2" w:color="C05621"/></w:pBdr>'))
+        DocxStyleHelper.add_bottom_paragraph_border(p, "C05621", size="12")
         r = p.add_run(titulo.upper())
         r.font.size = Pt(11)
         r.font.bold = True
-        r.font.color.rgb = c_blue
+        r.font.color.rgb = self.c_blue
 
-    # Objetivo
-    if dados.get("objetivo"):
-        add_exec_header("Objetivo Profissional")
-        tbl_o = doc.add_table(rows=1, cols=1)
-        tbl_o.alignment = WD_TABLE_ALIGNMENT.CENTER
-        c_o = tbl_o.cell(0, 0)
-        c_o.width = Inches(7.2)
-        set_cell_background(c_o, "F7FAFC")
-        set_cell_margins(c_o, top=140, bottom=140, left=160, right=160)
-        set_cell_borders(c_o, left={"val": "single", "sz": "24", "color": "1A365D"})
-        po = c_o.paragraphs[0]
-        po.paragraph_format.space_after = Pt(0)
-        ro = po.add_run(dados["objetivo"])
-        ro.font.size = Pt(9.5)
-        ro.font.color.rgb = c_dark
+    def _build_header(self) -> None:
+        p_top = self.doc.add_paragraph()
+        p_top.paragraph_format.space_after = Pt(4)
+        DocxStyleHelper.add_top_paragraph_border(p_top, "1A365D", size="36")
 
-    # Experiência com Timeline
-    if dados.get("experiencias"):
-        add_exec_header("Experiência Profissional")
-        for exp in dados["experiencias"]:
-            p = doc.add_paragraph()
+        p_name = self.doc.add_paragraph()
+        p_name.paragraph_format.space_before = Pt(4)
+        p_name.paragraph_format.space_after = Pt(2)
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(22)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_blue
+
+        p_sub = self.doc.add_paragraph("PROFISSIONAL DE OPERAÇÕES & SEGURANÇA")
+        p_sub.paragraph_format.space_after = Pt(6)
+        p_sub.runs[0].font.size = Pt(10)
+        p_sub.runs[0].font.bold = True
+        p_sub.runs[0].font.color.rgb = self.c_amber
+
+        cand = self.curriculo.candidato
+        info = [
+            f"✉ {cand.email}" if cand.email else None,
+            f"☎ {cand.telefone}" if cand.telefone else None,
+            f"📍 {cand.localidade}" if cand.localidade else None,
+            f"🏳 {cand.nacionalidade}" if cand.nacionalidade else None,
+        ]
+        p_ct = self.doc.add_paragraph("   ".join(filter(None, info)))
+        p_ct.paragraph_format.space_after = Pt(10)
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = self.c_gray
+        DocxStyleHelper.add_bottom_paragraph_border(p_ct, "CBD5E0", size="6", style="dashed")
+
+    def _build_objetivo(self) -> None:
+        self._add_section_title("Objetivo Profissional")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.2)
+        DocxStyleHelper.set_cell_background(c, "F7FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "1A365D"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self) -> None:
+        self._add_section_title("Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(f"●  {exp.get('cargo', '')}")
+            rc = p.add_run(f"●  {exp.cargo}")
             rc.font.bold = True
             rc.font.size = Pt(11)
-            rc.font.color.rgb = c_blue
+            rc.font.color.rgb = self.c_blue
 
-            if exp.get("periodo"):
-                rp = p.add_run(f"   [{exp['periodo']}]")
+            if exp.periodo:
+                rp = p.add_run(f"   [{exp.periodo}]")
                 rp.font.size = Pt(9)
                 rp.font.bold = True
-                rp.font.color.rgb = c_amber
+                rp.font.color.rgb = self.c_amber
 
-            if exp.get("empresa"):
-                pe = doc.add_paragraph(exp["empresa"])
+            if exp.empresa:
+                pe = self.doc.add_paragraph(exp.empresa)
                 pe.paragraph_format.space_after = Pt(3)
                 pe.paragraph_format.left_indent = Inches(0.2)
                 pe.runs[0].font.size = Pt(9.5)
                 pe.runs[0].font.bold = True
-                pe.runs[0].font.color.rgb = c_dark
+                pe.runs[0].font.color.rgb = self.c_dark
 
-            if exp.get("descricao"):
-                pd = doc.add_paragraph(exp["descricao"])
+            if exp.descricao:
+                pd = self.doc.add_paragraph(exp.descricao)
                 pd.paragraph_format.space_after = Pt(3)
                 pd.paragraph_format.left_indent = Inches(0.2)
                 pd.runs[0].font.size = Pt(9.5)
 
-            for act in exp.get("atividades", []):
-                pa = doc.add_paragraph(f"■  {act}")
+            for act in exp.atividades:
+                pa = self.doc.add_paragraph(f"■  {act}")
                 pa.paragraph_format.left_indent = Inches(0.35)
                 pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(9)
-                pa.runs[0].font.color.rgb = c_dark
 
-    # Formação & Cursos em Cards
-    if dados.get("educacao") or dados.get("cursos_certificados"):
-        add_exec_header("Formação Acadêmica & Cursos")
-        tbl_cards = doc.add_table(rows=0, cols=2)
-        tbl_cards.alignment = WD_TABLE_ALIGNMENT.CENTER
-        remove_table_borders(tbl_cards)
+    def _build_educacao_certificados(self) -> None:
+        self._add_section_title("Formação Acadêmica & Cursos")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        DocxStyleHelper.remove_table_borders(tbl)
 
-        todos_itens = []
-        for edu in dados.get("educacao", []):
-            todos_itens.append((edu.get("curso"), edu.get("periodo"), edu.get("instituicao"), ""))
-        for cert in dados.get("cursos_certificados", []):
-            todos_itens.append((cert.get("titulo"), cert.get("periodo"), cert.get("instituicao"), cert.get("descricao", "")))
+        itens = []
+        for edu in self.curriculo.educacao:
+            itens.append((edu.curso, edu.periodo, edu.instituicao, ""))
+        for cert in self.curriculo.cursos_certificados:
+            itens.append((cert.titulo, cert.periodo, cert.instituicao, cert.descricao))
 
-        for i in range(0, len(todos_itens), 2):
-            row = tbl_cards.add_row()
+        for i in range(0, len(itens), 2):
+            row = tbl.add_row()
             for col_idx in range(2):
-                if i + col_idx < len(todos_itens):
-                    titulo, periodo, inst, desc = todos_itens[i + col_idx]
+                if i + col_idx < len(itens):
+                    titulo, periodo, inst, desc = itens[i + col_idx]
                     cell = row.cells[col_idx]
                     cell.width = Inches(3.55)
-                    set_cell_background(cell, "F8FAFC")
-                    set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
-                    set_cell_borders(cell, top={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           left={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           right={"val": "single", "sz": "4", "color": "E2E8F0"})
+                    DocxStyleHelper.set_cell_background(cell, "F8FAFC")
+                    DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        left={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        right={"val": "single", "sz": "4", "color": "E2E8F0"},
+                    )
                     p = cell.paragraphs[0]
-                    p.paragraph_format.space_after = Pt(1)
                     rt = p.add_run(titulo)
                     rt.font.bold = True
                     rt.font.size = Pt(9.5)
-                    rt.font.color.rgb = c_blue
-
+                    rt.font.color.rgb = self.c_blue
                     if periodo:
                         p_dt = cell.add_paragraph(periodo)
-                        p_dt.paragraph_format.space_after = Pt(1)
                         p_dt.runs[0].font.size = Pt(8.5)
                         p_dt.runs[0].font.bold = True
-                        p_dt.runs[0].font.color.rgb = c_amber
-
+                        p_dt.runs[0].font.color.rgb = self.c_amber
                     if inst:
                         p_in = cell.add_paragraph(inst)
-                        p_in.paragraph_format.space_after = Pt(2)
                         p_in.runs[0].font.size = Pt(9)
-                        p_in.runs[0].font.color.rgb = c_gray
-
+                        p_in.runs[0].font.color.rgb = self.c_gray
                     if desc:
                         p_de = cell.add_paragraph(desc)
-                        p_de.paragraph_format.space_after = Pt(0)
                         p_de.runs[0].font.size = Pt(8.5)
-                        p_de.runs[0].font.color.rgb = c_dark
 
-    # Habilidades em Badges
-    if dados.get("habilidades"):
-        add_exec_header("Competências & Habilidades")
-        p_hab = doc.add_paragraph("   |   ".join(dados["habilidades"]))
-        p_hab.paragraph_format.space_before = Pt(4)
-        p_hab.paragraph_format.space_after = Pt(8)
-        p_hab.runs[0].font.size = Pt(9.5)
-        p_hab.runs[0].font.bold = True
-        p_hab.runs[0].font.color.rgb = c_blue
-
-    doc.save(output_path)
-    print(f"✅ [Modelo 02 - Executivo] sincronizado e gerado em: {output_path}")
+    def _build_habilidades(self) -> None:
+        self._add_section_title("Competências & Habilidades")
+        p = self.doc.add_paragraph("   |   ".join(self.curriculo.habilidades))
+        p.paragraph_format.space_before = Pt(4)
+        p.paragraph_format.space_after = Pt(8)
+        p.runs[0].font.size = Pt(9.5)
+        p.runs[0].font.bold = True
+        p.runs[0].font.color.rgb = self.c_blue
 
 
-# ==========================================================
-# MODELO 03: MINIMALISTA CLEAN (Charcoal & Forest Green)
-# ==========================================================
-def gerar_modelo_03(dados: dict, output_path: str) -> None:
-    doc = Document()
-    for s in doc.sections:
-        s.top_margin = Inches(0.5)
-        s.bottom_margin = Inches(0.5)
-        s.left_margin = Inches(0.65)
-        s.right_margin = Inches(0.65)
+class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
+    """Modelo 03: Minimalista Clean (Charcoal & Forest Green)."""
 
-    c_black = RGBColor(17, 24, 39)     # #111827
-    c_green = RGBColor(5, 150, 105)    # #059669
-    c_gray = RGBColor(107, 114, 128)   # #6B7280
-    c_label = RGBColor(156, 163, 175)  # #9CA3AF
-    c_dark = RGBColor(55, 65, 81)
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_black = RGBColor(17, 24, 39)
+        self.c_green = RGBColor(5, 150, 105)
+        self.c_gray = RGBColor(107, 114, 128)
+        self.c_label = RGBColor(156, 163, 175)
+        self.c_dark = RGBColor(55, 65, 81)
 
-    candidato = dados.get("candidato", {})
+    def _setup_page(self) -> None:
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.5)
+            s.bottom_margin = Inches(0.5)
+            s.left_margin = Inches(0.65)
+            s.right_margin = Inches(0.65)
 
-    # Header Minimalista
-    p_name = doc.add_paragraph()
-    p_name.paragraph_format.space_after = Pt(1)
-    r_name = p_name.add_run(candidato.get("nome", ""))
-    r_name.font.size = Pt(24)
-    r_name.font.bold = True
-    r_name.font.color.rgb = c_black
-
-    p_tag = doc.add_paragraph("AUXILIAR DE PRODUÇÃO & OPERAÇÕES")
-    p_tag.paragraph_format.space_after = Pt(6)
-    p_tag.runs[0].font.size = Pt(10)
-    p_tag.runs[0].font.bold = True
-    p_tag.runs[0].font.color.rgb = c_green
-
-    info = [candidato.get("email"), candidato.get("telefone"), candidato.get("localidade"), candidato.get("nacionalidade")]
-    p_ct = doc.add_paragraph("   /   ".join(filter(None, info)))
-    p_ct.paragraph_format.space_after = Pt(12)
-    p_ct.runs[0].font.size = Pt(9.5)
-    p_ct.runs[0].font.color.rgb = c_gray
-    p_ct._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="6" w:space="6" w:color="E5E7EB"/></w:pBdr>'))
-
-    def add_minimal_section(titulo_label: str):
-        tbl = doc.add_table(rows=1, cols=2)
+    def _create_asymmetric_section(self, label: str):
+        tbl = self.doc.add_table(rows=1, cols=2)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
-        remove_table_borders(tbl)
+        DocxStyleHelper.remove_table_borders(tbl)
         c_left = tbl.cell(0, 0)
         c_right = tbl.cell(0, 1)
         c_left.width = Inches(1.5)
         c_right.width = Inches(5.7)
-        set_cell_margins(c_left, top=60, bottom=60, left=40, right=60)
-        set_cell_margins(c_right, top=60, bottom=60, left=60, right=40)
+        DocxStyleHelper.set_cell_margins(c_left, top=60, bottom=60, left=40, right=60)
+        DocxStyleHelper.set_cell_margins(c_right, top=60, bottom=60, left=60, right=40)
 
         p_lbl = c_left.paragraphs[0]
-        p_lbl.paragraph_format.space_before = Pt(2)
-        r_lbl = p_lbl.add_run(titulo_label.upper())
+        r_lbl = p_lbl.add_run(label.upper())
         r_lbl.font.size = Pt(9.5)
         r_lbl.font.bold = True
-        r_lbl.font.color.rgb = c_label
+        r_lbl.font.color.rgb = self.c_label
         return c_right
 
-    # Objetivo
-    if dados.get("objetivo"):
-        c_r = add_minimal_section("Objetivo")
-        p = c_r.paragraphs[0]
-        p.paragraph_format.space_after = Pt(8)
-        r = p.add_run(dados["objetivo"])
-        r.font.size = Pt(9.5)
-        r.font.color.rgb = c_dark
+    def _build_header(self) -> None:
+        p_name = self.doc.add_paragraph()
+        r_name = p_name.add_run(self.curriculo.candidato.nome)
+        r_name.font.size = Pt(24)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_black
 
-    # Experiência
-    if dados.get("experiencias"):
-        c_r = add_minimal_section("Experiência")
-        for i, exp in enumerate(dados["experiencias"]):
+        p_tag = self.doc.add_paragraph("AUXILIAR DE PRODUÇÃO & OPERAÇÕES")
+        p_tag.runs[0].font.size = Pt(10)
+        p_tag.runs[0].font.bold = True
+        p_tag.runs[0].font.color.rgb = self.c_green
+
+        contato_str = self.curriculo.candidato.obter_contato_formatado("   /   ")
+        p_ct = self.doc.add_paragraph(contato_str)
+        p_ct.paragraph_format.space_after = Pt(12)
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = self.c_gray
+        DocxStyleHelper.add_bottom_paragraph_border(p_ct, "E5E7EB", size="6")
+
+    def _build_objetivo(self) -> None:
+        c_r = self._create_asymmetric_section("Objetivo")
+        p = c_r.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self) -> None:
+        c_r = self._create_asymmetric_section("Experiência")
+        for i, exp in enumerate(self.curriculo.experiencias):
             p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
             p.paragraph_format.space_before = Pt(0 if i == 0 else 6)
-            p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(exp.get("cargo", ""))
+            rc = p.add_run(exp.cargo)
             rc.font.bold = True
             rc.font.size = Pt(10.5)
-            rc.font.color.rgb = c_black
-
-            if exp.get("periodo"):
-                rp = p.add_run(f"   –   {exp['periodo']}")
-                rp.font.size = Pt(9)
-                rp.font.color.rgb = c_gray
-
-            if exp.get("empresa"):
-                pe = c_r.add_paragraph(exp["empresa"])
-                pe.paragraph_format.space_after = Pt(2)
+            rc.font.color.rgb = self.c_black
+            if exp.periodo:
+                p.add_run(f"   –   {exp.periodo}").font.color.rgb = self.c_gray
+            if exp.empresa:
+                pe = c_r.add_paragraph(exp.empresa)
                 pe.runs[0].font.size = Pt(9.5)
-                pe.runs[0].font.color.rgb = c_green
-
-            if exp.get("descricao"):
-                pd = c_r.add_paragraph(exp["descricao"])
-                pd.paragraph_format.space_after = Pt(3)
+                pe.runs[0].font.color.rgb = self.c_green
+            if exp.descricao:
+                pd = c_r.add_paragraph(exp.descricao)
                 pd.runs[0].font.size = Pt(9)
-                pd.runs[0].font.color.rgb = c_dark
-
-            for act in exp.get("atividades", []):
+            for act in exp.atividades:
                 pa = c_r.add_paragraph(f"–  {act}")
                 pa.paragraph_format.left_indent = Inches(0.15)
-                pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(8.5)
-                pa.runs[0].font.color.rgb = c_dark
 
-    # Educação
-    if dados.get("educacao"):
-        c_r = add_minimal_section("Educação")
-        for i, edu in enumerate(dados["educacao"]):
-            p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
-            p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
-            p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(edu.get("curso", ""))
-            rc.font.bold = True
-            rc.font.size = Pt(10)
-            rc.font.color.rgb = c_black
+    def _build_educacao_certificados(self) -> None:
+        if self.curriculo.educacao:
+            c_r = self._create_asymmetric_section("Educação")
+            for i, edu in enumerate(self.curriculo.educacao):
+                p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
+                p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
+                rc = p.add_run(edu.curso)
+                rc.font.bold = True
+                rc.font.size = Pt(10)
+                if edu.periodo:
+                    p.add_run(f"   ({edu.periodo})").font.color.rgb = self.c_gray
+                if edu.instituicao:
+                    pi = c_r.add_paragraph(edu.instituicao)
+                    pi.runs[0].font.size = Pt(9)
+                    pi.runs[0].font.color.rgb = self.c_green
 
-            if edu.get("periodo"):
-                rp = p.add_run(f"   ({edu['periodo']})")
-                rp.font.size = Pt(8.5)
-                rp.font.color.rgb = c_gray
+        if self.curriculo.cursos_certificados:
+            c_r = self._create_asymmetric_section("Certificados")
+            for i, cert in enumerate(self.curriculo.cursos_certificados):
+                p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
+                p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
+                rc = p.add_run(cert.titulo)
+                rc.font.bold = True
+                rc.font.size = Pt(10)
+                if cert.periodo:
+                    p.add_run(f"   –   {cert.periodo}").font.color.rgb = self.c_gray
+                if cert.instituicao:
+                    pi = c_r.add_paragraph(cert.instituicao)
+                    pi.runs[0].font.size = Pt(9)
+                    pi.runs[0].font.color.rgb = self.c_green
+                if cert.descricao:
+                    pd = c_r.add_paragraph(cert.descricao)
+                    pd.runs[0].font.size = Pt(8.5)
 
-            if edu.get("instituicao"):
-                pi = c_r.add_paragraph(edu["instituicao"])
-                pi.paragraph_format.space_after = Pt(4)
-                pi.runs[0].font.size = Pt(9)
-                pi.runs[0].font.color.rgb = c_green
-
-    # Certificados
-    if dados.get("cursos_certificados"):
-        c_r = add_minimal_section("Certificados")
-        for i, cert in enumerate(dados["cursos_certificados"]):
-            p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
-            p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
-            p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(cert.get("titulo", ""))
-            rc.font.bold = True
-            rc.font.size = Pt(10)
-            rc.font.color.rgb = c_black
-
-            if cert.get("periodo"):
-                rp = p.add_run(f"   –   {cert['periodo']}")
-                rp.font.size = Pt(8.5)
-                rp.font.color.rgb = c_gray
-
-            if cert.get("instituicao"):
-                pi = c_r.add_paragraph(cert["instituicao"])
-                pi.paragraph_format.space_after = Pt(2)
-                pi.runs[0].font.size = Pt(9)
-                pi.runs[0].font.color.rgb = c_green
-
-            if cert.get("descricao"):
-                pd = c_r.add_paragraph(cert["descricao"])
-                pd.paragraph_format.space_after = Pt(4)
-                pd.runs[0].font.size = Pt(8.5)
-                pd.runs[0].font.color.rgb = c_dark
-
-    # Competências
-    if dados.get("habilidades"):
-        c_r = add_minimal_section("Competências")
+    def _build_habilidades(self) -> None:
+        c_r = self._create_asymmetric_section("Competências")
         p = c_r.paragraphs[0]
-        p.paragraph_format.space_after = Pt(4)
-        r = p.add_run("   •   ".join(dados["habilidades"]))
+        r = p.add_run("   •   ".join(self.curriculo.habilidades))
         r.font.size = Pt(9)
-        r.font.color.rgb = c_dark
-
-    doc.save(output_path)
-    print(f"✅ [Modelo 03 - Minimalista] sincronizado e gerado em: {output_path}")
+        r.font.color.rgb = self.c_dark
 
 
-# ==========================================================
-# MODELO 04: SIDEBAR DUAS COLUNAS (Word Table Layout)
-# ==========================================================
-def gerar_modelo_04(dados: dict, output_path: str) -> None:
-    doc = Document()
-    for s in doc.sections:
-        s.top_margin = Inches(0.3)
-        s.bottom_margin = Inches(0.3)
-        s.left_margin = Inches(0.35)
-        s.right_margin = Inches(0.35)
+class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
+    """Modelo 04: Sidebar Duas Colunas (Dark Slate Sidebar)."""
 
-    candidato = dados.get("candidato", {})
-    c_white = RGBColor(255, 255, 255)
-    c_cyan = RGBColor(56, 189, 248)    # #38BDF8
-    c_muted = RGBColor(203, 213, 225)  # #CBD5E1
-    c_dark = RGBColor(15, 23, 42)      # #0F172A
-    c_blue = RGBColor(2, 132, 199)     # #0284C7
-    c_gray = RGBColor(100, 116, 139)   # #64748B
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_white = RGBColor(255, 255, 255)
+        self.c_cyan = RGBColor(56, 189, 248)
+        self.c_muted = RGBColor(203, 213, 225)
+        self.c_dark = RGBColor(15, 23, 42)
+        self.c_blue = RGBColor(2, 132, 199)
+        self.c_gray = RGBColor(100, 116, 139)
 
-    table = doc.add_table(rows=1, cols=2)
-    table.alignment = WD_TABLE_ALIGNMENT.CENTER
-    remove_table_borders(table)
+    def _setup_page(self) -> None:
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.3)
+            s.bottom_margin = Inches(0.3)
+            s.left_margin = Inches(0.35)
+            s.right_margin = Inches(0.35)
 
-    cell_left = table.cell(0, 0)
-    cell_right = table.cell(0, 1)
+    def generate(self, output_path: str) -> None:
+        """Sobrescreve generate para preencher as duas colunas estruturais da tabela Word."""
+        self._setup_page()
+        table = self.doc.add_table(rows=1, cols=2)
+        table.alignment = WD_TABLE_ALIGNMENT.CENTER
+        DocxStyleHelper.remove_table_borders(table)
 
-    cell_left.width = Inches(2.6)
-    cell_right.width = Inches(4.9)
+        cell_left = table.cell(0, 0)
+        cell_right = table.cell(0, 1)
 
-    set_cell_background(cell_left, "1E293B")
-    set_cell_margins(cell_left, top=200, bottom=200, left=180, right=180)
-    set_cell_margins(cell_right, top=200, bottom=200, left=220, right=180)
+        cell_left.width = Inches(2.6)
+        cell_right.width = Inches(4.9)
 
-    # --- SIDEBAR (ESQUERDA) ---
-    p_avatar = cell_left.paragraphs[0]
-    p_avatar.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_avatar.paragraph_format.space_after = Pt(14)
-    r_av = p_avatar.add_run("● CS ●")
-    r_av.font.size = Pt(18)
-    r_av.font.bold = True
-    r_av.font.color.rgb = c_cyan
+        DocxStyleHelper.set_cell_background(cell_left, "1E293B")
+        DocxStyleHelper.set_cell_margins(cell_left, top=200, bottom=200, left=180, right=180)
+        DocxStyleHelper.set_cell_margins(cell_right, top=200, bottom=200, left=220, right=180)
 
-    def add_sb_title(titulo):
-        p = cell_left.add_paragraph()
-        p.paragraph_format.space_before = Pt(12)
-        p.paragraph_format.space_after = Pt(6)
-        p._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="6" w:space="3" w:color="334155"/></w:pBdr>'))
-        r = p.add_run(titulo.upper())
-        r.font.size = Pt(10)
-        r.font.bold = True
-        r.font.color.rgb = c_cyan
+        # Preenche Sidebar (Esquerda)
+        self._build_sidebar_content(cell_left)
 
-    # Contato
-    add_sb_title("Contato")
-    for item, label in [
-        (candidato.get("email"), "E-mail"),
-        (candidato.get("telefone"), "Telefone"),
-        (candidato.get("localidade"), "Localização"),
-        (candidato.get("nacionalidade"), "Nacionalidade")
-    ]:
-        if item:
-            p_lbl = cell_left.add_paragraph()
-            p_lbl.paragraph_format.space_before = Pt(3)
-            p_lbl.paragraph_format.space_after = Pt(0)
-            rl = p_lbl.add_run(label)
-            rl.font.size = Pt(8)
-            rl.font.bold = True
-            rl.font.color.rgb = RGBColor(148, 163, 184)
+        # Preenche Coluna Principal (Direita)
+        self._build_main_content(cell_right)
 
-            p_val = cell_left.add_paragraph(item)
-            p_val.paragraph_format.space_after = Pt(4)
-            p_val.runs[0].font.size = Pt(9)
-            p_val.runs[0].font.color.rgb = c_white
+        self._save(output_path)
 
-    # Habilidades na Sidebar
-    if dados.get("habilidades"):
-        add_sb_title("Habilidades")
-        for h in dados["habilidades"]:
-            ph = cell_left.add_paragraph(f"▸  {h}")
-            ph.paragraph_format.space_after = Pt(3)
-            ph.runs[0].font.size = Pt(8.5)
-            ph.runs[0].font.color.rgb = c_muted
+    def _build_sidebar_content(self, cell) -> None:
+        p_av = cell.paragraphs[0]
+        p_av.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_av.paragraph_format.space_after = Pt(14)
+        r_av = p_av.add_run("● CS ●")
+        r_av.font.size = Pt(18)
+        r_av.font.bold = True
+        r_av.font.color.rgb = self.c_cyan
 
-    # Educação na Sidebar
-    if dados.get("educacao"):
-        add_sb_title("Educação")
-        for edu in dados["educacao"]:
-            pe = cell_left.add_paragraph(edu.get("curso", ""))
-            pe.paragraph_format.space_after = Pt(1)
-            pe.runs[0].font.bold = True
-            pe.runs[0].font.size = Pt(9)
-            pe.runs[0].font.color.rgb = c_white
+        def add_sb_title(t):
+            p = cell.add_paragraph()
+            p.paragraph_format.space_before = Pt(12)
+            p.paragraph_format.space_after = Pt(6)
+            DocxStyleHelper.add_bottom_paragraph_border(p, "334155", size="6")
+            r = p.add_run(t.upper())
+            r.font.size = Pt(10)
+            r.font.bold = True
+            r.font.color.rgb = self.c_cyan
 
-            if edu.get("instituicao"):
-                pi = cell_left.add_paragraph(edu["instituicao"])
-                pi.paragraph_format.space_after = Pt(4)
-                pi.runs[0].font.size = Pt(8)
-                pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
+        add_sb_title("Contato")
+        cand = self.curriculo.candidato
+        for item, lbl in [(cand.email, "E-mail"), (cand.telefone, "Telefone"), (cand.localidade, "Localização"), (cand.nacionalidade, "Nacionalidade")]:
+            if item:
+                pl = cell.add_paragraph()
+                pl.paragraph_format.space_before = Pt(3)
+                rl = pl.add_run(lbl)
+                rl.font.size = Pt(8)
+                rl.font.bold = True
+                rl.font.color.rgb = RGBColor(148, 163, 184)
+                pv = cell.add_paragraph(item)
+                pv.paragraph_format.space_after = Pt(4)
+                pv.runs[0].font.size = Pt(9)
+                pv.runs[0].font.color.rgb = self.c_white
 
-    # Certificações na Sidebar
-    if dados.get("cursos_certificados"):
-        add_sb_title("Certificações")
-        for cert in dados["cursos_certificados"]:
-            pc = cell_left.add_paragraph(cert.get("titulo", ""))
-            pc.paragraph_format.space_after = Pt(1)
-            pc.runs[0].font.bold = True
-            pc.runs[0].font.size = Pt(9)
-            pc.runs[0].font.color.rgb = c_white
+        if self.curriculo.habilidades:
+            add_sb_title("Habilidades")
+            for h in self.curriculo.habilidades:
+                ph = cell.add_paragraph(f"▸  {h}")
+                ph.runs[0].font.size = Pt(8.5)
+                ph.runs[0].font.color.rgb = self.c_muted
 
-            if cert.get("instituicao"):
-                pi = cell_left.add_paragraph(cert["instituicao"])
-                pi.paragraph_format.space_after = Pt(4)
-                pi.runs[0].font.size = Pt(8)
-                pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
+        if self.curriculo.educacao:
+            add_sb_title("Educação")
+            for edu in self.curriculo.educacao:
+                pe = cell.add_paragraph(edu.curso)
+                pe.runs[0].font.bold = True
+                pe.runs[0].font.size = Pt(9)
+                pe.runs[0].font.color.rgb = self.c_white
+                if edu.instituicao:
+                    pi = cell.add_paragraph(edu.instituicao)
+                    pi.runs[0].font.size = Pt(8)
+                    pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
 
-    # --- CONTEÚDO PRINCIPAL (DIREITA) ---
-    p_name = cell_right.paragraphs[0]
-    p_name.paragraph_format.space_after = Pt(2)
-    r_name = p_name.add_run(candidato.get("nome", "").upper())
-    r_name.font.size = Pt(20)
-    r_name.font.bold = True
-    r_name.font.color.rgb = c_dark
+        if self.curriculo.cursos_certificados:
+            add_sb_title("Certificações")
+            for cert in self.curriculo.cursos_certificados:
+                pc = cell.add_paragraph(cert.titulo)
+                pc.runs[0].font.bold = True
+                pc.runs[0].font.size = Pt(9)
+                pc.runs[0].font.color.rgb = self.c_white
+                if cert.instituicao:
+                    pi = cell.add_paragraph(cert.instituicao)
+                    pi.runs[0].font.size = Pt(8)
+                    pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
 
-    p_sub = cell_right.add_paragraph("OPERAÇÕES INDUSTRIAIS & SEGURANÇA")
-    p_sub.paragraph_format.space_after = Pt(10)
-    p_sub.runs[0].font.size = Pt(9.5)
-    p_sub.runs[0].font.bold = True
-    p_sub.runs[0].font.color.rgb = c_blue
-    p_sub._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="12" w:space="4" w:color="E2E8F0"/></w:pBdr>'))
+    def _build_main_content(self, cell) -> None:
+        p_name = cell.paragraphs[0]
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(20)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_dark
 
-    def add_main_title(titulo):
-        p = cell_right.add_paragraph()
-        p.paragraph_format.space_before = Pt(10)
-        p.paragraph_format.space_after = Pt(4)
-        p._element.get_or_add_pPr().append(parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="8" w:space="2" w:color="E2E8F0"/></w:pBdr>'))
-        r = p.add_run(titulo.upper())
-        r.font.size = Pt(11)
-        r.font.bold = True
-        r.font.color.rgb = c_dark
+        p_sub = cell.add_paragraph("OPERAÇÕES INDUSTRIAIS & SEGURANÇA")
+        p_sub.runs[0].font.size = Pt(9.5)
+        p_sub.runs[0].font.bold = True
+        p_sub.runs[0].font.color.rgb = self.c_blue
+        DocxStyleHelper.add_bottom_paragraph_border(p_sub, "E2E8F0", size="12")
 
-    # Objetivo
-    if dados.get("objetivo"):
-        add_main_title("Objetivo")
-        po = cell_right.add_paragraph(dados["objetivo"])
-        po.paragraph_format.space_after = Pt(8)
-        po.runs[0].font.size = Pt(9.5)
-        po.runs[0].font.color.rgb = RGBColor(71, 85, 105)
+        def add_main_title(t):
+            p = cell.add_paragraph()
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(4)
+            DocxStyleHelper.add_bottom_paragraph_border(p, "E2E8F0", size="8")
+            r = p.add_run(t.upper())
+            r.font.size = Pt(11)
+            r.font.bold = True
+            r.font.color.rgb = self.c_dark
 
-    # Experiência
-    if dados.get("experiencias"):
-        add_main_title("Experiência Profissional")
-        for exp in dados["experiencias"]:
-            p = cell_right.add_paragraph()
-            p.paragraph_format.space_before = Pt(6)
-            p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(exp.get("cargo", ""))
-            rc.font.bold = True
-            rc.font.size = Pt(10.5)
-            rc.font.color.rgb = c_dark
+        if self.curriculo.objetivo:
+            add_main_title("Objetivo")
+            po = cell.add_paragraph(self.curriculo.objetivo)
+            po.runs[0].font.size = Pt(9.5)
+            po.runs[0].font.color.rgb = RGBColor(71, 85, 105)
 
-            if exp.get("periodo"):
-                rp = p.add_run(f"   |   {exp['periodo']}")
-                rp.font.size = Pt(9)
-                rp.font.bold = True
-                rp.font.color.rgb = c_blue
+        if self.curriculo.experiencias:
+            add_main_title("Experiência Profissional")
+            for exp in self.curriculo.experiencias:
+                p = cell.add_paragraph()
+                p.paragraph_format.space_before = Pt(6)
+                p.paragraph_format.space_after = Pt(1)
+                rc = p.add_run(exp.cargo)
+                rc.font.bold = True
+                rc.font.size = Pt(10.5)
+                rc.font.color.rgb = self.c_dark
+                if exp.periodo:
+                    p.add_run(f"   |   {exp.periodo}").font.color.rgb = self.c_blue
+                if exp.empresa:
+                    pe = cell.add_paragraph(exp.empresa)
+                    pe.runs[0].font.size = Pt(9.5)
+                    pe.runs[0].font.color.rgb = self.c_gray
+                if exp.descricao:
+                    pd = cell.add_paragraph(exp.descricao)
+                    pd.runs[0].font.size = Pt(9)
+                for act in exp.atividades:
+                    pa = cell.add_paragraph(f"•  {act}")
+                    pa.paragraph_format.left_indent = Inches(0.15)
+                    pa.runs[0].font.size = Pt(8.5)
 
-            if exp.get("empresa"):
-                pem = cell_right.add_paragraph(exp["empresa"])
-                pem.paragraph_format.space_after = Pt(3)
-                pem.runs[0].font.size = Pt(9.5)
-                pem.runs[0].font.color.rgb = c_gray
+    def _build_header(self) -> None:
+        pass
 
-            if exp.get("descricao"):
-                pd = cell_right.add_paragraph(exp["descricao"])
-                pd.paragraph_format.space_after = Pt(3)
-                pd.runs[0].font.size = Pt(9)
+    def _build_objetivo(self) -> None:
+        pass
 
-            for act in exp.get("atividades", []):
-                pact = cell_right.add_paragraph(f"•  {act}")
-                pact.paragraph_format.left_indent = Inches(0.15)
-                pact.paragraph_format.space_after = Pt(2)
-                pact.runs[0].font.size = Pt(8.5)
+    def _build_experiencias(self) -> None:
+        pass
 
-    doc.save(output_path)
-    print(f"✅ [Modelo 04 - Sidebar] sincronizado e gerado em: {output_path}")
+    def _build_educacao_certificados(self) -> None:
+        pass
+
+    def _build_habilidades(self) -> None:
+        pass
 
 
-# ==========================================================
-# MODELO 05: TECH & INOVAÇÃO (Indigo & Modern Violet)
-# ==========================================================
-def gerar_modelo_05(dados: dict, output_path: str) -> None:
-    doc = Document()
-    for s in doc.sections:
-        s.top_margin = Inches(0.4)
-        s.bottom_margin = Inches(0.4)
-        s.left_margin = Inches(0.55)
-        s.right_margin = Inches(0.55)
+class CurriculoTechGenerator(AbstractCurriculoGenerator):
+    """Modelo 05: Tech & Inovação (Índigo & Violeta)."""
 
-    c_indigo = RGBColor(79, 70, 229)   # #4F46E5
-    c_violet = RGBColor(124, 58, 237)  # #7C3AED
-    c_white = RGBColor(255, 255, 255)
-    c_dark = RGBColor(15, 23, 42)      # #0F172A
-    c_gray = RGBColor(100, 116, 139)   # #64748B
-    c_slate = RGBColor(71, 85, 105)    # #475569
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_indigo = RGBColor(79, 70, 229)
+        self.c_violet = RGBColor(124, 58, 237)
+        self.c_white = RGBColor(255, 255, 255)
+        self.c_dark = RGBColor(15, 23, 42)
+        self.c_gray = RGBColor(100, 116, 139)
+        self.c_slate = RGBColor(71, 85, 105)
 
-    candidato = dados.get("candidato", {})
+    def _setup_page(self) -> None:
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.4)
+            s.bottom_margin = Inches(0.4)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
 
-    # Banner Header Moderno em Caixa Roxa/Índigo com Chips de Contato
-    tbl_banner = doc.add_table(rows=1, cols=1)
-    tbl_banner.alignment = WD_TABLE_ALIGNMENT.CENTER
-    c_ban = tbl_banner.cell(0, 0)
-    c_ban.width = Inches(7.4)
-    set_cell_background(c_ban, "4F46E5")
-    set_cell_margins(c_ban, top=240, bottom=220, left=240, right=240)
-    set_cell_borders(c_ban)
-
-    p_h = c_ban.paragraphs[0]
-    p_h.paragraph_format.space_after = Pt(2)
-    hr = p_h.add_run(candidato.get("nome", "").upper())
-    hr.font.size = Pt(22)
-    hr.font.bold = True
-    hr.font.color.rgb = c_white
-
-    p_tag = c_ban.add_paragraph("AUXILIAR DE PRODUÇÃO • OPERAÇÕES INDUSTRIAIS & LOGÍSTICA")
-    p_tag.paragraph_format.space_after = Pt(10)
-    p_tag.runs[0].font.size = Pt(10)
-    p_tag.runs[0].font.color.rgb = RGBColor(224, 231, 255)
-
-    info = [
-        f"📧 {candidato.get('email')}" if candidato.get('email') else None,
-        f"📱 {candidato.get('telefone')}" if candidato.get('telefone') else None,
-        f"📍 {candidato.get('localidade')}" if candidato.get('localidade') else None,
-        f"🌐 {candidato.get('nacionalidade')}" if candidato.get('nacionalidade') else None
-    ]
-    p_ct = c_ban.add_paragraph("    ".join(filter(None, info)))
-    p_ct.paragraph_format.space_after = Pt(0)
-    p_ct.runs[0].font.size = Pt(9)
-    p_ct.runs[0].font.bold = True
-    p_ct.runs[0].font.color.rgb = c_white
-
-    def add_tech_section_header(icone: str, titulo: str):
-        p = doc.add_paragraph()
+    def _add_tech_header(self, emoji: str, titulo: str) -> None:
+        p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(12)
         p.paragraph_format.space_after = Pt(4)
-        r = p.add_run(f"{icone}  {titulo.upper()}")
+        r = p.add_run(f"{emoji}  {titulo.upper()}")
         r.font.size = Pt(11.5)
         r.font.bold = True
-        r.font.color.rgb = c_indigo
+        r.font.color.rgb = self.c_indigo
 
-    # Objetivo em Card
-    if dados.get("objetivo"):
-        add_tech_section_header("🎯", "Objetivo Profissional")
-        tbl_o = doc.add_table(rows=1, cols=1)
-        tbl_o.alignment = WD_TABLE_ALIGNMENT.CENTER
-        c_o = tbl_o.cell(0, 0)
-        c_o.width = Inches(7.4)
-        set_cell_background(c_o, "F8FAFC")
-        set_cell_margins(c_o, top=140, bottom=140, left=160, right=160)
-        set_cell_borders(c_o, left={"val": "single", "sz": "24", "color": "4F46E5"},
-                              top={"val": "single", "sz": "4", "color": "E2E8F0"},
-                              bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
-                              right={"val": "single", "sz": "4", "color": "E2E8F0"})
-        po = c_o.paragraphs[0]
-        po.paragraph_format.space_after = Pt(0)
-        ro = po.add_run(dados["objetivo"])
-        ro.font.size = Pt(9.5)
-        ro.font.color.rgb = c_slate
+    def _build_header(self) -> None:
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "4F46E5")
+        DocxStyleHelper.set_cell_margins(c, top=240, bottom=220, left=240, right=240)
+        DocxStyleHelper.set_cell_borders(c)
 
-    # Experiência em Timeline de Cards
-    if dados.get("experiencias"):
-        add_tech_section_header("💼", "Experiência Profissional")
-        for exp in dados["experiencias"]:
-            tbl_exp = doc.add_table(rows=1, cols=1)
-            tbl_exp.alignment = WD_TABLE_ALIGNMENT.CENTER
-            c_e = tbl_exp.cell(0, 0)
-            c_e.width = Inches(7.4)
-            set_cell_background(c_e, "FFFFFF")
-            set_cell_margins(c_e, top=120, bottom=120, left=160, right=160)
-            set_cell_borders(c_e, top={"val": "single", "sz": "6", "color": "E2E8F0"},
-                                  bottom={"val": "single", "sz": "6", "color": "E2E8F0"},
-                                  left={"val": "single", "sz": "6", "color": "E2E8F0"},
-                                  right={"val": "single", "sz": "6", "color": "E2E8F0"})
+        p_h = c.paragraphs[0]
+        hr = p_h.add_run(self.curriculo.candidato.nome.upper())
+        hr.font.size = Pt(22)
+        hr.font.bold = True
+        hr.font.color.rgb = self.c_white
 
-            p = c_e.paragraphs[0]
-            p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(exp.get("cargo", ""))
+        p_tag = c.add_paragraph("AUXILIAR DE PRODUÇÃO • OPERAÇÕES INDUSTRIAIS & LOGÍSTICA")
+        p_tag.runs[0].font.size = Pt(10)
+        p_tag.runs[0].font.color.rgb = RGBColor(224, 231, 255)
+
+        cand = self.curriculo.candidato
+        info = [
+            f"📧 {cand.email}" if cand.email else None,
+            f"📱 {cand.telefone}" if cand.telefone else None,
+            f"📍 {cand.localidade}" if cand.localidade else None,
+            f"🌐 {cand.nacionalidade}" if cand.nacionalidade else None,
+        ]
+        p_ct = c.add_paragraph("    ".join(filter(None, info)))
+        p_ct.runs[0].font.size = Pt(9)
+        p_ct.runs[0].font.bold = True
+        p_ct.runs[0].font.color.rgb = self.c_white
+
+    def _build_objetivo(self) -> None:
+        self._add_tech_header("🎯", "Objetivo Profissional")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "F8FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(
+            c,
+            left={"val": "single", "sz": "24", "color": "4F46E5"},
+            top={"val": "single", "sz": "4", "color": "E2E8F0"},
+            bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+            right={"val": "single", "sz": "4", "color": "E2E8F0"},
+        )
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_slate
+
+    def _build_experiencias(self) -> None:
+        self._add_tech_header("💼", "Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.4)
+            DocxStyleHelper.set_cell_background(c, "FFFFFF")
+            DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
+            DocxStyleHelper.set_cell_borders(
+                c,
+                top={"val": "single", "sz": "6", "color": "E2E8F0"},
+                bottom={"val": "single", "sz": "6", "color": "E2E8F0"},
+                left={"val": "single", "sz": "6", "color": "E2E8F0"},
+                right={"val": "single", "sz": "6", "color": "E2E8F0"},
+            )
+            p = c.paragraphs[0]
+            rc = p.add_run(exp.cargo)
             rc.font.bold = True
             rc.font.size = Pt(11)
-            rc.font.color.rgb = c_dark
-
-            if exp.get("periodo"):
-                rp = p.add_run(f"   [{exp['periodo']}]")
-                rp.font.size = Pt(9)
-                rp.font.bold = True
-                rp.font.color.rgb = c_indigo
-
-            if exp.get("empresa"):
-                pe = c_e.add_paragraph(exp["empresa"])
-                pe.paragraph_format.space_after = Pt(3)
+            rc.font.color.rgb = self.c_dark
+            if exp.periodo:
+                p.add_run(f"   [{exp.periodo}]").font.color.rgb = self.c_indigo
+            if exp.empresa:
+                pe = c.add_paragraph(exp.empresa)
                 pe.runs[0].font.size = Pt(9.5)
-                pe.runs[0].font.color.rgb = c_gray
-
-            if exp.get("descricao"):
-                pd = c_e.add_paragraph(exp["descricao"])
-                pd.paragraph_format.space_after = Pt(3)
+                pe.runs[0].font.color.rgb = self.c_gray
+            if exp.descricao:
+                pd = c.add_paragraph(exp.descricao)
                 pd.runs[0].font.size = Pt(9)
-                pd.runs[0].font.color.rgb = c_slate
-
-            for act in exp.get("atividades", []):
-                pa = c_e.add_paragraph(f"✓  {act}")
+                pd.runs[0].font.color.rgb = self.c_slate
+            for act in exp.atividades:
+                pa = c.add_paragraph(f"✓  {act}")
                 pa.paragraph_format.left_indent = Inches(0.15)
-                pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(8.5)
-                pa.runs[0].font.color.rgb = c_dark
 
-            # Espaço entre cards
-            p_sep = doc.add_paragraph()
+            # Separador entre cards
+            p_sep = self.doc.add_paragraph()
             p_sep.paragraph_format.space_before = Pt(0)
             p_sep.paragraph_format.space_after = Pt(2)
 
-    # Formação & Cursos em Grade de 2 Colunas
-    if dados.get("educacao") or dados.get("cursos_certificados"):
-        add_tech_section_header("🎓", "Formação & Certificações")
-        tbl_info = doc.add_table(rows=0, cols=2)
-        tbl_info.alignment = WD_TABLE_ALIGNMENT.CENTER
-        remove_table_borders(tbl_info)
+    def _build_educacao_certificados(self) -> None:
+        self._add_tech_header("🎓", "Formação & Certificações")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        DocxStyleHelper.remove_table_borders(tbl)
 
-        cards_data = []
-        for edu in dados.get("educacao", []):
-            cards_data.append((edu.get("curso"), edu.get("periodo"), edu.get("instituicao"), ""))
-        for cert in dados.get("cursos_certificados", []):
-            cards_data.append((cert.get("titulo"), cert.get("periodo"), cert.get("instituicao"), cert.get("descricao", "")))
+        itens = []
+        for edu in self.curriculo.educacao:
+            itens.append((edu.curso, edu.periodo, edu.instituicao, ""))
+        for cert in self.curriculo.cursos_certificados:
+            itens.append((cert.titulo, cert.periodo, cert.instituicao, cert.descricao))
 
-        for i in range(0, len(cards_data), 2):
-            row = tbl_info.add_row()
+        for i in range(0, len(itens), 2):
+            row = tbl.add_row()
             for col_idx in range(2):
-                if i + col_idx < len(cards_data):
-                    titulo, periodo, inst, desc = cards_data[i + col_idx]
+                if i + col_idx < len(itens):
+                    titulo, periodo, inst, desc = itens[i + col_idx]
                     cell = row.cells[col_idx]
                     cell.width = Inches(3.65)
-                    set_cell_background(cell, "F8FAFC")
-                    set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
-                    set_cell_borders(cell, top={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           left={"val": "single", "sz": "4", "color": "E2E8F0"},
-                                           right={"val": "single", "sz": "4", "color": "E2E8F0"})
+                    DocxStyleHelper.set_cell_background(cell, "F8FAFC")
+                    DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        left={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        right={"val": "single", "sz": "4", "color": "E2E8F0"},
+                    )
                     p = cell.paragraphs[0]
-                    p.paragraph_format.space_after = Pt(1)
                     rt = p.add_run(titulo)
                     rt.font.bold = True
                     rt.font.size = Pt(9.5)
-                    rt.font.color.rgb = c_dark
-
+                    rt.font.color.rgb = self.c_dark
                     if periodo:
                         p_dt = cell.add_paragraph(periodo)
-                        p_dt.paragraph_format.space_after = Pt(1)
                         p_dt.runs[0].font.size = Pt(8.5)
                         p_dt.runs[0].font.bold = True
-                        p_dt.runs[0].font.color.rgb = c_indigo
-
+                        p_dt.runs[0].font.color.rgb = self.c_indigo
                     if inst:
                         p_in = cell.add_paragraph(inst)
-                        p_in.paragraph_format.space_after = Pt(2)
                         p_in.runs[0].font.size = Pt(9)
-                        p_in.runs[0].font.color.rgb = c_gray
-
+                        p_in.runs[0].font.color.rgb = self.c_gray
                     if desc:
                         p_de = cell.add_paragraph(desc)
-                        p_de.paragraph_format.space_after = Pt(0)
                         p_de.runs[0].font.size = Pt(8.5)
-                        p_de.runs[0].font.color.rgb = c_slate
+                        p_de.runs[0].font.color.rgb = self.c_slate
 
-    # Habilidades em Chips
-    if dados.get("habilidades"):
-        add_tech_section_header("⚡", "Habilidades & Competências")
-        tbl_chips = doc.add_table(rows=0, cols=2)
-        tbl_chips.alignment = WD_TABLE_ALIGNMENT.CENTER
-        remove_table_borders(tbl_chips)
+    def _build_habilidades(self) -> None:
+        self._add_tech_header("⚡", "Habilidades & Competências")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        DocxStyleHelper.remove_table_borders(tbl)
 
         emojis = ["✨", "🚀", "💡", "🤝", "🔍", "🛡️"]
-        habs = dados["habilidades"]
+        habs = self.curriculo.habilidades
         for i in range(0, len(habs), 2):
-            row = tbl_chips.add_row()
+            row = tbl.add_row()
             for col_idx in range(2):
                 if i + col_idx < len(habs):
                     idx = i + col_idx
                     emoji = emojis[idx % len(emojis)]
                     cell = row.cells[col_idx]
                     cell.width = Inches(3.65)
-                    set_cell_background(cell, "EEF2FF")
-                    set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
-                    set_cell_borders(cell, top={"val": "single", "sz": "4", "color": "C7D2FE"},
-                                           bottom={"val": "single", "sz": "4", "color": "C7D2FE"},
-                                           left={"val": "single", "sz": "4", "color": "C7D2FE"},
-                                           right={"val": "single", "sz": "4", "color": "C7D2FE"})
+                    DocxStyleHelper.set_cell_background(cell, "EEF2FF")
+                    DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        bottom={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        left={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        right={"val": "single", "sz": "4", "color": "C7D2FE"},
+                    )
                     p = cell.paragraphs[0]
-                    p.paragraph_format.space_after = Pt(0)
                     r = p.add_run(f"{emoji}  {habs[idx]}")
                     r.font.size = Pt(9)
                     r.font.bold = True
                     r.font.color.rgb = RGBColor(67, 56, 202)
 
-    doc.save(output_path)
-    print(f"✅ [Modelo 05 - Tech] sincronizado e gerado em: {output_path}")
+
+# ==========================================================
+# 5. FACTORY & ORCHESTRATOR / MANAGER
+# ==========================================================
+class CurriculoGeneratorFactory:
+    """Fábrica para instanciar geradores a partir de identificadores."""
+
+    _GENERATORS: Dict[str, Type[AbstractCurriculoGenerator]] = {
+        "classico": CurriculoClassicoGenerator,
+        "executivo": CurriculoExecutivoGenerator,
+        "minimalista": CurriculoMinimalistaGenerator,
+        "sidebar": CurriculoSidebarGenerator,
+        "tech": CurriculoTechGenerator,
+    }
+
+    @classmethod
+    def get_generator(cls, modelo_id: str, curriculo: Curriculo) -> AbstractCurriculoGenerator:
+        gen_class = cls._GENERATORS.get(modelo_id.lower())
+        if not gen_class:
+            raise ValueError(f"Modelo desconhecido: '{modelo_id}'. Opções válidas: {list(cls._GENERATORS.keys())}")
+        return gen_class(curriculo)
+
+    @classmethod
+    def get_all_models(cls) -> Dict[str, str]:
+        return {
+            "classico": "CV_Modelo_01_Classico.docx",
+            "executivo": "CV_Modelo_02_Executivo.docx",
+            "minimalista": "CV_Modelo_03_Minimalista.docx",
+            "sidebar": "CV_Modelo_04_Sidebar.docx",
+            "tech": "CV_Modelo_05_Tech.docx",
+        }
+
+
+class CurriculoManager:
+    """Serviço de orquestração para carregamento e geração em lote ou individual."""
+
+    def __init__(self, caminho_json: str, diretorio_saida: str):
+        self.caminho_json = caminho_json
+        self.diretorio_saida = diretorio_saida
+        self.curriculo = Curriculo.from_json(caminho_json)
+
+    def gerar_modelo(self, modelo_id: str) -> str:
+        modelos_arquivos = CurriculoGeneratorFactory.get_all_models()
+        nome_arquivo = modelos_arquivos.get(modelo_id, f"CV_{modelo_id.capitalize()}.docx")
+        caminho_saida = os.path.join(self.diretorio_saida, nome_arquivo)
+
+        generator = CurriculoGeneratorFactory.get_generator(modelo_id, self.curriculo)
+        generator.generate(caminho_saida)
+        return caminho_saida
+
+    def gerar_todos(self) -> List[str]:
+        print("\n🚀 [POO] Gerando todos os modelos de currículo via Strategy & Factory...\n")
+        saidas = []
+        for modelo_id in CurriculoGeneratorFactory.get_all_models().keys():
+            caminho = self.gerar_modelo(modelo_id)
+            saidas.append(caminho)
+        print("\n🎉 Todos os 5 modelos foram gerados com sucesso utilizando arquitetura POO!\n")
+        return saidas
 
 
 # ==========================================================
-# EXECUÇÃO PRINCIPAL
+# 6. PONTO DE ENTRADA (CLI)
 # ==========================================================
-def gerar_todos_modelos(caminho_json: str, dir_saida: str) -> None:
-    """Gera todos os 5 modelos de currículo Word com fidelidade aos modelos HTML."""
-    dados = carregar_dados_json(caminho_json)
-
-    modelos = [
-        ("CV_Modelo_01_Classico.docx", gerar_modelo_01),
-        ("CV_Modelo_02_Executivo.docx", gerar_modelo_02),
-        ("CV_Modelo_03_Minimalista.docx", gerar_modelo_03),
-        ("CV_Modelo_04_Sidebar.docx", gerar_modelo_04),
-        ("CV_Modelo_05_Tech.docx", gerar_modelo_05),
-    ]
-
-    print("\n🚀 Gerando todos os 5 modelos Word atualizados e calibrados...\n")
-    for nome_arquivo, funcao_geradora in modelos:
-        caminho_arquivo = os.path.join(dir_saida, nome_arquivo)
-        funcao_geradora(dados, caminho_arquivo)
-    print("\n🎉 Todos os 5 modelos foram gerados com sucesso e fidelidade visual aos HTMLs!")
-
-
 if __name__ == "__main__":
     diretorio_atual = os.path.dirname(os.path.abspath(__file__))
-    caminho_json = os.path.join(diretorio_atual, "dados_cv.json")
+    caminho_json_default = os.path.join(diretorio_atual, "dados_cv.json")
 
-    gerar_todos_modelos(caminho_json, diretorio_atual)
+    manager = CurriculoManager(
+        caminho_json=caminho_json_default,
+        diretorio_saida=diretorio_atual
+    )
+    manager.gerar_todos()

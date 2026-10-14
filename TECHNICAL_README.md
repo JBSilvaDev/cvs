@@ -74,6 +74,32 @@ pip install python-docx
 
 ---
 
+## 🏛️ Arquitetura Orientada a Objetos (POO)
+
+O script [`gerar_word.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py) foi estruturado seguindo princípios de **Clean Code**, **SOLID** e padrões de projeto consolidados:
+
+### 1. Entidades de Domínio (Dataclasses)
+Tipagem estrita e imutabilidade dos dados carregados do JSON:
+- [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Dados pessoais e contato.
+- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Histórico profissional e realizações.
+- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Formação acadêmica.
+- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Cursos livres e certificações.
+- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Agregador raiz de dados com método fábrica `from_json()`.
+
+### 2. Design Patterns Aplicados
+- **Template Method Pattern (`AbstractCurriculoGenerator`)**: Define o ciclo de vida e a ordem de montagem do documento (`gerar()` orquestra setup, cabeçalho, objetivo, experiência, educação, cursos e habilidades).
+- **Strategy Pattern (Concrete Generators)**:
+  - [`CurriculoClassicoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 01 (Corporativo Navy & Coral).
+  - [`CurriculoExecutivoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 02 (Deep Blue & Linhas Amber).
+  - [`CurriculoMinimalistaGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 03 (Nordic Clean & Charcoal).
+  - [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 04 (Tabela com Shading XML para Sidebar).
+  - [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/gerar_word.py): Modelo 05 (Modern Tech Indigo & Cards).
+- **Factory Pattern (`CurriculoGeneratorFactory`)**: Cria instâncias de geradores com base no identificador do modelo.
+- **Orchestrator / Facade (`CurriculoManager`)**: Ponto de entrada que carrega os dados e orquestra a exportação de todos os modelos em lote.
+- **Helper OpenXML (`DocxStyleHelper`)**: Encapsula a manipulação de baixo nível da árvore XML (`parse_xml`, `w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
+
+---
+
 ## 🚀 Execução do Script Python
 
 Para gerar simultaneamente todos os 5 modelos em `.docx`:
