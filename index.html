@@ -651,7 +651,7 @@
           </button>
           <span id="preview-page-info" class="text-xs font-medium text-slate-500 bg-white/80 px-2.5 py-1.5 rounded-md border border-slate-300 shadow-sm flex items-center gap-1.5">
             <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
-            <span>Folha A4 (1 pág)</span>
+            <span>1 Página</span>
           </span>
           <button onclick="switchMobileView('editor')" class="md:hidden text-xs bg-white text-indigo-600 border border-indigo-200 font-semibold px-2.5 py-1.5 rounded-md transition flex items-center gap-1 shadow-sm">
             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
@@ -1830,12 +1830,12 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       if (numPaginas > 1) {
         pageInfo.innerHTML = `
           <i data-lucide="files" class="w-3.5 h-3.5 text-amber-600"></i>
-          <span class="text-amber-700 font-semibold">${numPaginas} Páginas A4</span>
+          <span class="text-amber-700 font-semibold">${numPaginas} Páginas</span>
         `;
       } else {
         pageInfo.innerHTML = `
           <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
-          <span>Folha A4 (1 pág)</span>
+          <span>1 Página</span>
         `;
       }
       lucide.createIcons();
@@ -2123,16 +2123,27 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       let elementoAlvo = null;
       let userPrompt = "";
 
+      let contextoCargo = "";
+      let contextoEmpresa = "";
+
       const systemPrompt = "Você é um especialista sênior em recrutamento, RH corporativo e otimização de currículos para sistemas ATS e recrutadores humanos.\n" +
         "REGRA CRÍTICA DE OURO: O candidato redigiu o texto com suas experiências, responsabilidades e objetivos REAIS. " +
         "Você DEVE ler com atenção o que ele escreveu, entender as atividades, o cargo, a empresa e a intenção, e MELHORAR o texto preservando a essência e os fatos informados. " +
-        "NÃO ignore o que o usuário escreveu. NÃO invente uma história ou experiência fictícia aleatória do zero que desconsidere o texto digitado. " +
-        "Sua função é aperfeiçoar o vocabulário, aplicar verbos de ação fortes, eliminar repetições, corrigir pontuação/gramática e estruturar o texto para um padrão executivo de alto impacto.\n" +
-        "Retorne APENAS o texto aprimorado final, sem introduções, sem aspas, sem títulos ou notas.";
+        "NÃO ignore o que o usuário escreveu. NÃO invente uma história ou experiência fictícia aleatória do zero que desconsidere o texto digitado.\n\n" +
+        "FORMATO OBRIGATÓRIO DE RESPOSTA:\n" +
+        "Estruture SEMPRE sua resposta dividida em 3 seções obrigatórias utilizando estritamente estes marcadores:\n\n" +
+        "---RACIOCINIO---\n" +
+        "[Explique passo a passo o que você analisou no texto original do usuário, pontos fortes identificados, termos informais/oportunidades de melhoria e como isso se conecta ao cargo e contexto]\n\n" +
+        "---JUSTIFICATIVA---\n" +
+        "[Explique por que você formulou esta resposta específica, quais técnicas de atração para recrutadores, verbos de ação e otimizações para sistemas ATS foram aplicadas]\n\n" +
+        "---TEXTO_FINAL---\n" +
+        "[O texto final aprimorado pronto para inclusão no currículo, sem aspas, títulos ou notas adicionais]";
 
       if (tipo === 'sobre_mim') {
         elementoAlvo = document.getElementById('form-sobre-mim');
         textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.sobre_mim || '')).trim();
+        contextoCargo = cargosRecentes || 'Geral';
+        contextoEmpresa = 'Histórico Profissional';
 
         if (textoOriginal) {
           userPrompt = `Aprimore o texto 'Sobre Mim' redigido pelo candidato, interpretando o que ele escreveu sobre sua trajetória e postura profissional:\n\n` +
@@ -2155,6 +2166,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       } else if (tipo === 'objetivo') {
         elementoAlvo = document.getElementById('form-objetivo');
         textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.objetivo || '')).trim();
+        contextoCargo = objetivoGeral || 'Área de Atuação';
+        contextoEmpresa = 'Alvo';
 
         if (textoOriginal) {
           userPrompt = `Aprimore o 'Objetivo Profissional' redigido pelo candidato:\n\n` +
@@ -2173,6 +2186,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       } else if (tipo === 'sem_experiencia') {
         elementoAlvo = document.getElementById('form-sem-experiencia-texto');
         textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.sem_experiencia_texto || '')).trim();
+        contextoCargo = objetivoGeral || 'Primeira Oportunidade';
+        contextoEmpresa = 'Início de Carreira';
 
         if (textoOriginal) {
           userPrompt = `Aprimore a mensagem de apresentação do candidato que busca sua 1ª oportunidade profissional:\n\n` +
@@ -2192,6 +2207,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const cargo = (cargoEl ? cargoEl.value : (dadosCV.experiencias?.[idx]?.cargo || '')).trim();
         const empresa = (empresaEl ? empresaEl.value : (dadosCV.experiencias?.[idx]?.empresa || '')).trim();
         textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.experiencias?.[idx]?.descricao || '')).trim();
+        contextoCargo = cargo || 'Cargo da Experiência';
+        contextoEmpresa = empresa || 'Empresa';
 
         if (textoOriginal) {
           userPrompt = `Aprimore a síntese/resumo das responsabilidades da experiência profissional:\n\n` +
@@ -2216,6 +2233,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const empresa = (empresaEl ? empresaEl.value : (dadosCV.experiencias?.[idx]?.empresa || '')).trim();
         const resumo = (resumoEl ? resumoEl.value : (dadosCV.experiencias?.[idx]?.descricao || '')).trim();
         textoOriginal = (elementoAlvo ? elementoAlvo.value : ((dadosCV.experiencias?.[idx]?.atividades || []).join('\n'))).trim();
+        contextoCargo = cargo || 'Cargo da Experiência';
+        contextoEmpresa = empresa || 'Empresa';
 
         if (textoOriginal) {
           userPrompt = `Aprimore a lista de atividades e conquistas profissionais para a seguinte experiência:\n\n` +
@@ -2228,9 +2247,9 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             `2. Transforme e reescreva CADA item em um tópico profissional de alto impacto para recrutadores, PRESERVANDO o que ele realmente executava.\n` +
             `3. Inicie cada item com verbos de ação fortes no infinitivo ou pretérito (ex: Desenvolver, Coordenar, Realizar, Otimizar, Apoiar, Monitorar, Executar).\n` +
             `4. Destaque organização, qualidade, conformidade de processos e colaboração.\n` +
-            `5. Retorne APENAS as frases aprimoradas, UMA POR LINHA, sem marcadores (sem -, *, • ou números no início).`;
+            `5. Retorne APENAS as frases aprimoradas, UMA POR LINHA no bloco TEXTO_FINAL, sem marcadores (sem -, *, • ou números no início).`;
         } else {
-          userPrompt = `Gere de 3 a 5 principais atividades e conquistas de alto impacto para a função de '${cargo}' na empresa '${empresa}' (Resumo: ${resumo}). Inicie cada item com verbo de ação. Retorne cada atividade em uma nova linha, sem marcadores ou números.`;
+          userPrompt = `Gere de 3 a 5 principais atividades e conquistas de alto impacto para a função de '${cargo}' na empresa '${empresa}' (Resumo: ${resumo}). Inicie cada item com verbo de ação. Retorne cada atividade em uma nova linha no bloco TEXTO_FINAL, sem marcadores ou números.`;
         }
 
       } else if (tipo === 'curso_descricao') {
@@ -2242,6 +2261,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const titulo = (titEl ? titEl.value : (dadosCV.cursos_certificados?.[idx]?.titulo || '')).trim();
         const instituicao = (instEl ? instEl.value : (dadosCV.cursos_certificados?.[idx]?.instituicao || '')).trim();
         textoOriginal = (elementoAlvo ? elementoAlvo.value : (dadosCV.cursos_certificados?.[idx]?.descricao || '')).trim();
+        contextoCargo = titulo || 'Curso/Certificação';
+        contextoEmpresa = instituicao || 'Instituição';
 
         if (textoOriginal) {
           userPrompt = `Aprimore a descrição das competências e aprendizados do curso:\n\n` +
@@ -2258,6 +2279,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       } else if (tipo === 'habilidades') {
         elementoAlvo = document.getElementById('form-habilidades');
         textoOriginal = (elementoAlvo ? elementoAlvo.value : ((dadosCV.habilidades || []).join(', '))).trim();
+        contextoCargo = cargosRecentes || objetivoGeral || 'Geral';
+        contextoEmpresa = 'Competências';
 
         if (textoOriginal) {
           userPrompt = `Aprimore e padronize a lista de competências e habilidades do candidato:\n\n` +
@@ -2267,16 +2290,19 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             `- Cargos exercidos: ${cargosRecentes || 'Diversos'}\n\n` +
             `INSTRUÇÕES:\n` +
             `1. Mantenha as habilidades informadas pelo candidato, corrigindo nomenclaturas para os termos técnicos e comportamentais mais valorizados pelo mercado e filtros ATS.\n` +
-            `2. Retorne APENAS os nomes das habilidades separados por vírgula (ex: Trabalho em Equipe, Organização, Comunicação Assertiva, Resolução de Problemas), sem números ou marcadores.`;
+            `2. Retorne APENAS os nomes das habilidades separados por vírgula (ex: Trabalho em Equipe, Organização, Comunicação Assertiva, Resolução de Problemas), sem números ou marcadores no bloco TEXTO_FINAL.`;
         } else {
-          userPrompt = `Sugira de 4 a 6 habilidades técnicas e comportamentais de alto valor no mercado para o perfil de ${cargosRecentes || objetivoGeral || 'profissional qualificado'}. Retorne apenas os nomes separados por vírgula.`;
+          userPrompt = `Sugira de 4 a 6 habilidades técnicas e comportamentais de alto valor no mercado para o perfil de ${cargosRecentes || objetivoGeral || 'profissional qualificado'}. Retorne apenas os nomes separados por vírgula no bloco TEXTO_FINAL.`;
         }
       }
 
       showToast("Solicitando aprimoramento ao Gemini IA...", "info");
 
+      const tInicio = performance.now();
+
       try {
-        let resultadoTexto = "";
+        let rawResponse = "";
+        let modeloEscolhido = "";
         const promptCompleto = `${systemPrompt}\n\n${userPrompt}`;
         const models = [
           'gemini-3.6-flash',
@@ -2301,8 +2327,9 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
 
             if (resp.ok) {
               const resData = await resp.json();
-              resultadoTexto = resData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
-              if (resultadoTexto) {
+              rawResponse = resData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+              if (rawResponse) {
+                modeloEscolhido = model;
                 success = true;
                 break;
               }
@@ -2319,14 +2346,66 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           throw lastErr;
         }
 
-        // Limpeza básica de markdown quotes
+        if (!rawResponse) {
+          throw new Error("A IA retornou uma resposta vazia.");
+        }
+
+        const tFim = performance.now();
+        const tempoTotalMs = Math.round(tFim - tInicio);
+
+        // EXTRAÇÃO DAS ETAPAS DE RACIOCÍNIO, JUSTIFICATIVA E TEXTO FINAL
+        let raciocinio = "";
+        let justificativa = "";
+        let resultadoTexto = rawResponse;
+
+        if (rawResponse.includes('---TEXTO_FINAL---')) {
+          if (rawResponse.includes('---JUSTIFICATIVA---')) {
+            const p1 = rawResponse.split('---JUSTIFICATIVA---');
+            raciocinio = p1[0].replace('---RACIOCINIO---', '').trim();
+            const p2 = p1[1].split('---TEXTO_FINAL---');
+            justificativa = p2[0].trim();
+            resultadoTexto = p2[1].trim();
+          } else {
+            const pDireta = rawResponse.split('---TEXTO_FINAL---');
+            raciocinio = pDireta[0].replace('---RACIOCINIO---', '').trim();
+            resultadoTexto = pDireta[1].trim();
+          }
+        } else if (rawResponse.includes('---RACIOCINIO---')) {
+          raciocinio = rawResponse.replace('---RACIOCINIO---', '').trim();
+        }
+
+        // Limpeza básica de markdown quotes no texto final
         if (resultadoTexto.startsWith('```') && resultadoTexto.endsWith('```')) {
           resultadoTexto = resultadoTexto.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/i, '').trim();
         }
 
-        if (!resultadoTexto) {
-          throw new Error("A IA retornou uma resposta vazia.");
-        }
+        // EMISSÃO DE LOGS DETALHADOS NO DEVTOOLS DO NAVEGADOR
+        console.group(`%c🤖 [Gemini IA - Aprimoramento: ${tipo.toUpperCase()}]`, 'color: #6366f1; font-weight: bold; font-size: 13px; padding: 2px 4px;');
+        
+        console.log('%c📥 1. ENTRADA RECEBIDA DO USUÁRIO', 'color: #2563eb; font-weight: bold; font-size: 11px;');
+        console.table({
+          "Campo": tipo,
+          "Texto Original": textoOriginal || "(Campo em branco / Rascunho inicial)",
+          "Cargo / Função": contextoCargo || "Geral",
+          "Empresa / Instituição": contextoEmpresa || "N/A",
+          "Objetivo Profissional": objetivoGeral || "Geral",
+          "Formação Principal": formacaoPrincipal || "Geral"
+        });
+
+        console.log('%c🧠 2. O QUE O AGENTE PENSOU (RACIOCÍNIO & DIAGNÓSTICO)', 'color: #7c3aed; font-weight: bold; font-size: 11px;', '\n' + (raciocinio || 'Análise de contexto realizada com base no perfil e vocabulário técnico.'));
+
+        console.log('%c🎯 3. POR QUE TROUXE ESSA RESPOSTA (JUSTIFICATIVA)', 'color: #d97706; font-weight: bold; font-size: 11px;', '\n' + (justificativa || 'Elevação do padrão executivo, alinhamento com sistemas ATS e preservação integral dos fatos descritos.'));
+
+        console.log('%c📤 4. RESPOSTA FINAL APLICADA NO CURRÍCULO', 'color: #059669; font-weight: bold; font-size: 11px;', '\n' + resultadoTexto);
+
+        console.log('%c⚡ 5. METADADOS DA EXECUÇÃO', 'color: #475569; font-size: 10px;', {
+          modeloUtilizado: modeloEscolhido,
+          tempoExecucao: `${tempoTotalMs}ms`,
+          tamanhoRespostaChars: resultadoTexto.length,
+          timestamp: new Date().toLocaleTimeString()
+        });
+
+        console.groupEnd();
 
         // Aplica o texto no formulário e no estado
         if (tipo === 'sobre_mim') {
