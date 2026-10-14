@@ -818,13 +818,57 @@
       } catch (e) {}
 
       // Inicializa Pyodide em segundo plano
-      inicializarPyodide();
+      pyodideInitPromise = inicializarPyodide();
     });
 
-    // INICIALIZADOR DO PYODIDE (PYTHON NO NAVEGADOR VIA WASM)
+    const CACHE_PYTHON_NAME = 'cv_python_modules_cache_v1';
+
+    // FUNÇÃO AUXILIAR PARA CARREGAR MÓDULO PYTHON COM CACHE INTELIGENTE
+    async function obterConteudoModuloPython(filePath) {
+      if ('caches' in window) {
+        try {
+          const cache = await caches.open(CACHE_PYTHON_NAME);
+          const urlRelativa = './' + filePath;
+          const cachedResp = await cache.match(urlRelativa);
+
+          try {
+            // Tenta obter da rede para garantir atualização
+            const netResp = await fetch(urlRelativa, { cache: 'no-cache' });
+            if (netResp.ok) {
+              await cache.put(urlRelativa, netResp.clone());
+              return await netResp.text();
+            }
+          } catch (netErr) {
+            // Se offline ou rede falhar, utiliza o cache local
+            if (cachedResp) {
+              return await cachedResp.text();
+            }
+            throw netErr;
+          }
+
+          if (cachedResp) {
+            return await cachedResp.text();
+          }
+        } catch (e) {
+          console.warn(`[Cache API] Fallback para fetch direto de ${filePath}:`, e);
+        }
+      }
+
+      // Fallback sem Cache API
+      const resp = await fetch('./' + filePath);
+      if (!resp.ok) {
+        throw new Error(`HTTP ${resp.status} ao carregar ${filePath}`);
+      }
+      return await resp.text();
+    }
+
+    // INICIALIZADOR DO PYODIDE (PYTHON NO NAVEGADOR VIA WASM COM CACHE E PARALELISMO)
+    let pyodideInitPromise = null;
+
     async function inicializarPyodide() {
       const statusEl = document.getElementById('pyodide-status');
       const btnDownload = document.getElementById('btn-download-docx');
+      const t0 = performance.now();
       
       try {
         statusEl.innerHTML = `
@@ -874,19 +918,17 @@
         // Cria a árvore de pastas no Pyodide FS
         pyodideInstance.FS.mkdirTree('/home/pyodide/src/generators');
 
-        // Carrega cada arquivo Python via fetch assíncrono e grava no sistema de arquivos virtual
-        for (const filePath of modulosPython) {
-          try {
-            const resp = await fetch('./' + filePath);
-            if (!resp.ok) {
-              throw new Error(`HTTP ${resp.status} ao carregar ${filePath}`);
-            }
-            const conteudo = await resp.text();
-            pyodideInstance.FS.writeFile('/home/pyodide/' + filePath, conteudo);
-          } catch (fetchErr) {
-            console.warn(`Aviso ao carregar ${filePath}:`, fetchErr);
-            throw new Error(`Erro ao obter '${filePath}'. Ao abrir no navegador, certifique-se de executar via servidor HTTP (ex: http://IP:PORTA ou http://localhost:8000).`);
-          }
+        // Carregamento de todos os módulos EM PARALELO com cache inteligente
+        const resultadosModulos = await Promise.all(
+          modulosPython.map(async (filePath) => {
+            const conteudo = await obterConteudoModuloPython(filePath);
+            return { filePath, conteudo };
+          })
+        );
+
+        // Grava no virtual filesystem do Pyodide
+        for (const item of resultadosModulos) {
+          pyodideInstance.FS.writeFile('/home/pyodide/' + item.filePath, item.conteudo);
         }
 
         // Bridge em Python para orquestrar a geração com os módulos de src/
@@ -914,12 +956,14 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         pyodideReady = true;
         btnDownload.disabled = false;
 
+        const deltaTotal = Math.round(performance.now() - t0);
+        console.log(`%c🐍 [Python WASM] Módulos src/ carregados em paralelo com cache (${deltaTotal}ms)`, 'color: #10b981; font-weight: bold;');
+
         statusEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold";
         statusEl.innerHTML = `
           <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
           <span>Python</span>
         `;
-        showToast("Módulos Python (src/) prontos no navegador!", "success");
       } catch (err) {
         console.error("Erro ao inicializar Pyodide:", err);
         statusEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium";
@@ -1023,8 +1067,14 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
     // GERAÇÃO DE WORD CLIENT-SIDE VIA PYODIDE
     async function gerarWordClientSide() {
       if (!pyodideReady || !pyodideInstance) {
-        showToast("Aguarde a inicialização do Python no navegador...", "warning");
-        return;
+        if (pyodideInitPromise) {
+          showToast("Aguardando carregamento dos módulos Python...", "info");
+          await pyodideInitPromise;
+        }
+        if (!pyodideReady || !pyodideInstance) {
+          showToast("Falha na inicialização do Python no navegador. Recarregue a página.", "error");
+          return;
+        }
       }
 
       const btn = document.getElementById('btn-download-docx');
