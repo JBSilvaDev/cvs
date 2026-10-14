@@ -1,0 +1,67 @@
+{
+  "candidato": {
+    "nome": "CARLOS EDUARDO DA SILVA",
+    "email": "carlos.silva@email.com",
+    "telefone": "(11) 98765-4321",
+    "localidade": "São Paulo - SP",
+    "nacionalidade": "Brasileiro"
+  },
+  "objetivo": "Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer profissionalmente, priorizando segurança e um ambiente de trabalho positivo.",
+  "experiencias": [
+    {
+      "cargo": "Auxiliar de Produção",
+      "periodo": "Janeiro 2024 - Abril 2025",
+      "empresa": "Indústria Alfa Ltda. | São Paulo - SP",
+      "descricao": "Atuava na mesa de produção, executando diversas atividades operacionais com precisão e agilidade.",
+      "atividades": [
+        "Embalagem e organização de pallets",
+        "Remoção de etiquetas e identificação de produtos",
+        "Finalização de documentação e registro de ordens de produção",
+        "Operação da máquina encartuchadeira modelo C130"
+      ]
+    },
+    {
+      "cargo": "Porteiro",
+      "periodo": "Abril 2018 - Janeiro 2024",
+      "empresa": "Serviços Beta Segurança | São Paulo - SP",
+      "descricao": "Responsável pela segurança e controle de acesso em prédio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.",
+      "atividades": [
+        "Controle de acesso de visitantes e prestadores de serviços",
+        "Monitoramento de câmeras de segurança e sistemas de proteção",
+        "Registro de entradas e saídas com rigor e precisão",
+        "Atendimento cordial aos moradores e manutenção da ordem",
+        "Prevenção de incidentes e fiscalização de normas internas"
+      ]
+    }
+  ],
+  "educacao": [
+    {
+      "curso": "Ensino Médio Completo",
+      "periodo": "Fevereiro 2007 - Dezembro 2009",
+      "instituicao": "E.E. Professor Modelo | São Paulo - SP"
+    }
+  ],
+  "cursos_certificados": [
+    {
+      "titulo": "Certificação - Vigilante",
+      "periodo": "Junho 2023 - Agosto 2023",
+      "instituicao": "Centro de Capacitação Delta | São Paulo - SP",
+      "descricao": "Formação completa em vigilância com ênfase em segurança patrimonial e pessoal. Desenvolvimento de habilidades em monitoramento, prevenção de situações de risco, técnicas de aproximação e atendimento ao público. Conhecimento em legislação de segurança, procedimentos operacionais e primeiros socorros."
+    },
+    {
+      "titulo": "Informática Básica",
+      "periodo": "Agosto 2008 - Dezembro 2008",
+      "instituicao": "Instituto TecInfo | São Paulo - SP",
+      "descricao": "Curso em Informática Básica, com desenvolvimento de habilidades em sistemas operacionais, editores de texto, planilhas eletrônicas e navegação na internet. Aprendizado no uso de ferramentas digitais, gestão de dados e comunicação virtual para ambiente profissional."
+    }
+  ],
+  "habilidades": [
+    "Excelente relacionamento interpessoal",
+    "Agilidade e organização",
+    "Proatividade",
+    "Trabalho em equipe",
+    "Atenção aos detalhes",
+    "Responsabilidade e comprometimento"
+  ]
+}
+
