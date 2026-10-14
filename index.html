@@ -1512,30 +1512,6 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             "Finalização de documentação e registro de ordens de produção",
             "Operação da máquina encartuchadeira modelo C130"
           ]
-        },
-        {
-          "cargo": "Operador de Logística e Estoque",
-          "periodo": "Fevereiro 2021 - Dezembro 2023",
-          "empresa": "Distribuidora Gama Log | São Paulo - SP",
-          "descricao": "Responsável pela conferência de mercadorias, movimentação de cargas e controle de estoque.",
-          "atividades": [
-            "Conferência de notas fiscais e recebimento de mercadorias",
-            "Separação de pedidos (picking) e despacho de pedidos",
-            "Inventário rotativo e organização das posições de estoque",
-            "Operação de transpaleteira manual seguindo normas de segurança"
-          ]
-        },
-        {
-          "cargo": "Porteiro / Controlador de Acesso",
-          "periodo": "Abril 2018 - Janeiro 2021",
-          "empresa": "Serviços Beta Segurança | São Paulo - SP",
-          "descricao": "Responsável pela segurança e controle de acesso em condomínio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.",
-          "atividades": [
-            "Controle de acesso de visitantes e prestadores de serviços",
-            "Monitoramento de câmeras de segurança e sistemas de proteção",
-            "Registro de entradas e saídas com rigor e precisão",
-            "Atendimento cordial aos moradores e manutenção da ordem"
-          ]
         }
       ],
       "educacao": [
@@ -1882,13 +1858,41 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         showToast("Limite máximo de 3 experiências atingido.", "warning");
         return;
       }
-      dadosCV.experiencias.push({
+      
+      const totalAtual = dadosCV.experiencias.length;
+      const sugestoesExtras = [
+        {
+          cargo: "Operador de Logística e Estoque",
+          periodo: "Fevereiro 2021 - Dezembro 2023",
+          empresa: "Distribuidora Gama Log | São Paulo - SP",
+          descricao: "Responsável pela conferência de mercadorias, movimentação de cargas e controle de estoque.",
+          atividades: [
+            "Conferência de notas fiscais e recebimento de mercadorias",
+            "Separação de pedidos (picking) e despacho de pedidos",
+            "Inventário rotativo e organização das posições de estoque"
+          ]
+        },
+        {
+          cargo: "Porteiro / Controlador de Acesso",
+          periodo: "Abril 2018 - Janeiro 2021",
+          empresa: "Serviços Beta Segurança | São Paulo - SP",
+          descricao: "Responsável pela segurança, controle de acesso e monitoramento.",
+          atividades: [
+            "Controle de acesso de visitantes e prestadores de serviços",
+            "Monitoramento de câmeras de segurança e sistemas de proteção"
+          ]
+        }
+      ];
+
+      const novaExp = sugestoesExtras[totalAtual - 1] || {
         cargo: "Novo Cargo",
         periodo: "Mês Ano - Presente",
         empresa: "Nome da Empresa | Cidade - UF",
         descricao: "Descrição resumida das responsabilidades principais.",
         atividades: ["Atividade ou conquista destacada"]
-      });
+      };
+
+      dadosCV.experiencias.push(novaExp);
       document.getElementById('form-sem-exp-checkbox').checked = false;
       document.getElementById('container-sem-exp').classList.add('hidden');
       document.getElementById('container-com-exp').classList.remove('hidden');
