@@ -167,4 +167,30 @@ O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20
 - **Bridge JS-Python:** O JavaScript invoca diretamente `CurriculoGeneratorFactory.get_generator(modelo_id, curriculo)` e compila o `.docx` em `/tmp/`.
 - **Download Binário sem Servidor:** O Pyodide exporta os bytes gerados via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
 
+---
+
+## 🔒 Arquitetura de Privacidade, LGPD e Persistência Local
+
+A aplicação adota o princípio de **Privacy by Design** e **Zero-Backend Architecture**:
+
+- **Armazenamento de Dados:** Os dados digitados pelo usuário persistem exclusivamente na chave `cv_dados_usuario` do `localStorage` do navegador do cliente. O modelo selecionado é persistido em `cv_modelo_selecionado` e o aceite dos termos em `cv_termo_aceito`.
+- **Isolamento Total:** Nenhuma requisição HTTP envia dados de formulário, currículo ou telemetria para servidores terceiros.
+- **Gerenciamento de Estado e Reset:**
+  - `confirmarRestaurarExemplo()`: restaura o JSON padrão de demonstração (`DADOS_DEFAULT`).
+  - `confirmarLimparTudo()`: reinicia o estado para campos limpos em branco (`DADOS_VAZIOS`).
+- **Modal de Conformidade LGPD:** Exibido automaticamente no primeiro acesso para ciência e aceite do usuário sobre o armazenamento local e ausência de banco de dados em nuvem.
+
+---
+
+## 🚀 Deploy & Publicação (Firebase Hosting)
+
+O projeto está configurado para deploy contínuo em hospedagem estática via Firebase Hosting:
+
+- **URL de Produção:** [https://geradorcv.web.app](https://geradorcv.web.app) / [https://geradorcv.firebaseapp.com](https://geradorcv.firebaseapp.com)
+- **Configuração:** Gerenciada através dos arquivos [`firebase.json`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/firebase.json) e [`.firebaserc`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/.firebaserc).
+- **Comando de Deploy:**
+  ```bash
+  firebase deploy --only hosting
+  ```
+
 

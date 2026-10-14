@@ -1,6 +1,6 @@
 # 📄 Gerador de Currículos Profissionais
 
-Site online: [Gerador CV](https://geradorcv.web.app/)
+> 🌐 **Acesse a aplicação online:** [geradorcv.web.app](https://geradorcv.web.app/)
 
 Solução prática e automatizada para criação e personalização de currículos profissionais elegantes, garantindo uma apresentação moderna, atrativa e padronizada para processos seletivos.
 
@@ -33,8 +33,8 @@ Agora com suporte completo e interativo para:
 
 ## 🚀 Como usar e personalizar
 
-### Opção 1: No Navegador (Sem Instalar Nada)
-1. Dê um duplo clique no arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) para abrir a aplicação web diretamente no seu navegador.
+### Opção 1: No Navegador (Online ou Local - Sem Instalar Nada)
+1. Acesse diretamente [geradorcv.web.app](https://geradorcv.web.app/) ou abra o arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) no seu navegador.
 2. Personalize seus dados pelo formulário dinâmico (com campos para Dados Pessoais, Sobre Mim, Objetivo, Experiências, Educação, Cursos e Habilidades) ou pelo editor JSON.
 3. Alterne entre os 5 modelos com visualização instantânea em folha A4 e clique em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
 
@@ -50,6 +50,8 @@ Agora com suporte completo e interativo para:
 
 ## 🎯 Vantagens
 
+- **Privacidade & LGPD Total:** Nenhum dado é enviado para a nuvem ou banco de dados externo. Tudo fica armazenado apenas no seu próprio navegador (`localStorage`).
+- **Controle dos Seus Dados:** Botão de **Limpar / Resetar Dados** para restaurar o modelo de exemplo ou limpar todo o formulário a qualquer momento.
 - **100% Client-Side:** Funciona direto no navegador sem necessidade de servidor ou backend.
 - **Flexível para todos os perfis:** Adaptado tanto para profissionais com histórico de atuação (1 a 3 experiências) quanto para quem busca a primeira oportunidade.
 - **Formulário Completo e Interativo:** Adicione dinamicamente experiências, formações e certificados com sincronização em tempo real.

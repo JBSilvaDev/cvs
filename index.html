@@ -184,11 +184,23 @@
     </div>
 
     <!-- STATUS PYODIDE E AÇÕES -->
-    <div class="flex items-center gap-3">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <!-- Botão Termos / Privacidade -->
+      <button onclick="abrirModalTermos()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm" title="Termos de Uso, Privacidade e LGPD">
+        <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+        <span class="hidden sm:inline">Termos & LGPD</span>
+      </button>
+
+      <!-- Botão Limpar / Resetar -->
+      <button onclick="abrirModalResetar()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition shadow-sm" title="Limpar ou restaurar dados do currículo">
+        <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+        <span class="hidden md:inline">Limpar Dados</span>
+      </button>
+
       <!-- Status Pyodide -->
       <div id="pyodide-status" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
         <div class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></div>
-        <span>Carregando Python (Pyodide)...</span>
+        <span>Carregando Python...</span>
       </div>
 
       <!-- Botões de Ação -->
@@ -432,12 +444,19 @@
       </div>
 
       <!-- FOOTER DO PAINEL ESQUERDO -->
-      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
-        <div class="flex items-center gap-1.5">
-          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
-          <span>Dados processados localmente</span>
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 gap-2">
+        <div class="flex items-center gap-2">
+          <button onclick="abrirModalResetar()" class="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition flex items-center gap-1 font-semibold" title="Limpar ou restaurar dados do currículo">
+            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+            <span>Limpar Dados</span>
+          </button>
+          <span class="text-slate-300">|</span>
+          <button onclick="abrirModalTermos()" class="text-xs text-slate-500 hover:text-slate-800 hover:underline flex items-center gap-1" title="Ver Termos e LGPD">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+            <span>LGPD / Termos</span>
+          </button>
         </div>
-        <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+        <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0">
           <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
           <span>Atualizar Preview</span>
         </button>
@@ -540,16 +559,62 @@
       ]
     };
 
+    const DADOS_VAZIOS = {
+      "candidato": {
+        "nome": "",
+        "email": "",
+        "telefone": "",
+        "localidade": "",
+        "nacionalidade": ""
+      },
+      "sobre_mim": "",
+      "objetivo": "",
+      "sem_experiencia_texto": "Em busca de oportunidade profissional para aplicar conhecimentos, aprender novas funções com agilidade e contribuir com dedicação.",
+      "experiencias": [],
+      "educacao": [],
+      "cursos_certificados": [],
+      "habilidades": []
+    };
+
     // INICIALIZAÇÃO
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
-      dadosCV = JSON.parse(JSON.stringify(DADOS_DEFAULT));
-      
-      // Carrega no editor JSON e Formulário
+
+      // Carrega dados salvos do LocalStorage se existirem, ou usa DADOS_DEFAULT
+      let dadosIniciais = null;
+      try {
+        const salvo = localStorage.getItem('cv_dados_usuario');
+        if (salvo) {
+          dadosIniciais = JSON.parse(salvo);
+        }
+      } catch (e) {
+        console.warn('Erro ao carregar dados do LocalStorage:', e);
+      }
+
+      dadosCV = dadosIniciais ? dadosIniciais : JSON.parse(JSON.stringify(DADOS_DEFAULT));
+
+      // Restaura modelo selecionado se salvo anteriormente
+      try {
+        const modSalvo = localStorage.getItem('cv_modelo_selecionado');
+        if (modSalvo && ['1', '2', '3', '4', '5'].includes(modSalvo)) {
+          modeloSelecionado = modSalvo;
+        }
+      } catch (e) {}
+
+      // Carrega no editor JSON, Formulário e Preview
+      selectModel(modeloSelecionado);
       atualizarCamposFormulario();
-      atualizarEditorJson();
+      atualizarEditorJson(true);
       renderizarPreview();
-      
+
+      // Verifica se os termos de uso já foram aceitos na 1ª visita
+      try {
+        const termoAceito = localStorage.getItem('cv_termo_aceito');
+        if (termoAceito !== 'true') {
+          abrirModalTermos(true);
+        }
+      } catch (e) {}
+
       // Inicializa Pyodide em segundo plano
       inicializarPyodide();
     });
@@ -728,6 +793,10 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
     // SELECIONAR MODELO
     function selectModel(id) {
       modeloSelecionado = id;
+      try {
+        localStorage.setItem('cv_modelo_selecionado', id);
+      } catch (e) {}
+
       document.querySelectorAll('.model-card').forEach((card, idx) => {
         const cardId = String(idx + 1);
         if (cardId === id) {
@@ -1116,9 +1185,19 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }
     }
 
+    // SALVAR DADOS NO LOCALSTORAGE
+    function salvarDadosLocalStorage() {
+      try {
+        localStorage.setItem('cv_dados_usuario', JSON.stringify(dadosCV));
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
     // ATUALIZAR EDITOR JSON
     function atualizarEditorJson() {
       document.getElementById('json-editor').value = JSON.stringify(dadosCV, null, 2);
+      salvarDadosLocalStorage();
     }
 
     // SINCRONIZAR DO EDITOR JSON PARA O ESTADO
@@ -1127,6 +1206,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const parsed = JSON.parse(e.target.value);
         dadosCV = parsed;
         atualizarCamposFormulario();
+        salvarDadosLocalStorage();
         renderizarPreview();
       } catch (err) {
         // Ignora erro de digitação temporária do JSON
@@ -1138,6 +1218,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const val = document.getElementById('json-editor').value;
         dadosCV = JSON.parse(val);
         atualizarCamposFormulario();
+        salvarDadosLocalStorage();
         renderizarPreview();
         showToast("Dados sincronizados e preview atualizado!", "success");
       } catch (e) {
@@ -1377,6 +1458,60 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       lucide.createIcons();
     }
 
+    // MODAL DE TERMOS DE USO & LGPD
+    function abrirModalTermos() {
+      const modal = document.getElementById('modal-termos');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function fecharModalTermos() {
+      const modal = document.getElementById('modal-termos');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function aceitarTermos() {
+      try {
+        localStorage.setItem('cv_termo_aceito', 'true');
+      } catch (e) {}
+      fecharModalTermos();
+      showToast("Termos aceitos. Seus dados estão seguros no navegador!", "success");
+    }
+
+    // MODAL DE RESETAR / LIMPAR DADOS
+    function abrirModalResetar() {
+      const modal = document.getElementById('modal-reset');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function fecharModalResetar() {
+      const modal = document.getElementById('modal-reset');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function confirmarRestaurarExemplo() {
+      dadosCV = JSON.parse(JSON.stringify(DADOS_DEFAULT));
+      atualizarCamposFormulario();
+      atualizarEditorJson();
+      renderizarPreview();
+      fecharModalResetar();
+      showToast("Dados de exemplo restaurados com sucesso!", "success");
+    }
+
+    function confirmarLimparTudo() {
+      dadosCV = JSON.parse(JSON.stringify(DADOS_VAZIOS));
+      atualizarCamposFormulario();
+      atualizarEditorJson();
+      renderizarPreview();
+      fecharModalResetar();
+      showToast("Todos os campos foram limpos!", "info");
+    }
+
     // TOAST HELPER
     function showToast(msg, type = 'info') {
       const container = document.getElementById('toast-container');
@@ -1403,6 +1538,147 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }, 3500);
     }
   </script>
+
+  <!-- MODAL: TERMOS DE USO & LGPD -->
+  <div id="modal-termos" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-slate-100 flex flex-col max-h-[90vh] overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+            <i data-lucide="shield-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Termos de Uso, Privacidade & LGPD</h3>
+            <p class="text-xs text-slate-500">Sua privacidade e soberania sobre seus dados em primeiro lugar</p>
+          </div>
+        </div>
+        <button onclick="fecharModalTermos()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo com Scroll -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs text-slate-600 leading-relaxed">
+        <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-100 flex items-start gap-3">
+          <i data-lucide="lock" class="w-5 h-5 text-indigo-600 shrink-0 mt-0.5"></i>
+          <div>
+            <h4 class="font-bold text-indigo-900 text-xs mb-1">Processamento 100% Client-Side (Sem Servidores ou Bancos de Dados)</h4>
+            <p class="text-indigo-800 text-[11px] leading-relaxed">
+              Este gerador de currículos opera integralmente dentro do seu próprio navegador web via WebAssembly (Pyodide). <strong>Nenhum dado pessoal, histórico profissional ou informação de contato é enviado para a nuvem, servidores externos ou salvo em bancos de dados.</strong>
+            </p>
+          </div>
+        </div>
+
+        <div class="space-y-3 text-slate-700">
+          <div>
+            <h5 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="hard-drive" class="w-3.5 h-3.5 text-indigo-600"></i>
+              1. Armazenamento Local (LocalStorage)
+            </h5>
+            <p class="text-[11px] text-slate-600">
+              Para sua comodidade e para evitar que seu trabalho seja perdido ao atualizar ou fechar a aba, suas informações ficam salvas unicamente na memória local do seu navegador (<code class="bg-slate-100 px-1 py-0.5 rounded text-indigo-700 font-mono">localStorage</code>). Ninguém além de você no seu dispositivo tem acesso a esses dados.
+            </p>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="shield" class="w-3.5 h-3.5 text-emerald-600"></i>
+              2. Conformidade com a LGPD (Lei Geral de Proteção de Dados - Lei nº 13.709/2018)
+            </h5>
+            <p class="text-[11px] text-slate-600">
+              Em respeito integral aos princípios de privacidade por padrão (<em>Privacy by Design</em>) e minimização de dados, não coletamos telemetria invasiva, cookies de rastreamento ou dados de identificação pessoal. Você é o único titular e controlador das suas informações.
+            </p>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+              3. Direito de Exclusão e Reset a Qualquer Momento
+            </h5>
+            <p class="text-[11px] text-slate-600">
+              Você pode a qualquer instante apagar integralmente todos os dados preenchidos e armazenados no seu navegador clicando no botão <strong>"Limpar Dados"</strong> presente no cabeçalho e no rodapé do painel lateral.
+            </p>
+          </div>
+
+          <div>
+            <h5 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+              <i data-lucide="file-check" class="w-3.5 h-3.5 text-indigo-600"></i>
+              4. Exportação Segura de Documentos (PDF e Word)
+            </h5>
+            <p class="text-[11px] text-slate-600">
+              A geração dos arquivos PDF (via impressão do navegador) e DOCX (Word compilado no cliente com Python-docx) é realizada localmente na sua máquina, garantindo total sigilo profissional.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-between">
+        <span class="text-[11px] text-slate-500 flex items-center gap-1.5">
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i>
+          Seu navegador está em modo seguro e isolado
+        </span>
+        <div class="flex items-center gap-2">
+          <button onclick="fecharModalTermos()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+            Fechar
+          </button>
+          <button onclick="aceitarTermos()" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition flex items-center gap-1.5">
+            <i data-lucide="check" class="w-3.5 h-3.5"></i>
+            <span>Entendi e Concordo</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR / LIMPAR DADOS -->
+  <div id="modal-reset" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-100 p-6 space-y-5">
+      <div class="flex items-start justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
+            <i data-lucide="trash-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Gerenciar / Limpar Dados</h3>
+            <p class="text-xs text-slate-500">Escolha como deseja atualizar o formulário:</p>
+          </div>
+        </div>
+        <button onclick="fecharModalResetar()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-2.5">
+        <button onclick="confirmarRestaurarExemplo()" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition group flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-indigo-100/70 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
+            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-700">Restaurar Dados de Exemplo</h4>
+            <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Recarrega o modelo padrão preenchido com dados profissionais fictícios (ótimo para testes e formatação).</p>
+          </div>
+        </button>
+
+        <button onclick="confirmarLimparTudo()" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/40 transition group flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-rose-100/70 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
+            <i data-lucide="eraser" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <h4 class="text-xs font-bold text-slate-800 group-hover:text-rose-700">Limpar Tudo (Formulário em Branco)</h4>
+            <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Apaga todas as informações e deixa todos os campos em branco para você preencher do zero.</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="pt-2 border-t border-slate-100 flex justify-end">
+        <button onclick="fecharModalResetar()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
 </body>
 </html>
 
