@@ -212,6 +212,22 @@
     ::-webkit-scrollbar-thumb:hover {
       background: #94a3b8;
     }
+
+    @keyframes pulse-attention {
+      0%, 100% {
+        color: #4f46e5;
+        transform: scale(1);
+      }
+      50% {
+        color: #7c3aed;
+        transform: scale(1.08);
+      }
+    }
+    .pulse-formulario {
+      display: inline-block;
+      animation: pulse-attention 1.6s ease-in-out infinite;
+      font-weight: 700;
+    }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
@@ -298,9 +314,15 @@
           <i data-lucide="palette" class="w-3.5 h-3.5"></i>
           <span>Modelos</span>
         </button>
-        <button id="tab-btn-form" onclick="switchTab('form')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
-          <span>Formulário</span>
+        <button id="tab-btn-form" onclick="switchTab('form')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5 group">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="pulse-formulario">Formulário</span>
+            <span class="relative flex h-2 w-2">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2 w-2 bg-indigo-600"></span>
+            </span>
+          </span>
         </button>
         <button id="tab-btn-json" onclick="switchTab('json')" class="px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
           <i data-lucide="code" class="w-3.5 h-3.5"></i>
@@ -585,16 +607,7 @@
 
       <!-- FOOTER DO PAINEL ESQUERDO -->
       <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 gap-2">
-        <div class="flex items-center gap-2">
-          <button onclick="restaurarDadosExemplo()" class="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition flex items-center gap-1 font-semibold" title="Restaurar dados de exemplo">
-            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-600"></i>
-            <span>Limpar</span>
-          </button>
-          <span class="text-slate-300">|</span>
-          <button onclick="abrirModalTermos()" class="text-xs text-slate-500 hover:text-slate-800 hover:underline flex items-center gap-1" title="Ver Termos e LGPD">
-            <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
-            <span>Termos</span>
-          </button>
+        <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
         </div>
         <div class="flex items-center gap-1.5">
           <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0">
@@ -653,13 +666,16 @@
         <span>JBSilvaDev (Juliano Silva)</span>
       </a>
     </div>
-    <div class="flex items-center gap-3 sm:gap-4">
+    <div class="flex items-center gap-2.5 sm:gap-4 flex-wrap">
       <a href="mailto:jbsilva.dev@outlook.com" class="text-slate-600 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition" title="Enviar e-mail de contato">
         <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i>
         <span>jbsilva.dev@outlook.com</span>
       </a>
-      <span class="text-slate-300 hidden sm:inline">|</span>
-      <span class="text-[11px] text-slate-400 hidden sm:inline">100% Client-Side • Privacidade & LGPD</span>
+      <span class="text-slate-300">|</span>
+      <button onclick="abrirModalTermos()" class="text-slate-600 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition" title="Termos de Uso, Privacidade e LGPD">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-600"></i>
+        <span>Termos de Uso & LGPD</span>
+      </button>
     </div>
   </footer>
 
