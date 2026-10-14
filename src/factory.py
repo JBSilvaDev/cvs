@@ -15,7 +15,7 @@ from src.generators.criativo import CurriculoCriativoGenerator
 from src.generators.operacoes import CurriculoOperacoesGenerator
 from src.generators.timeline import CurriculoTimelineGenerator
 from src.generators.compacto import CurriculoCompactoGenerator
-from src.generators.portfolio import CurriculoPortfolioGenerator
+from src.generators.tech_midnight import CurriculoPortfolioGenerator
 
 
 class CurriculoGeneratorFactory:
@@ -25,43 +25,34 @@ class CurriculoGeneratorFactory:
         "1": CurriculoClassicoGenerator,
         "classico": CurriculoClassicoGenerator,
         "modelo_01": CurriculoClassicoGenerator,
-
         "2": CurriculoExecutivoGenerator,
         "executivo": CurriculoExecutivoGenerator,
         "modelo_02": CurriculoExecutivoGenerator,
-
         "3": CurriculoMinimalistaGenerator,
         "minimalista": CurriculoMinimalistaGenerator,
         "modelo_03": CurriculoMinimalistaGenerator,
-
         "4": CurriculoSidebarGenerator,
         "sidebar": CurriculoSidebarGenerator,
         "modelo_04": CurriculoSidebarGenerator,
-
         "5": CurriculoTechGenerator,
         "tech": CurriculoTechGenerator,
         "modelo_05": CurriculoTechGenerator,
-
         "6": CurriculoModernoGenerator,
         "moderno": CurriculoModernoGenerator,
         "modelo_06": CurriculoModernoGenerator,
-
         "7": CurriculoPortfolioGenerator,
         "tech_midnight": CurriculoPortfolioGenerator,
         "midnight": CurriculoPortfolioGenerator,
         "portfolio": CurriculoPortfolioGenerator,
         "dev": CurriculoPortfolioGenerator,
         "modelo_07": CurriculoPortfolioGenerator,
-
         "8": CurriculoOperacoesGenerator,
         "operacoes": CurriculoOperacoesGenerator,
         "engenharia": CurriculoOperacoesGenerator,
         "modelo_08": CurriculoOperacoesGenerator,
-
         "9": CurriculoTimelineGenerator,
         "timeline": CurriculoTimelineGenerator,
         "modelo_09": CurriculoTimelineGenerator,
-
         "10": CurriculoCompactoGenerator,
         "compacto": CurriculoCompactoGenerator,
         "ats": CurriculoCompactoGenerator,
@@ -128,7 +119,11 @@ class CurriculoGeneratorFactory:
         if chave in cls._METADATA:
             return chave
         for num, meta in cls._METADATA.items():
-            if chave == meta["slug"] or chave == f"modelo_{num.zfill(2)}" or chave == f"modelo_{num}":
+            if (
+                chave == meta["slug"]
+                or chave == f"modelo_{num.zfill(2)}"
+                or chave == f"modelo_{num}"
+            ):
                 return num
         if chave in ["dev", "midnight", "portfolio", "tech_midnight"]:
             return "7"
@@ -141,7 +136,9 @@ class CurriculoGeneratorFactory:
         )
 
     @classmethod
-    def get_generator(cls, modelo_id: Union[str, int], curriculo: Curriculo) -> AbstractCurriculoGenerator:
+    def get_generator(
+        cls, modelo_id: Union[str, int], curriculo: Curriculo
+    ) -> AbstractCurriculoGenerator:
         """Instancia o gerador correspondente ao ID informado."""
         chave_normalizada = cls.normalizar_chave(modelo_id)
         generator_cls = cls._GENERATORS[chave_normalizada]

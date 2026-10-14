@@ -101,13 +101,14 @@ class CurriculoPortfolioGenerator(AbstractCurriculoGenerator):
             r_skills.font.color.rgb = RGBColor(199, 210, 254)  # Indigo 200
 
         # Linha de Contatos
-        contact_parts = self.curriculo.candidato.contato_formatado.split("  •  ")
-        p_cont = c.add_paragraph()
-        p_cont.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_cont.paragraph_format.space_after = Pt(0)
-        r_cont = p_cont.add_run(" | ".join([p for p in contact_parts if p.strip()]))
-        r_cont.font.size = Pt(8.5)
-        r_cont.font.color.rgb = RGBColor(226, 232, 240)  # Slate 200
+        contato = self.curriculo.candidato.obter_contato_formatado(" | ")
+        if contato:
+            p_cont = c.add_paragraph()
+            p_cont.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_cont.paragraph_format.space_after = Pt(0)
+            r_cont = p_cont.add_run(contato)
+            r_cont.font.size = Pt(8.5)
+            r_cont.font.color.rgb = RGBColor(226, 232, 240)  # Slate 200
 
     def _add_section_heading(self, container, title: str) -> None:
         p = container.add_paragraph()

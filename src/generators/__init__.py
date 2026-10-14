@@ -13,7 +13,7 @@ from src.generators.criativo import CurriculoCriativoGenerator
 from src.generators.operacoes import CurriculoOperacoesGenerator
 from src.generators.timeline import CurriculoTimelineGenerator
 from src.generators.compacto import CurriculoCompactoGenerator
-from src.generators.portfolio import CurriculoPortfolioGenerator
+from src.generators.tech_midnight import CurriculoPortfolioGenerator
 
 __all__ = [
     "AbstractCurriculoGenerator",
