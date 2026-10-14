@@ -143,6 +143,12 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
             r.font.bold = True
             r.font.color.rgb = self.c_dark
 
+        if self.curriculo.sobre_mim:
+            add_main_title("Sobre Mim")
+            ps = cell.add_paragraph(self.curriculo.sobre_mim)
+            ps.runs[0].font.size = Pt(9.5)
+            ps.runs[0].font.color.rgb = RGBColor(71, 85, 105)
+
         if self.curriculo.objetivo:
             add_main_title("Objetivo")
             po = cell.add_paragraph(self.curriculo.objetivo)

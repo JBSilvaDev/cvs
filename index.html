@@ -254,6 +254,10 @@
               </div>
             </div>
             <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Sobre Mim (Opcional)</label>
+              <textarea id="form-sobre-mim" rows="2" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Breve introdução sobre você, perfil e diferenciais..."></textarea>
+            </div>
+            <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo Profissional</label>
               <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
             </div>
@@ -292,6 +296,34 @@
                   <span>Adicionar Experiência (Máx. 3)</span>
                 </button>
               </div>
+            </div>
+
+            <!-- SEÇÃO DE EDUCAÇÃO / FORMAÇÃO ACADÊMICA -->
+            <div class="pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-800">Educação / Formação Acadêmica</label>
+              </div>
+              <div id="lista-educacao" class="space-y-3 mb-3">
+                <!-- Cards dinâmicos inseridos via JS -->
+              </div>
+              <button type="button" id="btn-add-educacao" onclick="adicionarEducacaoFormulario()" class="w-full py-2 px-3 border border-dashed border-indigo-400 text-indigo-700 hover:bg-indigo-50/50 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Adicionar Formação Acadêmica</span>
+              </button>
+            </div>
+
+            <!-- SEÇÃO DE CURSOS E CERTIFICAÇÕES -->
+            <div class="pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-800">Cursos & Certificações</label>
+              </div>
+              <div id="lista-cursos" class="space-y-3 mb-3">
+                <!-- Cards dinâmicos inseridos via JS -->
+              </div>
+              <button type="button" id="btn-add-curso" onclick="adicionarCursoFormulario()" class="w-full py-2 px-3 border border-dashed border-indigo-400 text-indigo-700 hover:bg-indigo-50/50 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span>Adicionar Curso / Certificação</span>
+              </button>
             </div>
 
             <div class="pt-2 border-t border-slate-200">
@@ -402,6 +434,7 @@ class CursoCertificado:
 class Curriculo:
     candidato: Candidato = field(default_factory=Candidato)
     objetivo: str = ""
+    sobre_mim: str = ""
     sem_experiencia_texto: str = "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade."
     experiencias: List[Experiencia] = field(default_factory=list)
     educacao: List[Educacao] = field(default_factory=list)
@@ -449,6 +482,7 @@ class Curriculo:
         return cls(
             candidato=candidato,
             objetivo=data.get("objetivo", ""),
+            sobre_mim=data.get("sobre_mim", ""),
             sem_experiencia_texto=data.get("sem_experiencia_texto", sem_exp_padrao) or sem_exp_padrao,
             experiencias=experiencias,
             educacao=educacao,
@@ -524,6 +558,8 @@ class AbstractCurriculoGenerator:
     def generate(self, output_path: str) -> None:
         self._setup_page()
         self._build_header()
+        if self.curriculo.sobre_mim:
+            self._build_sobre_mim()
         if self.curriculo.objetivo:
             self._build_objetivo()
         if self.curriculo.experiencias or self.curriculo.sem_experiencia_texto:
@@ -533,6 +569,9 @@ class AbstractCurriculoGenerator:
         if self.curriculo.habilidades:
             self._build_habilidades()
         self._save(output_path)
+
+    def _build_sobre_mim(self) -> None:
+        pass
 
     def _save(self, output_path: str) -> None:
         self.doc.save(output_path)
@@ -582,6 +621,20 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         p_ct.alignment = WD_ALIGN_PARAGRAPH.CENTER
         p_ct.runs[0].font.size = Pt(9.5)
         p_ct.runs[0].font.color.rgb = RGBColor(236, 240, 241)
+
+    def _build_sobre_mim(self):
+        self._add_section_title("Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(c, "F9F9F9")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "2C3E50"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
 
     def _build_objetivo(self):
         self._add_section_title("Objetivo")
@@ -757,6 +810,19 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.color.rgb = self.c_gray
         DocxStyleHelper.add_bottom_paragraph_border(p_ct, "CBD5E0", size="6", style="dashed")
 
+    def _build_sobre_mim(self):
+        self._add_section_title("Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.2)
+        DocxStyleHelper.set_cell_background(c, "F7FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "1A365D"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
     def _build_objetivo(self):
         self._add_section_title("Objetivo Profissional")
         tbl = self.doc.add_table(rows=1, cols=1)
@@ -916,6 +982,13 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.size = Pt(9.5)
         p_ct.runs[0].font.color.rgb = self.c_gray
         DocxStyleHelper.add_bottom_paragraph_border(p_ct, "E5E7EB", size="6")
+
+    def _build_sobre_mim(self):
+        c_r = self._create_asymmetric_section("Sobre Mim")
+        p = c_r.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
 
     def _build_objetivo(self):
         c_r = self._create_asymmetric_section("Objetivo")
@@ -1111,6 +1184,12 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
             r.font.bold = True
             r.font.color.rgb = self.c_dark
 
+        if self.curriculo.sobre_mim:
+            add_main_title("Sobre Mim")
+            psm = cell_right.add_paragraph(self.curriculo.sobre_mim)
+            psm.runs[0].font.size = Pt(9.5)
+            psm.runs[0].font.color.rgb = RGBColor(71, 85, 105)
+
         if self.curriculo.objetivo:
             add_main_title("Objetivo")
             po = cell_right.add_paragraph(self.curriculo.objetivo)
@@ -1151,6 +1230,7 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         self._save(output_path)
 
     def _build_header(self): pass
+    def _build_sobre_mim(self): pass
     def _build_objetivo(self): pass
     def _build_experiencias(self): pass
     def _build_educacao_certificados(self): pass
@@ -1208,6 +1288,25 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.size = Pt(9)
         p_ct.runs[0].font.bold = True
         p_ct.runs[0].font.color.rgb = self.c_white
+
+    def _build_sobre_mim(self):
+        self._add_tech_header("👤", "Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "F8FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(
+            c,
+            left={"val": "single", "sz": "24", "color": "4F46E5"},
+            top={"val": "single", "sz": "4", "color": "E2E8F0"},
+            bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+            right={"val": "single", "sz": "4", "color": "E2E8F0"},
+        )
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_slate
 
     def _build_objetivo(self):
         self._add_tech_header("🎯", "Objetivo Profissional")
@@ -1399,6 +1498,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         "nacionalidade": "Brasileiro"
       },
       "objetivo": "Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer profissionalmente, priorizando segurança e um ambiente de trabalho positivo.",
+      "sobre_mim": "Profissional proativo e pontual, com facilidade de adaptação a rotinas industriais e operacionais. Focado em manter a qualidade, organização e segurança do ambiente de trabalho.",
       "sem_experiencia_texto": "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.",
       "experiencias": [
         {
@@ -1414,26 +1514,27 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           ]
         },
         {
-          "cargo": "Porteiro & Controlador de Acesso",
-          "periodo": "Abril 2021 - Dezembro 2023",
+          "cargo": "Operador de Logística e Estoque",
+          "periodo": "Fevereiro 2021 - Dezembro 2023",
+          "empresa": "Distribuidora Gama Log | São Paulo - SP",
+          "descricao": "Responsável pela conferência de mercadorias, movimentação de cargas e controle de estoque.",
+          "atividades": [
+            "Conferência de notas fiscais e recebimento de mercadorias",
+            "Separação de pedidos (picking) e despacho de pedidos",
+            "Inventário rotativo e organização das posições de estoque",
+            "Operação de transpaleteira manual seguindo normas de segurança"
+          ]
+        },
+        {
+          "cargo": "Porteiro / Controlador de Acesso",
+          "periodo": "Abril 2018 - Janeiro 2021",
           "empresa": "Serviços Beta Segurança | São Paulo - SP",
-          "descricao": "Responsável pelo controle de acesso em condomínio residencial, exercendo funções de monitoramento e atendimento.",
+          "descricao": "Responsável pela segurança e controle de acesso em condomínio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.",
           "atividades": [
             "Controle de acesso de visitantes e prestadores de serviços",
             "Monitoramento de câmeras de segurança e sistemas de proteção",
             "Registro de entradas e saídas com rigor e precisão",
             "Atendimento cordial aos moradores e manutenção da ordem"
-          ]
-        },
-        {
-          "cargo": "Ajudante Geral",
-          "periodo": "Fevereiro 2019 - Março 2021",
-          "empresa": "Logística & Transportes Gama | São Paulo - SP",
-          "descricao": "Atividades de apoio à triagem de mercadorias, conferência de estoque e carregamento de veículos.",
-          "atividades": [
-            "Triagem e separação de pedidos conforme romaneio",
-            "Conferência de notas fiscais e volumes expedidos",
-            "Carga e descarga de caminhões com zelo e segurança"
           ]
         }
       ],
@@ -1446,16 +1547,16 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       ],
       "cursos_certificados": [
         {
-          "titulo": "Certificação - Vigilante & Portaria",
+          "titulo": "Certificação - Vigilante",
           "periodo": "Junho 2023 - Agosto 2023",
           "instituicao": "Centro de Capacitação Delta | São Paulo - SP",
-          "descricao": "Formação completa com ênfase em monitoramento, prevenção de situações de risco e atendimento ao público."
+          "descricao": "Formação completa em vigilância com ênfase em segurança patrimonial e pessoal. Desenvolvimento de habilidades em monitoramento, prevenção de situações de risco e atendimento ao público."
         },
         {
-          "titulo": "Informática Básica & Pacote Office",
-          "periodo": "Agosto 2020 - Dezembro 2020",
+          "titulo": "Informática Básica",
+          "periodo": "Agosto 2008 - Dezembro 2008",
           "instituicao": "Instituto TecInfo | São Paulo - SP",
-          "descricao": "Desenvolvimento de habilidades em editores de texto, planilhas eletrônicas e navegação na internet."
+          "descricao": "Curso em Informática Básica, com desenvolvimento de habilidades em sistemas operacionais, editores de texto, planilhas eletrônicas e navegação na internet."
         }
       ],
       "habilidades": [
@@ -1464,7 +1565,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         "Proatividade",
         "Trabalho em equipe",
         "Atenção aos detalhes",
-        "Responsabilidade e pontualidade"
+        "Responsabilidade e comprometimento"
       ]
     };
 
@@ -1628,8 +1729,16 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       document.getElementById('form-telefone').value = c.telefone || '';
       document.getElementById('form-localidade').value = c.localidade || '';
       document.getElementById('form-nacionalidade').value = c.nacionalidade || '';
+      document.getElementById('form-sobre-mim').value = dadosCV.sobre_mim || '';
       document.getElementById('form-objetivo').value = dadosCV.objetivo || '';
       document.getElementById('form-habilidades').value = (dadosCV.habilidades || []).join(', ');
+
+      const sobreMimEl = document.getElementById('form-sobre-mim');
+      sobreMimEl.oninput = () => {
+        dadosCV.sobre_mim = sobreMimEl.value;
+        atualizarEditorJson();
+        renderizarPreview();
+      };
 
       const semExpCheck = document.getElementById('form-sem-exp-checkbox');
       const containerSemExp = document.getElementById('container-sem-exp');
@@ -1662,11 +1771,11 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           if (!dadosCV.experiencias || dadosCV.experiencias.length === 0) {
             dadosCV.experiencias = [
               {
-                cargo: "Auxiliar Operacional",
+                cargo: "Auxiliar de Produção",
                 periodo: "Janeiro 2024 - Presente",
-                empresa: "Empresa Exemplo | São Paulo - SP",
-                descricao: "Atividades operacionais e de apoio.",
-                atividades: ["Atendimento e organização", "Execução de rotinas da área"]
+                empresa: "Indústria Exemplo | São Paulo - SP",
+                descricao: "Atividades operacionais e de apoio à linha de produção.",
+                atividades: ["Embalagem e paletização de produtos", "Controle de qualidade visual"]
               }
             ];
           }
@@ -1700,6 +1809,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       });
 
       renderizarFormularioExperiencias();
+      renderizarFormularioEducacao();
+      renderizarFormularioCursos();
     }
 
     // RENDERIZAR LISTA DINÂMICA DE EXPERIÊNCIAS NO FORMULÁRIO (1 A 3)
@@ -1806,6 +1917,149 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }
     }
 
+    // RENDERIZAR FORMAÇÃO ACADÊMICA / EDUCAÇÃO
+    function renderizarFormularioEducacao() {
+      const lista = document.getElementById('lista-educacao');
+      if (!lista) return;
+      lista.innerHTML = '';
+      const edus = dadosCV.educacao || [];
+
+      edus.forEach((ed, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 relative";
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+            <span class="text-xs font-bold text-slate-700">Formação #${idx + 1}</span>
+            <button type="button" onclick="removerEducacaoFormulario(${idx})" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Remover</span>
+            </button>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Curso / Nível</label>
+            <input type="text" value="${ed.curso || ''}" oninput="atualizarItemEducacao(${idx}, 'curso', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Ensino Médio Completo / Bacharelado">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Instituição / Escola</label>
+              <input type="text" value="${ed.instituicao || ''}" oninput="atualizarItemEducacao(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: E.E. Modelo | São Paulo - SP">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
+              <input type="text" value="${ed.periodo || ''}" oninput="atualizarItemEducacao(${idx}, 'periodo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Fev 2020 - Dez 2023">
+            </div>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function atualizarItemEducacao(idx, campo, valor) {
+      if (dadosCV.educacao && dadosCV.educacao[idx]) {
+        dadosCV.educacao[idx][campo] = valor;
+        atualizarEditorJson();
+        renderizarPreview();
+      }
+    }
+
+    function adicionarEducacaoFormulario() {
+      if (!dadosCV.educacao) dadosCV.educacao = [];
+      dadosCV.educacao.push({
+        curso: "Ensino Médio Completo",
+        instituicao: "Nome da Instituição | Cidade - UF",
+        periodo: "Ano Início - Ano Fim"
+      });
+      renderizarFormularioEducacao();
+      atualizarEditorJson();
+      renderizarPreview();
+      showToast("Formação adicionada!", "success");
+    }
+
+    function removerEducacaoFormulario(idx) {
+      if (dadosCV.educacao && dadosCV.educacao.length > idx) {
+        dadosCV.educacao.splice(idx, 1);
+        renderizarFormularioEducacao();
+        atualizarEditorJson();
+        renderizarPreview();
+        showToast("Formação removida.", "info");
+      }
+    }
+
+    // RENDERIZAR CURSOS E CERTIFICAÇÕES
+    function renderizarFormularioCursos() {
+      const lista = document.getElementById('lista-cursos');
+      if (!lista) return;
+      lista.innerHTML = '';
+      const cursos = dadosCV.cursos_certificados || [];
+
+      cursos.forEach((cr, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 relative";
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+            <span class="text-xs font-bold text-slate-700">Curso #${idx + 1}</span>
+            <button type="button" onclick="removerCursoFormulario(${idx})" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Remover</span>
+            </button>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Título do Curso / Certificação</label>
+            <input type="text" value="${cr.titulo || ''}" oninput="atualizarItemCurso(${idx}, 'titulo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Certificação - Vigilante / Pacote Office">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Instituição / Escola</label>
+              <input type="text" value="${cr.instituicao || ''}" oninput="atualizarItemCurso(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Centro de Treinamento">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
+              <input type="text" value="${cr.periodo || ''}" oninput="atualizarItemCurso(${idx}, 'periodo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Jun 2023 - Ago 2023">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Descrição / Habilidades Desenvolvidas (Opcional)</label>
+            <textarea rows="2" oninput="atualizarItemCurso(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Resumo do que foi aprendido e praticado...">${cr.descricao || ''}</textarea>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+      lucide.createIcons();
+    }
+
+    function atualizarItemCurso(idx, campo, valor) {
+      if (dadosCV.cursos_certificados && dadosCV.cursos_certificados[idx]) {
+        dadosCV.cursos_certificados[idx][campo] = valor;
+        atualizarEditorJson();
+        renderizarPreview();
+      }
+    }
+
+    function adicionarCursoFormulario() {
+      if (!dadosCV.cursos_certificados) dadosCV.cursos_certificados = [];
+      dadosCV.cursos_certificados.push({
+        titulo: "Novo Curso / Certificação",
+        instituicao: "Instituição de Ensino | Cidade - UF",
+        periodo: "Mês Ano - Mês Ano",
+        descricao: "Descrição dos temas abordados e competências adquiridas."
+      });
+      renderizarFormularioCursos();
+      atualizarEditorJson();
+      renderizarPreview();
+      showToast("Curso adicionado!", "success");
+    }
+
+    function removerCursoFormulario(idx) {
+      if (dadosCV.cursos_certificados && dadosCV.cursos_certificados.length > idx) {
+        dadosCV.cursos_certificados.splice(idx, 1);
+        renderizarFormularioCursos();
+        atualizarEditorJson();
+        renderizarPreview();
+        showToast("Curso removido.", "info");
+      }
+    }
+
     // ATUALIZAR EDITOR JSON
     function atualizarEditorJson() {
       document.getElementById('json-editor').value = JSON.stringify(dadosCV, null, 2);
@@ -1853,6 +2107,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       const cert = dadosCV.cursos_certificados || [];
       const hab = dadosCV.habilidades || [];
       const obj = dadosCV.objetivo || '';
+      const sobreMim = dadosCV.sobre_mim || '';
 
       if (modeloSelecionado === '1') {
         // MODELO 01: CLÁSSICO CORPORATIVO (Navy & Coral)
@@ -1864,6 +2119,13 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
                 ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
               </p>
             </div>
+
+            ${sobreMim ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Sobre Mim</h2>
+                <p style="font-size: 12px; color: #444; margin: 0; line-height: 1.5;">${sobreMim}</p>
+              </div>
+            ` : ''}
 
             ${obj ? `
               <div style="margin-bottom: 18px;">
@@ -1926,11 +2188,18 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           <div style="font-family: Georgia, serif; color: #2D3748; line-height: 1.5; font-size: 13px;">
             <div style="border-top: 5px solid #1A365D; padding-top: 10px; margin-bottom: 18px;">
               <h1 style="font-size: 26px; font-weight: bold; color: #1A365D; margin: 0 0 2px 0; letter-spacing: 0.5px;">${c.nome || ''}</h1>
-              <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; color: #C05621; margin-bottom: 8px; letter-spacing: 1px;">PROFISSIONAL DE OPERAÇÕES & SEGURANÇA</div>
+              <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; color: #C05621; margin-bottom: 8px; letter-spacing: 1px;">PROFISSIONAL DE OPERAÇÕES & PRODUÇÃO</div>
               <div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #718096; border-bottom: 1px dashed #CBD5E0; padding-bottom: 8px;">
                 ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
               </div>
             </div>
+
+            ${sobreMim ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 8px; text-transform: uppercase;">Sobre Mim</h2>
+                <p style="font-size: 12px; color: #4A5568; margin: 0; line-height: 1.5;">${sobreMim}</p>
+              </div>
+            ` : ''}
 
             ${obj ? `
               <div style="margin-bottom: 18px;">
@@ -1999,6 +2268,13 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
                 ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;/&nbsp; ')}
               </div>
             </div>
+
+            ${sobreMim ? `
+              <div style="display: flex; margin-bottom: 16px;">
+                <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Sobre Mim</div>
+                <div style="flex: 1; font-size: 12px; color: #374151;">${sobreMim}</div>
+              </div>
+            ` : ''}
 
             ${obj ? `
               <div style="display: flex; margin-bottom: 16px;">
@@ -2096,8 +2372,15 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             <div style="width: 65%; background: white; padding: 26px 26px; color: #0F172A;">
               <div style="border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px;">
                 <h1 style="font-size: 22px; font-weight: bold; color: #0F172A; margin: 0 0 4px 0;">${c.nome || ''}</h1>
-                <div style="font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase;">Operações Industriais & Segurança</div>
+                <div style="font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase;">Operações Industriais & Produção</div>
               </div>
+
+              ${sobreMim ? `
+                <div style="margin-bottom: 16px;">
+                  <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 6px;">Sobre Mim</div>
+                  <p style="font-size: 11.5px; color: #475569; margin: 0; line-height: 1.5;">${sobreMim}</p>
+                </div>
+              ` : ''}
 
               ${obj ? `
                 <div style="margin-bottom: 16px;">
@@ -2151,6 +2434,13 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
                 ${[c.email ? '📧 ' + c.email : null, c.telefone ? '📱 ' + c.telefone : null, c.localidade ? '📍 ' + c.localidade : null, c.nacionalidade ? '🌐 ' + c.nacionalidade : null].filter(Boolean).join(' &nbsp;&nbsp; ')}
               </div>
             </div>
+
+            ${sobreMim ? `
+              <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">👤 Sobre Mim</div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #475569;">${sobreMim}</div>
+              </div>
+            ` : ''}
 
             ${obj ? `
               <div style="margin-bottom: 16px;">

@@ -60,6 +60,7 @@ pip install python-docx
     "localidade": "string",
     "nacionalidade": "string"
   },
+  "sobre_mim": "string (opcional - breve resumo do perfil profissional)",
   "objetivo": "string",
   "sem_experiencia_texto": "string (opcional - texto de apresentação caso não possua experiências)",
   "experiencias": [
@@ -97,13 +98,13 @@ pip install python-docx
 ### 1. Entidades de Domínio ([`src/models.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py))
 - [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Representação tipada do candidato e métodos auxiliares de formatação de contato.
 - [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Registros profissionais com listas de realizações (suporta de 1 a 3 experiências).
-- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Formação acadêmica regular.
-- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Certificações e cursos complementares.
-- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`), com suporte nativo ao atributo `sem_experiencia_texto` para candidatos sem histórico prévio.
+- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Formação acadêmica regular (curso, instituição, período).
+- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Certificações e cursos complementares (com campo opcional de descrição).
+- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`), com suporte nativo aos atributos opcionais `sobre_mim` e `sem_experiencia_texto`.
 
 ### 2. Template Method Pattern ([`src/generators/base.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py))
 A classe [`AbstractCurriculoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py) define o algoritmo esqueleto de geração:
-- `generate()` -> `_setup_page()` -> `_build_header()` -> `_build_objetivo()` -> `_build_experiencias()` -> `_build_educacao_certificados()` -> `_build_habilidades()` -> `_save()`.
+- `generate()` -> `_setup_page()` -> `_build_header()` -> `_build_sobre_mim()` (se preenchido) -> `_build_objetivo()` -> `_build_experiencias()` -> `_build_educacao_certificados()` -> `_build_habilidades()` -> `_save()`.
 
 ### 3. Strategy Pattern (Geradores Concretos em [`src/generators/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/))
 Cada estilo visual é isolado em seu próprio módulo:

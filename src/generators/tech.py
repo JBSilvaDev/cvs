@@ -69,6 +69,26 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.bold = True
         p_ct.runs[0].font.color.rgb = self.c_white
 
+    def _build_sobre_mim(self) -> None:
+        self._add_tech_header("👤", "Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "F8FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(
+            c,
+            left={"val": "single", "sz": "24", "color": "4F46E5"},
+            top={"val": "single", "sz": "4", "color": "E2E8F0"},
+            bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+            right={"val": "single", "sz": "4", "color": "E2E8F0"},
+        )
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_slate
+
     def _build_objetivo(self) -> None:
         self._add_tech_header("🎯", "Objetivo Profissional")
         tbl = self.doc.add_table(rows=1, cols=1)
