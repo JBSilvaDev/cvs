@@ -148,7 +148,14 @@ python main.py -m sidebar
 python main.py --all
 ```
 
-### 4. Customizar arquivo de entrada ou pasta de saída:
-```bash
-python main.py --model 2 --data dados_cv.json --outdir ./output
-```
+---
+
+## ⚡ Aplicação Web Client-Side (Python no Navegador via WebAssembly)
+
+O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) é uma aplicação **Single-Page Application (SPA)** 100% estática que executa o código Python diretamente dentro do navegador do usuário, **sem necessidade de nenhum servidor backend**:
+
+- **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para compilar o interpretador CPython em WebAssembly.
+- **Gerenciador de Pacotes no Browser:** O `micropip` instala a biblioteca `python-docx` em memória virtual durante a inicialização.
+- **Preview Dinâmico:** Atualização reativa de formulário e editor JSON em tempo real.
+- **Download Binário sem Servidor:** O script Python gera o `.docx` no sistema de arquivos virtual `/tmp/`, exporta os bytes via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
+

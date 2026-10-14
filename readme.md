@@ -24,17 +24,23 @@ Este projeto permite que você mantenha suas informações profissionais organiz
 
 ## 🚀 Como usar e personalizar
 
-1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize seus dados pessoais, experiências, cursos e competências.
-2. **Escolha e gere seus currículos no Word:**
-   - Execute o comando: `python main.py`
-   - O sistema apresentará um menu para você escolher gerar um modelo específico (1 a 5) ou gerar todos simultaneamente.
-   - Os arquivos `.docx` serão salvos diretamente na pasta do projeto prontos para envio.
-3. **Visualize ou imprima via Web:** Abra qualquer um dos arquivos HTML no seu navegador (`modelo_01_classico.html` a `modelo_05_tech.html`) para visualizar na tela ou salvar diretamente em PDF.
+### Opção 1: No Navegador (Sem Instalar Nada)
+1. Dê um duplo clique no arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) para abrir a aplicação web diretamente no seu navegador.
+2. Você pode editar seus dados pelo formulário ou JSON, alternar entre os 5 modelos com visualização instantânea em folha A4 e clicar em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
+
+### Opção 2: Pelo Terminal / Linha de Comando (Python)
+1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize suas informações.
+2. **Execute o gerador:**
+   ```bash
+   python main.py
+   ```
+   *Escolha o modelo desejado pelo menu interativo ou gere todos os 5 modelos de uma só vez.*
 
 ---
 
 ## 🎯 Vantagens
 
+- **100% Client-Side:** Funciona direto no navegador sem necessidade de servidor ou backend.
 - **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
-- **Diversidade de escolha:** Escolha o layout que mais combina com a vaga ou empresa desejada.
-- **Design Profissional:** Tipografia e contrastes calibrados para leitura agradável por recrutadores.
+- **Diversidade de escolha:** 5 identidades visuais exclusivas para cada perfil e vaga.
+- **Design Profissional:** Tipografia e espaçamentos calibrados para leitura e impressão perfeita.

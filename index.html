@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Gerador de Currículos Pro | Python no Navegador (WebAssembly)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Pyodide (Python no Navegador via WebAssembly) -->
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.26.2/full/pyodide.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap');
+    
+    * {
+      font-family: 'Inter', sans-serif;
+    }
+    
+    code, pre, .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Estilização da folha A4 no Preview */
+    .a4-page {
+      width: 210mm;
+      min-height: 297mm;
+      background: white;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+      margin: 0 auto;
+      transition: transform 0.2s ease;
+      transform-origin: top center;
+    }
+
+    @media print {
+      body * {
+        visibility: hidden;
+      }
+      #preview-container, #preview-container * {
+        visibility: visible;
+      }
+      #preview-container {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+      }
+      .a4-page {
+        box-shadow: none;
+        margin: 0;
+        width: 100%;
+        min-height: 100vh;
+      }
+      .no-print {
+        display: none !important;
+      }
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- TOAST NOTIFICATIONS -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- HEADER NAVBAR -->
+  <header class="bg-white border-b border-slate-200 px-6 py-3 flex items-center justify-between shadow-sm flex-shrink-0 no-print">
+    <div class="flex items-center gap-3">
+      <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center text-white shadow-md">
+        <i data-lucide="file-text" class="w-6 h-6"></i>
+      </div>
+      <div>
+        <h1 class="text-lg font-bold text-slate-900 leading-tight flex items-center gap-2">
+          Gerador de Currículos Pro
+          <span class="text-xs bg-indigo-100 text-indigo-700 font-semibold px-2 py-0.5 rounded-full border border-indigo-200">
+            WASM Client-Side
+          </span>
+        </h1>
+        <p class="text-xs text-slate-500">100% no navegador com Python WebAssembly (Zero Backend)</p>
+      </div>
+    </div>
+
+    <!-- STATUS PYODIDE E AÇÕES -->
+    <div class="flex items-center gap-3">
+      <!-- Status Pyodide -->
+      <div id="pyodide-status" class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium">
+        <div class="w-2 h-2 rounded-full bg-amber-500 animate-ping"></div>
+        <span>Carregando Python (Pyodide)...</span>
+      </div>
+
+      <!-- Botões de Ação -->
+      <button id="btn-print" onclick="window.print()" class="flex items-center gap-1.5 px-3.5 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm">
+        <i data-lucide="printer" class="w-4 h-4 text-slate-500"></i>
+        <span>Imprimir / PDF</span>
+      </button>
+
+      <button id="btn-download-docx" onclick="gerarWordClientSide()" disabled class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
+        <i data-lucide="download" class="w-4 h-4"></i>
+        <span>Baixar .docx (Python)</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CORPO PRINCIPAL (2 COLUNAS) -->
+  <main class="flex-1 flex overflow-hidden">
+    
+    <!-- COLUNA ESQUERDA: PAINEL DE CONTROLE / EDITOR (40%) -->
+    <section class="w-full md:w-[45%] lg:w-[40%] bg-white border-r border-slate-200 flex flex-col h-full shadow-sm z-10 no-print">
+      
+      <!-- ABAS SUPERIORES -->
+      <div class="flex border-b border-slate-200 bg-slate-50 px-4 pt-3 gap-2">
+        <button id="tab-btn-templates" onclick="switchTab('templates')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-indigo-600 bg-white text-indigo-700 flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="palette" class="w-3.5 h-3.5"></i>
+          <span>Modelos</span>
+        </button>
+        <button id="tab-btn-form" onclick="switchTab('form')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          <span>Formulário</span>
+        </button>
+        <button id="tab-btn-json" onclick="switchTab('json')" class="px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+          <i data-lucide="code" class="w-3.5 h-3.5"></i>
+          <span>JSON Editor</span>
+        </button>
+      </div>
+
+      <!-- CONTEÚDO DAS ABAS -->
+      <div class="flex-1 overflow-y-auto p-5">
+        
+        <!-- ABA 1: MODELOS VISUAIS -->
+        <div id="tab-content-templates" class="space-y-3">
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-sm font-bold text-slate-800">Escolha o Layout do Currículo</h2>
+            <span class="text-xs text-slate-500">5 estilos disponíveis</span>
+          </div>
+
+          <!-- Modelo 01 -->
+          <div onclick="selectModel('1')" id="card-model-1" class="model-card border-2 border-indigo-600 bg-indigo-50/40 rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#2C3E50] border-2 border-[#E74C3C] flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
+              01
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">01. Clássico Corporativo</h3>
+                <span class="text-[10px] font-semibold bg-slate-200 text-slate-700 px-2 py-0.5 rounded">Navy & Coral</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Cabeçalho marinho imponente com divisores coral. Ideal para cargos corporativos e administrativos.</p>
+            </div>
+          </div>
+
+          <!-- Modelo 02 -->
+          <div onclick="selectModel('2')" id="card-model-2" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#1A365D] border-b-2 border-[#C05621] flex items-center justify-center text-amber-400 font-bold text-sm shadow-sm flex-shrink-0">
+              02
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">02. Executivo Elegante</h3>
+                <span class="text-[10px] font-semibold bg-amber-100 text-amber-800 px-2 py-0.5 rounded">Deep Blue & Amber</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Design nobre com caixas e tipografia espaçada. Perfeito para coordenação e liderança.</p>
+            </div>
+          </div>
+
+          <!-- Modelo 03 -->
+          <div onclick="selectModel('3')" id="card-model-3" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#111827] border-l-4 border-[#059669] flex items-center justify-center text-emerald-400 font-bold text-sm shadow-sm flex-shrink-0">
+              03
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">03. Minimalista Clean</h3>
+                <span class="text-[10px] font-semibold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded">Nordic Clean</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Grade nórdica assimétrica com foco extremo em legibilidade e síntese de informações.</p>
+            </div>
+          </div>
+
+          <!-- Modelo 04 -->
+          <div onclick="selectModel('4')" id="card-model-4" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#1E293B] border-r-4 border-[#38BDF8] flex items-center justify-center text-sky-400 font-bold text-sm shadow-sm flex-shrink-0">
+              04
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">04. Sidebar Duas Colunas</h3>
+                <span class="text-[10px] font-semibold bg-sky-100 text-sky-800 px-2 py-0.5 rounded">Dark Sidebar</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Barra lateral escura estilizada com contatos e skills em destaque visual contrastante.</p>
+            </div>
+          </div>
+
+          <!-- Modelo 05 -->
+          <div onclick="selectModel('5')" id="card-model-5" class="model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3">
+            <div class="w-10 h-10 rounded-lg bg-[#4F46E5] flex items-center justify-center text-white font-bold text-sm shadow-sm flex-shrink-0">
+              05
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center justify-between">
+                <h3 class="text-sm font-bold text-slate-900">05. Tech & Inovação</h3>
+                <span class="text-[10px] font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded">Modern Indigo</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1">Cards modernos com emojis, tags arredondadas e estilo contemporâneo para tecnologia.</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 2: FORMULÁRIO INTERATIVO -->
+        <div id="tab-content-form" class="hidden space-y-4">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-slate-800">Dados Pessoais e Contato</h2>
+          </div>
+          
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo</label>
+              <input type="text" id="form-nome" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
+                <input type="email" id="form-email" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone</label>
+                <input type="text" id="form-telefone" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Localidade (Cidade - UF)</label>
+                <input type="text" id="form-localidade" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nacionalidade</label>
+                <input type="text" id="form-nacionalidade" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo Profissional</label>
+              <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Habilidades (separadas por vírgula)</label>
+              <input type="text" id="form-habilidades" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Trabalho em equipe, Atenção aos detalhes, Proatividade">
+            </div>
+          </div>
+        </div>
+
+        <!-- ABA 3: EDITOR JSON RAW -->
+        <div id="tab-content-json" class="hidden h-full flex flex-col space-y-3">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-500">Edição direta do payload JSON:</span>
+            <div class="flex gap-2">
+              <button onclick="carregarExemploJson()" class="text-xs text-indigo-600 hover:text-indigo-800 font-medium">Resetar Exemplo</button>
+            </div>
+          </div>
+          <textarea id="json-editor" class="flex-1 w-full h-[400px] p-3 text-xs font-mono bg-slate-900 text-slate-100 rounded-lg border border-slate-700 focus:ring-2 focus:ring-indigo-500 outline-none" spellcheck="false"></textarea>
+        </div>
+
+      </div>
+
+      <!-- FOOTER DO PAINEL ESQUERDO -->
+      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500">
+        <div class="flex items-center gap-1.5">
+          <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+          <span>Dados processados localmente</span>
+        </div>
+        <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-3 py-1.5 rounded-lg transition flex items-center gap-1">
+          <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+          <span>Atualizar Preview</span>
+        </button>
+      </div>
+
+    </section>
+
+    <!-- COLUNA DIREITA: LIVE PREVIEW DO CURRÍCULO (60%) -->
+    <section class="flex-1 bg-slate-200/80 overflow-y-auto p-6 flex flex-col items-center">
+      
+      <!-- CONTROLES DO PREVIEW -->
+      <div class="w-full max-w-[210mm] flex items-center justify-between mb-4 no-print">
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-bold text-slate-600 uppercase tracking-wider">Preview em Tempo Real</span>
+          <span id="preview-badge" class="text-[11px] font-semibold bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full border border-indigo-200">
+            Modelo 01 - Clássico
+          </span>
+        </div>
+        <div class="flex items-center gap-2 text-xs">
+          <span class="text-slate-500">Visualização Folha A4 (100%)</span>
+        </div>
+      </div>
+
+      <!-- FOLHA A4 CONTAINER -->
+      <div id="preview-container" class="a4-page p-8 text-slate-800 transition-all">
+        <!-- O conteúdo dinâmico do modelo renderizado entra aqui -->
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- SCRIPT PYTHON PARA O PYODIDE -->
+  <script type="text/python" id="python-core-code">
+import json
+from dataclasses import dataclass, field
+from typing import List, Dict, Type, Union
+from docx import Document
+from docx.shared import Inches, Pt, RGBColor
+from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.enum.table import WD_TABLE_ALIGNMENT
+from docx.oxml.ns import qn, nsdecls
+from docx.oxml import OxmlElement, parse_xml
+
+@dataclass
+class Candidato:
+    nome: str = ""
+    email: str = ""
+    telefone: str = ""
+    localidade: str = ""
+    nacionalidade: str = ""
+
+    def obter_contato_formatado(self, separador: str = " | ") -> str:
+        campos = [self.email, self.telefone, self.localidade, self.nacionalidade]
+        return separador.join(filter(None, campos))
+
+@dataclass
+class Experiencia:
+    cargo: str = ""
+    periodo: str = ""
+    empresa: str = ""
+    descricao: str = ""
+    atividades: List[str] = field(default_factory=list)
+
+@dataclass
+class Educacao:
+    curso: str = ""
+    periodo: str = ""
+    instituicao: str = ""
+
+@dataclass
+class CursoCertificado:
+    titulo: str = ""
+    periodo: str = ""
+    instituicao: str = ""
+    descricao: str = ""
+
+@dataclass
+class Curriculo:
+    candidato: Candidato = field(default_factory=Candidato)
+    objetivo: str = ""
+    experiencias: List[Experiencia] = field(default_factory=list)
+    educacao: List[Educacao] = field(default_factory=list)
+    cursos_certificados: List[CursoCertificado] = field(default_factory=list)
+    habilidades: List[str] = field(default_factory=list)
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "Curriculo":
+        cand_data = data.get("candidato", {})
+        candidato = Candidato(
+            nome=cand_data.get("nome", ""),
+            email=cand_data.get("email", ""),
+            telefone=cand_data.get("telefone", ""),
+            localidade=cand_data.get("localidade", ""),
+            nacionalidade=cand_data.get("nacionalidade", ""),
+        )
+        experiencias = [
+            Experiencia(
+                cargo=e.get("cargo", ""),
+                periodo=e.get("periodo", ""),
+                empresa=e.get("empresa", ""),
+                descricao=e.get("descricao", ""),
+                atividades=e.get("atividades", []),
+            )
+            for e in data.get("experiencias", [])
+        ]
+        educacao = [
+            Educacao(
+                curso=ed.get("curso", ""),
+                periodo=ed.get("periodo", ""),
+                instituicao=ed.get("instituicao", ""),
+            )
+            for ed in data.get("educacao", [])
+        ]
+        cursos_certificados = [
+            CursoCertificado(
+                titulo=c.get("titulo", ""),
+                periodo=c.get("periodo", ""),
+                instituicao=c.get("instituicao", ""),
+                descricao=c.get("descricao", ""),
+            )
+            for c in data.get("cursos_certificados", [])
+        ]
+        return cls(
+            candidato=candidato,
+            objetivo=data.get("objetivo", ""),
+            experiencias=experiencias,
+            educacao=educacao,
+            cursos_certificados=cursos_certificados,
+            habilidades=data.get("habilidades", []),
+        )
+
+class DocxStyleHelper:
+    @staticmethod
+    def set_cell_background(cell, hex_color: str) -> None:
+        shading = parse_xml(f'<w:shd {nsdecls("w")} w:fill="{hex_color}"/>')
+        cell._tc.get_or_add_tcPr().append(shading)
+
+    @staticmethod
+    def set_cell_margins(cell, top: int = 120, bottom: int = 120, left: int = 150, right: int = 150) -> None:
+        tcPr = cell._tc.get_or_add_tcPr()
+        tcMar = OxmlElement("w:tcMar")
+        for m, val in [("top", top), ("bottom", bottom), ("left", left), ("right", right)]:
+            node = OxmlElement(f"w:{m}")
+            node.set(qn("w:w"), str(val))
+            node.set(qn("w:type"), "dxa")
+            tcMar.append(node)
+        tcPr.append(tcMar)
+
+    @staticmethod
+    def set_cell_borders(cell, top=None, bottom=None, left=None, right=None) -> None:
+        def border_tag(name, spec):
+            if not spec or spec.get("val") == "none":
+                return f'<w:{name} w:val="none" w:sz="0" w:space="0" w:color="auto"/>'
+            return f'<w:{name} w:val="{spec.get("val", "single")}" w:sz="{spec.get("sz", "4")}" w:space="0" w:color="{spec.get("color", "auto")}"/>'
+        borders_xml = f"""
+            <w:tcBorders {nsdecls("w")}>
+                {border_tag("top", top)}
+                {border_tag("left", left)}
+                {border_tag("bottom", bottom)}
+                {border_tag("right", right)}
+            </w:tcBorders>
+        """
+        cell._tc.get_or_add_tcPr().append(parse_xml(borders_xml))
+
+    @staticmethod
+    def remove_table_borders(table) -> None:
+        tblPr = table._tbl.tblPr
+        tblBorders = parse_xml(f"""
+            <w:tblBorders {nsdecls("w")}>
+                <w:top w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:left w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:bottom w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:right w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:insideH w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+                <w:insideV w:val="none" w:sz="0" w:space="0" w:color="auto"/>
+            </w:tblBorders>
+        """)
+        tblPr.append(tblBorders)
+
+    @staticmethod
+    def add_bottom_paragraph_border(paragraph, color_hex: str, size: str = "18", style: str = "single") -> None:
+        pPr = paragraph._element.get_or_add_pPr()
+        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="{style}" w:sz="{size}" w:space="2" w:color="{color_hex}"/></w:pBdr>')
+        pPr.append(pBdr)
+
+    @staticmethod
+    def add_top_paragraph_border(paragraph, color_hex: str, size: str = "24") -> None:
+        pPr = paragraph._element.get_or_add_pPr()
+        pBdr = parse_xml(f'<w:pBdr {nsdecls("w")}><w:top w:val="single" w:sz="{size}" w:space="2" w:color="{color_hex}"/></w:pBdr>')
+        pPr.append(pBdr)
+
+class AbstractCurriculoGenerator:
+    def __init__(self, curriculo: Curriculo):
+        self.curriculo = curriculo
+        self.doc = Document()
+
+    def generate(self, output_path: str) -> None:
+        self._setup_page()
+        self._build_header()
+        if self.curriculo.objetivo:
+            self._build_objetivo()
+        if self.curriculo.experiencias:
+            self._build_experiencias()
+        if self.curriculo.educacao or self.curriculo.cursos_certificados:
+            self._build_educacao_certificados()
+        if self.curriculo.habilidades:
+            self._build_habilidades()
+        self._save(output_path)
+
+    def _save(self, output_path: str) -> None:
+        self.doc.save(output_path)
+
+class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_navy = RGBColor(44, 62, 80)
+        self.c_coral = RGBColor(231, 76, 60)
+        self.c_gray = RGBColor(127, 140, 141)
+        self.c_dark = RGBColor(51, 51, 51)
+
+    def _setup_page(self):
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.4)
+            s.bottom_margin = Inches(0.4)
+            s.left_margin = Inches(0.6)
+            s.right_margin = Inches(0.6)
+
+    def _add_section_title(self, titulo: str):
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(14)
+        p.paragraph_format.space_after = Pt(4)
+        DocxStyleHelper.add_bottom_paragraph_border(p, "E74C3C", size="18")
+        r = p.add_run(titulo.upper())
+        r.font.size = Pt(11.5)
+        r.font.bold = True
+        r.font.color.rgb = self.c_navy
+
+    def _build_header(self):
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        cell = tbl.cell(0, 0)
+        cell.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(cell, "2C3E50")
+        DocxStyleHelper.set_cell_margins(cell, top=240, bottom=200, left=200, right=200)
+        DocxStyleHelper.set_cell_borders(cell, bottom={"val": "single", "sz": "24", "color": "E74C3C"})
+        p_name = cell.paragraphs[0]
+        p_name.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_name.paragraph_format.space_after = Pt(4)
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(22)
+        r_name.font.bold = True
+        r_name.font.color.rgb = RGBColor(255, 255, 255)
+        contato_str = self.curriculo.candidato.obter_contato_formatado("  •  ")
+        p_ct = cell.add_paragraph(contato_str)
+        p_ct.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = RGBColor(236, 240, 241)
+
+    def _build_objetivo(self):
+        self._add_section_title("Objetivo")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(c, "F9F9F9")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "E74C3C"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.italic = True
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self):
+        self._add_section_title("Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            p = self.doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(8)
+            p.paragraph_format.space_after = Pt(1)
+            rc = p.add_run(exp.cargo)
+            rc.font.bold = True
+            rc.font.size = Pt(11)
+            rc.font.color.rgb = self.c_navy
+            if exp.periodo:
+                rd = p.add_run(f"  |  {exp.periodo}")
+                rd.font.size = Pt(9.5)
+                rd.font.bold = True
+                rd.font.color.rgb = self.c_coral
+            if exp.empresa:
+                pe = self.doc.add_paragraph(exp.empresa)
+                pe.paragraph_format.space_after = Pt(3)
+                pe.runs[0].font.size = Pt(9.5)
+                pe.runs[0].font.color.rgb = self.c_gray
+            if exp.descricao:
+                pd = self.doc.add_paragraph(exp.descricao)
+                pd.paragraph_format.space_after = Pt(3)
+                pd.paragraph_format.left_indent = Inches(0.15)
+                pd.runs[0].font.size = Pt(9.5)
+            for act in exp.atividades:
+                pa = self.doc.add_paragraph(f"▸  {act}")
+                pa.paragraph_format.left_indent = Inches(0.25)
+                pa.paragraph_format.space_after = Pt(2)
+                pa.runs[0].font.size = Pt(9)
+                pa.runs[0].font.color.rgb = self.c_dark
+
+    def _build_educacao_certificados(self):
+        self._add_section_title("Educação & Certificados")
+        for edu in self.curriculo.educacao:
+            p = self.doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(1)
+            rc = p.add_run(edu.curso)
+            rc.font.bold = True
+            rc.font.size = Pt(10.5)
+            rc.font.color.rgb = self.c_navy
+            if edu.periodo:
+                p.add_run(f"  ({edu.periodo})").font.color.rgb = self.c_coral
+            if edu.instituicao:
+                pi = self.doc.add_paragraph(edu.instituicao)
+                pi.paragraph_format.space_after = Pt(4)
+                pi.runs[0].font.size = Pt(9.5)
+                pi.runs[0].font.color.rgb = self.c_gray
+        for cert in self.curriculo.cursos_certificados:
+            p = self.doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(6)
+            p.paragraph_format.space_after = Pt(1)
+            rc = p.add_run(cert.titulo)
+            rc.font.bold = True
+            rc.font.size = Pt(10.5)
+            rc.font.color.rgb = self.c_navy
+            if cert.periodo:
+                p.add_run(f"  [{cert.periodo}]").font.color.rgb = self.c_coral
+            if cert.instituicao:
+                pi = self.doc.add_paragraph(cert.instituicao)
+                pi.paragraph_format.space_after = Pt(2)
+                pi.runs[0].font.size = Pt(9.5)
+                pi.runs[0].font.color.rgb = self.c_gray
+            if cert.descricao:
+                pd = self.doc.add_paragraph(cert.descricao)
+                pd.paragraph_format.space_after = Pt(4)
+                pd.paragraph_format.left_indent = Inches(0.15)
+                pd.runs[0].font.size = Pt(9)
+
+    def _build_habilidades(self):
+        self._add_section_title("Habilidades")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        DocxStyleHelper.remove_table_borders(tbl)
+        habs = self.curriculo.habilidades
+        for i in range(0, len(habs), 2):
+            row = tbl.add_row()
+            for col_idx in range(2):
+                if i + col_idx < len(habs):
+                    cell = row.cells[col_idx]
+                    cell.width = Inches(3.6)
+                    DocxStyleHelper.set_cell_background(cell, "F9F9F9")
+                    DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(cell, left={"val": "single", "sz": "18", "color": "E74C3C"})
+                    p = cell.paragraphs[0]
+                    r = p.add_run(f"✓  {habs[i + col_idx]}")
+                    r.font.size = Pt(9)
+                    r.font.bold = True
+                    r.font.color.rgb = self.c_navy
+
+class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_blue = RGBColor(26, 54, 93)
+        self.c_amber = RGBColor(192, 86, 33)
+        self.c_dark = RGBColor(45, 55, 72)
+        self.c_gray = RGBColor(113, 128, 150)
+
+    def _setup_page(self):
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.5)
+            s.bottom_margin = Inches(0.5)
+            s.left_margin = Inches(0.65)
+            s.right_margin = Inches(0.65)
+
+    def _add_section_title(self, titulo: str):
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(14)
+        p.paragraph_format.space_after = Pt(4)
+        DocxStyleHelper.add_bottom_paragraph_border(p, "C05621", size="12")
+        r = p.add_run(titulo.upper())
+        r.font.size = Pt(11)
+        r.font.bold = True
+        r.font.color.rgb = self.c_blue
+
+    def _build_header(self):
+        p_top = self.doc.add_paragraph()
+        p_top.paragraph_format.space_after = Pt(4)
+        DocxStyleHelper.add_top_paragraph_border(p_top, "1A365D", size="36")
+        p_name = self.doc.add_paragraph()
+        p_name.paragraph_format.space_before = Pt(4)
+        p_name.paragraph_format.space_after = Pt(2)
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(22)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_blue
+        p_sub = self.doc.add_paragraph("PROFISSIONAL DE OPERAÇÕES & SEGURANÇA")
+        p_sub.paragraph_format.space_after = Pt(6)
+        p_sub.runs[0].font.size = Pt(10)
+        p_sub.runs[0].font.bold = True
+        p_sub.runs[0].font.color.rgb = self.c_amber
+        cand = self.curriculo.candidato
+        info = [
+            f"✉ {cand.email}" if cand.email else None,
+            f"☎ {cand.telefone}" if cand.telefone else None,
+            f"📍 {cand.localidade}" if cand.localidade else None,
+            f"🏳 {cand.nacionalidade}" if cand.nacionalidade else None,
+        ]
+        p_ct = self.doc.add_paragraph("   ".join(filter(None, info)))
+        p_ct.paragraph_format.space_after = Pt(10)
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = self.c_gray
+        DocxStyleHelper.add_bottom_paragraph_border(p_ct, "CBD5E0", size="6", style="dashed")
+
+    def _build_objetivo(self):
+        self._add_section_title("Objetivo Profissional")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.2)
+        DocxStyleHelper.set_cell_background(c, "F7FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "1A365D"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self):
+        self._add_section_title("Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            p = self.doc.add_paragraph()
+            p.paragraph_format.space_before = Pt(8)
+            p.paragraph_format.space_after = Pt(1)
+            rc = p.add_run(f"●  {exp.cargo}")
+            rc.font.bold = True
+            rc.font.size = Pt(11)
+            rc.font.color.rgb = self.c_blue
+            if exp.periodo:
+                rp = p.add_run(f"   [{exp.periodo}]")
+                rp.font.size = Pt(9)
+                rp.font.bold = True
+                rp.font.color.rgb = self.c_amber
+            if exp.empresa:
+                pe = self.doc.add_paragraph(exp.empresa)
+                pe.paragraph_format.space_after = Pt(3)
+                pe.paragraph_format.left_indent = Inches(0.2)
+                pe.runs[0].font.size = Pt(9.5)
+                pe.runs[0].font.bold = True
+                pe.runs[0].font.color.rgb = self.c_dark
+            if exp.descricao:
+                pd = self.doc.add_paragraph(exp.descricao)
+                pd.paragraph_format.space_after = Pt(3)
+                pd.paragraph_format.left_indent = Inches(0.2)
+                pd.runs[0].font.size = Pt(9.5)
+            for act in exp.atividades:
+                pa = self.doc.add_paragraph(f"■  {act}")
+                pa.paragraph_format.left_indent = Inches(0.35)
+                pa.paragraph_format.space_after = Pt(2)
+                pa.runs[0].font.size = Pt(9)
+
+    def _build_educacao_certificados(self):
+        self._add_section_title("Formação Acadêmica & Cursos")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        DocxStyleHelper.remove_table_borders(tbl)
+        itens = []
+        for edu in self.curriculo.educacao:
+            itens.append((edu.curso, edu.periodo, edu.instituicao, ""))
+        for cert in self.curriculo.cursos_certificados:
+            itens.append((cert.titulo, cert.periodo, cert.instituicao, cert.descricao))
+        for i in range(0, len(itens), 2):
+            row = tbl.add_row()
+            for col_idx in range(2):
+                if i + col_idx < len(itens):
+                    titulo, periodo, inst, desc = itens[i + col_idx]
+                    cell = row.cells[col_idx]
+                    cell.width = Inches(3.55)
+                    DocxStyleHelper.set_cell_background(cell, "F8FAFC")
+                    DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        left={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        right={"val": "single", "sz": "4", "color": "E2E8F0"},
+                    )
+                    p = cell.paragraphs[0]
+                    rt = p.add_run(titulo)
+                    rt.font.bold = True
+                    rt.font.size = Pt(9.5)
+                    rt.font.color.rgb = self.c_blue
+                    if periodo:
+                        p_dt = cell.add_paragraph(periodo)
+                        p_dt.runs[0].font.size = Pt(8.5)
+                        p_dt.runs[0].font.bold = True
+                        p_dt.runs[0].font.color.rgb = self.c_amber
+                    if inst:
+                        p_in = cell.add_paragraph(inst)
+                        p_in.runs[0].font.size = Pt(9)
+                        p_in.runs[0].font.color.rgb = self.c_gray
+                    if desc:
+                        p_de = cell.add_paragraph(desc)
+                        p_de.runs[0].font.size = Pt(8.5)
+
+    def _build_habilidades(self):
+        self._add_section_title("Competências & Habilidades")
+        p = self.doc.add_paragraph("   |   ".join(self.curriculo.habilidades))
+        p.paragraph_format.space_before = Pt(4)
+        p.paragraph_format.space_after = Pt(8)
+        p.runs[0].font.size = Pt(9.5)
+        p.runs[0].font.bold = True
+        p.runs[0].font.color.rgb = self.c_blue
+
+class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_black = RGBColor(17, 24, 39)
+        self.c_green = RGBColor(5, 150, 105)
+        self.c_gray = RGBColor(107, 114, 128)
+        self.c_label = RGBColor(156, 163, 175)
+        self.c_dark = RGBColor(55, 65, 81)
+
+    def _setup_page(self):
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.5)
+            s.bottom_margin = Inches(0.5)
+            s.left_margin = Inches(0.65)
+            s.right_margin = Inches(0.65)
+
+    def _create_asymmetric_section(self, label: str):
+        tbl = self.doc.add_table(rows=1, cols=2)
+        DocxStyleHelper.remove_table_borders(tbl)
+        c_left = tbl.cell(0, 0)
+        c_right = tbl.cell(0, 1)
+        c_left.width = Inches(1.5)
+        c_right.width = Inches(5.7)
+        DocxStyleHelper.set_cell_margins(c_left, top=60, bottom=60, left=40, right=60)
+        DocxStyleHelper.set_cell_margins(c_right, top=60, bottom=60, left=60, right=40)
+        p_lbl = c_left.paragraphs[0]
+        r_lbl = p_lbl.add_run(label.upper())
+        r_lbl.font.size = Pt(9.5)
+        r_lbl.font.bold = True
+        r_lbl.font.color.rgb = self.c_label
+        return c_right
+
+    def _build_header(self):
+        p_name = self.doc.add_paragraph()
+        r_name = p_name.add_run(self.curriculo.candidato.nome)
+        r_name.font.size = Pt(24)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_black
+        p_tag = self.doc.add_paragraph("AUXILIAR DE PRODUÇÃO & OPERAÇÕES")
+        p_tag.runs[0].font.size = Pt(10)
+        p_tag.runs[0].font.bold = True
+        p_tag.runs[0].font.color.rgb = self.c_green
+        contato_str = self.curriculo.candidato.obter_contato_formatado("   /   ")
+        p_ct = self.doc.add_paragraph(contato_str)
+        p_ct.paragraph_format.space_after = Pt(12)
+        p_ct.runs[0].font.size = Pt(9.5)
+        p_ct.runs[0].font.color.rgb = self.c_gray
+        DocxStyleHelper.add_bottom_paragraph_border(p_ct, "E5E7EB", size="6")
+
+    def _build_objetivo(self):
+        c_r = self._create_asymmetric_section("Objetivo")
+        p = c_r.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
+    def _build_experiencias(self):
+        c_r = self._create_asymmetric_section("Experiência")
+        for i, exp in enumerate(self.curriculo.experiencias):
+            p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
+            p.paragraph_format.space_before = Pt(0 if i == 0 else 6)
+            rc = p.add_run(exp.cargo)
+            rc.font.bold = True
+            rc.font.size = Pt(10.5)
+            rc.font.color.rgb = self.c_black
+            if exp.periodo:
+                p.add_run(f"   –   {exp.periodo}").font.color.rgb = self.c_gray
+            if exp.empresa:
+                pe = c_r.add_paragraph(exp.empresa)
+                pe.runs[0].font.size = Pt(9.5)
+                pe.runs[0].font.color.rgb = self.c_green
+            if exp.descricao:
+                pd = c_r.add_paragraph(exp.descricao)
+                pd.runs[0].font.size = Pt(9)
+            for act in exp.atividades:
+                pa = c_r.add_paragraph(f"–  {act}")
+                pa.paragraph_format.left_indent = Inches(0.15)
+                pa.runs[0].font.size = Pt(8.5)
+
+    def _build_educacao_certificados(self):
+        if self.curriculo.educacao:
+            c_r = self._create_asymmetric_section("Educação")
+            for i, edu in enumerate(self.curriculo.educacao):
+                p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
+                p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
+                rc = p.add_run(edu.curso)
+                rc.font.bold = True
+                rc.font.size = Pt(10)
+                if edu.periodo:
+                    p.add_run(f"   ({edu.periodo})").font.color.rgb = self.c_gray
+                if edu.instituicao:
+                    pi = c_r.add_paragraph(edu.instituicao)
+                    pi.runs[0].font.size = Pt(9)
+                    pi.runs[0].font.color.rgb = self.c_green
+        if self.curriculo.cursos_certificados:
+            c_r = self._create_asymmetric_section("Certificados")
+            for i, cert in enumerate(self.curriculo.cursos_certificados):
+                p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
+                p.paragraph_format.space_before = Pt(0 if i == 0 else 4)
+                rc = p.add_run(cert.titulo)
+                rc.font.bold = True
+                rc.font.size = Pt(10)
+                if cert.periodo:
+                    p.add_run(f"   –   {cert.periodo}").font.color.rgb = self.c_gray
+                if cert.instituicao:
+                    pi = c_r.add_paragraph(cert.instituicao)
+                    pi.runs[0].font.size = Pt(9)
+                    pi.runs[0].font.color.rgb = self.c_green
+                if cert.descricao:
+                    pd = c_r.add_paragraph(cert.descricao)
+                    pd.runs[0].font.size = Pt(8.5)
+
+    def _build_habilidades(self):
+        c_r = self._create_asymmetric_section("Competências")
+        p = c_r.paragraphs[0]
+        r = p.add_run("   •   ".join(self.curriculo.habilidades))
+        r.font.size = Pt(9)
+        r.font.color.rgb = self.c_dark
+
+class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_white = RGBColor(255, 255, 255)
+        self.c_cyan = RGBColor(56, 189, 248)
+        self.c_muted = RGBColor(203, 213, 225)
+        self.c_dark = RGBColor(15, 23, 42)
+        self.c_blue = RGBColor(2, 132, 199)
+        self.c_gray = RGBColor(100, 116, 139)
+
+    def _setup_page(self):
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.3)
+            s.bottom_margin = Inches(0.3)
+            s.left_margin = Inches(0.35)
+            s.right_margin = Inches(0.35)
+
+    def generate(self, output_path: str):
+        self._setup_page()
+        table = self.doc.add_table(rows=1, cols=2)
+        DocxStyleHelper.remove_table_borders(table)
+        cell_left = table.cell(0, 0)
+        cell_right = table.cell(0, 1)
+        cell_left.width = Inches(2.6)
+        cell_right.width = Inches(4.9)
+        DocxStyleHelper.set_cell_background(cell_left, "1E293B")
+        DocxStyleHelper.set_cell_margins(cell_left, top=200, bottom=200, left=180, right=180)
+        DocxStyleHelper.set_cell_margins(cell_right, top=200, bottom=200, left=220, right=180)
+        
+        # Sidebar
+        p_av = cell_left.paragraphs[0]
+        p_av.alignment = WD_ALIGN_PARAGRAPH.CENTER
+        p_av.paragraph_format.space_after = Pt(14)
+        r_av = p_av.add_run("● CS ●")
+        r_av.font.size = Pt(18)
+        r_av.font.bold = True
+        r_av.font.color.rgb = self.c_cyan
+
+        def add_sb_title(t):
+            p = cell_left.add_paragraph()
+            p.paragraph_format.space_before = Pt(12)
+            p.paragraph_format.space_after = Pt(6)
+            DocxStyleHelper.add_bottom_paragraph_border(p, "334155", size="6")
+            r = p.add_run(t.upper())
+            r.font.size = Pt(10)
+            r.font.bold = True
+            r.font.color.rgb = self.c_cyan
+
+        add_sb_title("Contato")
+        cand = self.curriculo.candidato
+        for item, lbl in [(cand.email, "E-mail"), (cand.telefone, "Telefone"), (cand.localidade, "Localização"), (cand.nacionalidade, "Nacionalidade")]:
+            if item:
+                pl = cell_left.add_paragraph()
+                pl.paragraph_format.space_before = Pt(3)
+                rl = pl.add_run(lbl)
+                rl.font.size = Pt(8)
+                rl.font.bold = True
+                rl.font.color.rgb = RGBColor(148, 163, 184)
+                pv = cell_left.add_paragraph(item)
+                pv.paragraph_format.space_after = Pt(4)
+                pv.runs[0].font.size = Pt(9)
+                pv.runs[0].font.color.rgb = self.c_white
+
+        if self.curriculo.habilidades:
+            add_sb_title("Habilidades")
+            for h in self.curriculo.habilidades:
+                ph = cell_left.add_paragraph(f"▸  {h}")
+                ph.runs[0].font.size = Pt(8.5)
+                ph.runs[0].font.color.rgb = self.c_muted
+
+        if self.curriculo.educacao:
+            add_sb_title("Educação")
+            for edu in self.curriculo.educacao:
+                pe = cell_left.add_paragraph(edu.curso)
+                pe.runs[0].font.bold = True
+                pe.runs[0].font.size = Pt(9)
+                pe.runs[0].font.color.rgb = self.c_white
+                if edu.instituicao:
+                    pi = cell_left.add_paragraph(edu.instituicao)
+                    pi.runs[0].font.size = Pt(8)
+                    pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
+
+        if self.curriculo.cursos_certificados:
+            add_sb_title("Certificações")
+            for cert in self.curriculo.cursos_certificados:
+                pc = cell_left.add_paragraph(cert.titulo)
+                pc.runs[0].font.bold = True
+                pc.runs[0].font.size = Pt(9)
+                pc.runs[0].font.color.rgb = self.c_white
+                if cert.instituicao:
+                    pi = cell_left.add_paragraph(cert.instituicao)
+                    pi.runs[0].font.size = Pt(8)
+                    pi.runs[0].font.color.rgb = RGBColor(148, 163, 184)
+
+        # Main
+        p_name = cell_right.paragraphs[0]
+        r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.size = Pt(20)
+        r_name.font.bold = True
+        r_name.font.color.rgb = self.c_dark
+        p_sub = cell_right.add_paragraph("OPERAÇÕES INDUSTRIAIS & SEGURANÇA")
+        p_sub.runs[0].font.size = Pt(9.5)
+        p_sub.runs[0].font.bold = True
+        p_sub.runs[0].font.color.rgb = self.c_blue
+        DocxStyleHelper.add_bottom_paragraph_border(p_sub, "E2E8F0", size="12")
+
+        def add_main_title(t):
+            p = cell_right.add_paragraph()
+            p.paragraph_format.space_before = Pt(10)
+            p.paragraph_format.space_after = Pt(4)
+            DocxStyleHelper.add_bottom_paragraph_border(p, "E2E8F0", size="8")
+            r = p.add_run(t.upper())
+            r.font.size = Pt(11)
+            r.font.bold = True
+            r.font.color.rgb = self.c_dark
+
+        if self.curriculo.objetivo:
+            add_main_title("Objetivo")
+            po = cell_right.add_paragraph(self.curriculo.objetivo)
+            po.runs[0].font.size = Pt(9.5)
+            po.runs[0].font.color.rgb = RGBColor(71, 85, 105)
+
+        if self.curriculo.experiencias:
+            add_main_title("Experiência Profissional")
+            for exp in self.curriculo.experiencias:
+                p = cell_right.add_paragraph()
+                p.paragraph_format.space_before = Pt(6)
+                p.paragraph_format.space_after = Pt(1)
+                rc = p.add_run(exp.cargo)
+                rc.font.bold = True
+                rc.font.size = Pt(10.5)
+                rc.font.color.rgb = self.c_dark
+                if exp.periodo:
+                    p.add_run(f"   |   {exp.periodo}").font.color.rgb = self.c_blue
+                if exp.empresa:
+                    pe = cell_right.add_paragraph(exp.empresa)
+                    pe.runs[0].font.size = Pt(9.5)
+                    pe.runs[0].font.color.rgb = self.c_gray
+                if exp.descricao:
+                    pd = cell_right.add_paragraph(exp.descricao)
+                    pd.runs[0].font.size = Pt(9)
+                for act in exp.atividades:
+                    pa = cell_right.add_paragraph(f"•  {act}")
+                    pa.paragraph_format.left_indent = Inches(0.15)
+                    pa.runs[0].font.size = Pt(8.5)
+
+        self._save(output_path)
+
+    def _build_header(self): pass
+    def _build_objetivo(self): pass
+    def _build_experiencias(self): pass
+    def _build_educacao_certificados(self): pass
+    def _build_habilidades(self): pass
+
+class CurriculoTechGenerator(AbstractCurriculoGenerator):
+    def __init__(self, curriculo: Curriculo):
+        super().__init__(curriculo)
+        self.c_indigo = RGBColor(79, 70, 229)
+        self.c_violet = RGBColor(124, 58, 237)
+        self.c_white = RGBColor(255, 255, 255)
+        self.c_dark = RGBColor(15, 23, 42)
+        self.c_gray = RGBColor(100, 116, 139)
+        self.c_slate = RGBColor(71, 85, 105)
+
+    def _setup_page(self):
+        for s in self.doc.sections:
+            s.top_margin = Inches(0.4)
+            s.bottom_margin = Inches(0.4)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
+
+    def _add_tech_header(self, emoji: str, titulo: str):
+        p = self.doc.add_paragraph()
+        p.paragraph_format.space_before = Pt(12)
+        p.paragraph_format.space_after = Pt(4)
+        r = p.add_run(f"{emoji}  {titulo.upper()}")
+        r.font.size = Pt(11.5)
+        r.font.bold = True
+        r.font.color.rgb = self.c_indigo
+
+    def _build_header(self):
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "4F46E5")
+        DocxStyleHelper.set_cell_margins(c, top=240, bottom=220, left=240, right=240)
+        DocxStyleHelper.set_cell_borders(c)
+        p_h = c.paragraphs[0]
+        hr = p_h.add_run(self.curriculo.candidato.nome.upper())
+        hr.font.size = Pt(22)
+        hr.font.bold = True
+        hr.font.color.rgb = self.c_white
+        p_tag = c.add_paragraph("AUXILIAR DE PRODUÇÃO • OPERAÇÕES INDUSTRIAIS & LOGÍSTICA")
+        p_tag.runs[0].font.size = Pt(10)
+        p_tag.runs[0].font.color.rgb = RGBColor(224, 231, 255)
+        cand = self.curriculo.candidato
+        info = [
+            f"📧 {cand.email}" if cand.email else None,
+            f"📱 {cand.telefone}" if cand.telefone else None,
+            f"📍 {cand.localidade}" if cand.localidade else None,
+            f"🌐 {cand.nacionalidade}" if cand.nacionalidade else None,
+        ]
+        p_ct = c.add_paragraph("    ".join(filter(None, info)))
+        p_ct.runs[0].font.size = Pt(9)
+        p_ct.runs[0].font.bold = True
+        p_ct.runs[0].font.color.rgb = self.c_white
+
+    def _build_objetivo(self):
+        self._add_tech_header("🎯", "Objetivo Profissional")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.4)
+        DocxStyleHelper.set_cell_background(c, "F8FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(
+            c,
+            left={"val": "single", "sz": "24", "color": "4F46E5"},
+            top={"val": "single", "sz": "4", "color": "E2E8F0"},
+            bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+            right={"val": "single", "sz": "4", "color": "E2E8F0"},
+        )
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.objetivo)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_slate
+
+    def _build_experiencias(self):
+        self._add_tech_header("💼", "Experiência Profissional")
+        for exp in self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.4)
+            DocxStyleHelper.set_cell_background(c, "FFFFFF")
+            DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
+            DocxStyleHelper.set_cell_borders(
+                c,
+                top={"val": "single", "sz": "6", "color": "E2E8F0"},
+                bottom={"val": "single", "sz": "6", "color": "E2E8F0"},
+                left={"val": "single", "sz": "6", "color": "E2E8F0"},
+                right={"val": "single", "sz": "6", "color": "E2E8F0"},
+            )
+            p = c.paragraphs[0]
+            rc = p.add_run(exp.cargo)
+            rc.font.bold = True
+            rc.font.size = Pt(11)
+            rc.font.color.rgb = self.c_dark
+            if exp.periodo:
+                p.add_run(f"   [{exp.periodo}]").font.color.rgb = self.c_indigo
+            if exp.empresa:
+                pe = c.add_paragraph(exp.empresa)
+                pe.runs[0].font.size = Pt(9.5)
+                pe.runs[0].font.color.rgb = self.c_gray
+            if exp.descricao:
+                pd = c.add_paragraph(exp.descricao)
+                pd.runs[0].font.size = Pt(9)
+                pd.runs[0].font.color.rgb = self.c_slate
+            for act in exp.atividades:
+                pa = c.add_paragraph(f"✓  {act}")
+                pa.paragraph_format.left_indent = Inches(0.15)
+                pa.runs[0].font.size = Pt(8.5)
+            p_sep = self.doc.add_paragraph()
+            p_sep.paragraph_format.space_before = Pt(0)
+            p_sep.paragraph_format.space_after = Pt(2)
+
+    def _build_educacao_certificados(self):
+        self._add_tech_header("🎓", "Formação & Certificações")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        DocxStyleHelper.remove_table_borders(tbl)
+        itens = []
+        for edu in self.curriculo.educacao:
+            itens.append((edu.curso, edu.periodo, edu.instituicao, ""))
+        for cert in self.curriculo.cursos_certificados:
+            itens.append((cert.titulo, cert.periodo, cert.instituicao, cert.descricao))
+        for i in range(0, len(itens), 2):
+            row = tbl.add_row()
+            for col_idx in range(2):
+                if i + col_idx < len(itens):
+                    titulo, periodo, inst, desc = itens[i + col_idx]
+                    cell = row.cells[col_idx]
+                    cell.width = Inches(3.65)
+                    DocxStyleHelper.set_cell_background(cell, "F8FAFC")
+                    DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        left={"val": "single", "sz": "4", "color": "E2E8F0"},
+                        right={"val": "single", "sz": "4", "color": "E2E8F0"},
+                    )
+                    p = cell.paragraphs[0]
+                    rt = p.add_run(titulo)
+                    rt.font.bold = True
+                    rt.font.size = Pt(9.5)
+                    rt.font.color.rgb = self.c_dark
+                    if periodo:
+                        p_dt = cell.add_paragraph(periodo)
+                        p_dt.runs[0].font.size = Pt(8.5)
+                        p_dt.runs[0].font.bold = True
+                        p_dt.runs[0].font.color.rgb = self.c_indigo
+                    if inst:
+                        p_in = cell.add_paragraph(inst)
+                        p_in.runs[0].font.size = Pt(9)
+                        p_in.runs[0].font.color.rgb = self.c_gray
+                    if desc:
+                        p_de = cell.add_paragraph(desc)
+                        p_de.runs[0].font.size = Pt(8.5)
+                        p_de.runs[0].font.color.rgb = self.c_slate
+
+    def _build_habilidades(self):
+        self._add_tech_header("⚡", "Habilidades & Competências")
+        tbl = self.doc.add_table(rows=0, cols=2)
+        DocxStyleHelper.remove_table_borders(tbl)
+        emojis = ["✨", "🚀", "💡", "🤝", "🔍", "🛡️"]
+        habs = self.curriculo.habilidades
+        for i in range(0, len(habs), 2):
+            row = tbl.add_row()
+            for col_idx in range(2):
+                if i + col_idx < len(habs):
+                    idx = i + col_idx
+                    emoji = emojis[idx % len(emojis)]
+                    cell = row.cells[col_idx]
+                    cell.width = Inches(3.65)
+                    DocxStyleHelper.set_cell_background(cell, "EEF2FF")
+                    DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
+                    DocxStyleHelper.set_cell_borders(
+                        cell,
+                        top={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        bottom={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        left={"val": "single", "sz": "4", "color": "C7D2FE"},
+                        right={"val": "single", "sz": "4", "color": "C7D2FE"},
+                    )
+                    p = cell.paragraphs[0]
+                    r = p.add_run(f"{emoji}  {habs[idx]}")
+                    r.font.size = Pt(9)
+                    r.font.bold = True
+                    r.font.color.rgb = RGBColor(67, 56, 202)
+
+def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
+    data = json.loads(json_str)
+    curriculo = Curriculo.from_dict(data)
+    
+    generators = {
+        "1": CurriculoClassicoGenerator,
+        "2": CurriculoExecutivoGenerator,
+        "3": CurriculoMinimalistaGenerator,
+        "4": CurriculoSidebarGenerator,
+        "5": CurriculoTechGenerator,
+    }
+    
+    gen_cls = generators.get(str(modelo_id), CurriculoClassicoGenerator)
+    gen = gen_cls(curriculo)
+    
+    out_path = "/tmp/cv_gerado.docx"
+    gen.generate(out_path)
+    
+    with open(out_path, "rb") as f:
+        return f.read()
+  </script>
+
+  <!-- JAVASCRIPT APPLICATION CORE -->
+  <script>
+    // ESTADO DA APLICAÇÃO
+    let dadosCV = null;
+    let modeloSelecionado = '1';
+    let pyodideInstance = null;
+    let pyodideReady = false;
+
+    // DADOS PADRÃO (FICTÍCIOS)
+    const DADOS_DEFAULT = {
+      "candidato": {
+        "nome": "CARLOS EDUARDO DA SILVA",
+        "email": "carlos.silva@email.com",
+        "telefone": "(11) 98765-4321",
+        "localidade": "São Paulo - SP",
+        "nacionalidade": "Brasileiro"
+      },
+      "objetivo": "Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer profissionalmente, priorizando segurança e um ambiente de trabalho positivo.",
+      "experiencias": [
+        {
+          "cargo": "Auxiliar de Produção",
+          "periodo": "Janeiro 2024 - Abril 2025",
+          "empresa": "Indústria Alfa Ltda. | São Paulo - SP",
+          "descricao": "Atuava na mesa de produção, executando diversas atividades operacionais com precisão e agilidade.",
+          "atividades": [
+            "Embalagem e organização de pallets",
+            "Remoção de etiquetas e identificação de produtos",
+            "Finalização de documentação e registro de ordens de produção",
+            "Operação da máquina encartuchadeira modelo C130"
+          ]
+        },
+        {
+          "cargo": "Porteiro",
+          "periodo": "Abril 2018 - Janeiro 2024",
+          "empresa": "Serviços Beta Segurança | São Paulo - SP",
+          "descricao": "Responsável pela segurança e controle de acesso em prédio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.",
+          "atividades": [
+            "Controle de acesso de visitantes e prestadores de serviços",
+            "Monitoramento de câmeras de segurança e sistemas de proteção",
+            "Registro de entradas e saídas com rigor e precisão",
+            "Atendimento cordial aos moradores e manutenção da ordem",
+            "Prevenção de incidentes e fiscalização de normas internas"
+          ]
+        }
+      ],
+      "educacao": [
+        {
+          "curso": "Ensino Médio Completo",
+          "periodo": "Fevereiro 2007 - Dezembro 2009",
+          "instituicao": "E.E. Professor Modelo | São Paulo - SP"
+        }
+      ],
+      "cursos_certificados": [
+        {
+          "titulo": "Certificação - Vigilante",
+          "periodo": "Junho 2023 - Agosto 2023",
+          "instituicao": "Centro de Capacitação Delta | São Paulo - SP",
+          "descricao": "Formação completa em vigilância com ênfase em segurança patrimonial e pessoal. Desenvolvimento de habilidades em monitoramento, prevenção de situações de risco, técnicas de aproximação e atendimento ao público."
+        },
+        {
+          "titulo": "Informática Básica",
+          "periodo": "Agosto 2008 - Dezembro 2008",
+          "instituicao": "Instituto TecInfo | São Paulo - SP",
+          "descricao": "Curso em Informática Básica, com desenvolvimento de habilidades em sistemas operacionais, editores de texto, planilhas eletrônicas e navegação na internet."
+        }
+      ],
+      "habilidades": [
+        "Excelente relacionamento interpessoal",
+        "Agilidade e organização",
+        "Proatividade",
+        "Trabalho em equipe",
+        "Atenção aos detalhes",
+        "Responsabilidade e comprometimento"
+      ]
+    };
+
+    // INICIALIZAÇÃO
+    window.addEventListener('DOMContentLoaded', async () => {
+      lucide.createIcons();
+      dadosCV = JSON.parse(JSON.stringify(DADOS_DEFAULT));
+      
+      // Carrega no editor JSON e Formulário
+      atualizarCamposFormulario();
+      atualizarEditorJson();
+      renderizarPreview();
+      
+      // Inicializa Pyodide em segundo plano
+      inicializarPyodide();
+    });
+
+    // INICIALIZADOR DO PYODIDE (PYTHON NO NAVEGADOR VIA WASM)
+    async function inicializarPyodide() {
+      const statusEl = document.getElementById('pyodide-status');
+      const btnDownload = document.getElementById('btn-download-docx');
+      
+      try {
+        statusEl.innerHTML = `
+          <div class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></div>
+          <span>Iniciando WebAssembly Python...</span>
+        `;
+
+        pyodideInstance = await loadPyodide();
+        
+        statusEl.innerHTML = `
+          <div class="w-2 h-2 rounded-full bg-blue-500 animate-pulse"></div>
+          <span>Instalando python-docx no browser...</span>
+        `;
+
+        await pyodideInstance.loadPackage("micropip");
+        const micropip = pyodideInstance.pyimport("micropip");
+        await micropip.install("python-docx");
+
+        // Executa o script Python core no ambiente Pyodide
+        const pythonCode = document.getElementById('python-core-code').textContent;
+        await pyodideInstance.runPythonAsync(pythonCode);
+
+        pyodideReady = true;
+        btnDownload.disabled = false;
+
+        statusEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold";
+        statusEl.innerHTML = `
+          <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
+          <span>Python WASM Pronto</span>
+        `;
+        showToast("Python inicializado com sucesso no navegador!", "success");
+      } catch (err) {
+        console.error("Erro ao inicializar Pyodide:", err);
+        statusEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs font-medium";
+        statusEl.innerHTML = `
+          <div class="w-2 h-2 rounded-full bg-rose-500"></div>
+          <span>Falha ao carregar Python</span>
+        `;
+        showToast("Falha ao carregar WebAssembly Python. Verifique conexão.", "error");
+      }
+    }
+
+    // GERAÇÃO DE WORD CLIENT-SIDE VIA PYODIDE
+    async function gerarWordClientSide() {
+      if (!pyodideReady || !pyodideInstance) {
+        showToast("Aguarde a inicialização do Python no navegador...", "warning");
+        return;
+      }
+
+      const btn = document.getElementById('btn-download-docx');
+      const oldHtml = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Compilando .docx...</span>`;
+      lucide.createIcons();
+
+      try {
+        const jsonStr = JSON.stringify(dadosCV);
+        
+        // Passa os parâmetros para a função Python
+        pyodideInstance.globals.set("temp_json_str", jsonStr);
+        pyodideInstance.globals.set("temp_model_id", modeloSelecionado);
+
+        const pyResult = await pyodideInstance.runPythonAsync(`
+          python_gerar_docx(temp_json_str, temp_model_id)
+        `);
+
+        // Converte o retorno Python (bytes) para Uint8Array do JavaScript
+        const docxBytes = pyResult.toJs();
+        const blob = new Blob([docxBytes], { 
+          type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' 
+        });
+
+        // Trigger download
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        const nomesModelos = { '1': 'Classico', '2': 'Executivo', '3': 'Minimalista', '4': 'Sidebar', '5': 'Tech' };
+        a.href = url;
+        a.download = `CV_Modelo_0${modeloSelecionado}_${nomesModelos[modeloSelecionado] || 'Curriculo'}.docx`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        showToast("Currículo Word (.docx) gerado com sucesso!", "success");
+      } catch (err) {
+        console.error("Erro na compilação do Word:", err);
+        showToast("Erro ao compilar documento Word: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldHtml;
+        lucide.createIcons();
+      }
+    }
+
+    // ALTERNAR ABAS
+    function switchTab(tab) {
+      ['templates', 'form', 'json'].forEach(t => {
+        const btn = document.getElementById(`tab-btn-${t}`);
+        const content = document.getElementById(`tab-content-${t}`);
+        if (t === tab) {
+          btn.className = "px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-indigo-600 bg-white text-indigo-700 flex items-center gap-1.5 shadow-sm";
+          content.classList.remove('hidden');
+        } else {
+          btn.className = "px-3.5 py-2 text-xs font-semibold rounded-t-lg border-b-2 border-transparent text-slate-600 hover:text-slate-900 flex items-center gap-1.5";
+          content.classList.add('hidden');
+        }
+      });
+      lucide.createIcons();
+    }
+
+    // SELECIONAR MODELO
+    function selectModel(id) {
+      modeloSelecionado = id;
+      document.querySelectorAll('.model-card').forEach((card, idx) => {
+        const cardId = String(idx + 1);
+        if (cardId === id) {
+          card.className = "model-card border-2 border-indigo-600 bg-indigo-50/40 rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3 shadow-sm";
+        } else {
+          card.className = "model-card border-2 border-slate-200 hover:border-slate-300 bg-white rounded-xl p-3.5 cursor-pointer transition flex items-start gap-3";
+        }
+      });
+
+      const badgeNames = {
+        '1': 'Modelo 01 - Clássico',
+        '2': 'Modelo 02 - Executivo',
+        '3': 'Modelo 03 - Minimalista',
+        '4': 'Modelo 04 - Sidebar',
+        '5': 'Modelo 05 - Tech'
+      };
+      document.getElementById('preview-badge').textContent = badgeNames[id] || 'Modelo';
+
+      renderizarPreview();
+    }
+
+    // ATUALIZAR FORMULÁRIO COM DADOS ATUAIS
+    function atualizarCamposFormulario() {
+      const c = dadosCV.candidato || {};
+      document.getElementById('form-nome').value = c.nome || '';
+      document.getElementById('form-email').value = c.email || '';
+      document.getElementById('form-telefone').value = c.telefone || '';
+      document.getElementById('form-localidade').value = c.localidade || '';
+      document.getElementById('form-nacionalidade').value = c.nacionalidade || '';
+      document.getElementById('form-objetivo').value = dadosCV.objetivo || '';
+      document.getElementById('form-habilidades').value = (dadosCV.habilidades || []).join(', ');
+
+      // Listeners para auto-atualizar
+      ['form-nome', 'form-email', 'form-telefone', 'form-localidade', 'form-nacionalidade', 'form-objetivo', 'form-habilidades'].forEach(id => {
+        const el = document.getElementById(id);
+        el.oninput = () => {
+          dadosCV.candidato.nome = document.getElementById('form-nome').value;
+          dadosCV.candidato.email = document.getElementById('form-email').value;
+          dadosCV.candidato.telefone = document.getElementById('form-telefone').value;
+          dadosCV.candidato.localidade = document.getElementById('form-localidade').value;
+          dadosCV.candidato.nacionalidade = document.getElementById('form-nacionalidade').value;
+          dadosCV.objetivo = document.getElementById('form-objetivo').value;
+          dadosCV.habilidades = document.getElementById('form-habilidades').value.split(',').map(s => s.trim()).filter(Boolean);
+          
+          atualizarEditorJson();
+          renderizarPreview();
+        };
+      });
+    }
+
+    // ATUALIZAR EDITOR JSON
+    function atualizarEditorJson() {
+      document.getElementById('json-editor').value = JSON.stringify(dadosCV, null, 2);
+    }
+
+    // SINCRONIZAR DO EDITOR JSON PARA O ESTADO
+    document.getElementById('json-editor').addEventListener('input', (e) => {
+      try {
+        const parsed = JSON.parse(e.target.value);
+        dadosCV = parsed;
+        atualizarCamposFormulario();
+        renderizarPreview();
+      } catch (err) {
+        // Ignora erro de digitação temporária do JSON
+      }
+    });
+
+    function sincronizarDados() {
+      try {
+        const val = document.getElementById('json-editor').value;
+        dadosCV = JSON.parse(val);
+        atualizarCamposFormulario();
+        renderizarPreview();
+        showToast("Dados sincronizados e preview atualizado!", "success");
+      } catch (e) {
+        showToast("JSON inválido: verifique a sintaxe", "error");
+      }
+    }
+
+    function carregarExemploJson() {
+      dadosCV = JSON.parse(JSON.stringify(DADOS_DEFAULT));
+      atualizarCamposFormulario();
+      atualizarEditorJson();
+      renderizarPreview();
+      showToast("Dados padrão restaurados!", "info");
+    }
+
+    // RENDERIZADOR DO PREVIEW VISUAL A4 (5 MODELOS EM HTML)
+    function renderizarPreview() {
+      const container = document.getElementById('preview-container');
+      const c = dadosCV.candidato || {};
+      const exp = dadosCV.experiencias || [];
+      const edu = dadosCV.educacao || [];
+      const cert = dadosCV.cursos_certificados || [];
+      const hab = dadosCV.habilidades || [];
+      const obj = dadosCV.objetivo || '';
+
+      if (modeloSelecionado === '1') {
+        // MODELO 01: CLÁSSICO CORPORATIVO (Navy & Coral)
+        container.innerHTML = `
+          <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.5; font-size: 13px;">
+            <div style="background-color: #2C3E50; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #E74C3C; margin-bottom: 20px;">
+              <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 1px;">${c.nome || ''}</h1>
+              <p style="font-size: 11.5px; color: #ECF0F1; margin: 0;">
+                ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
+              </p>
+            </div>
+
+            ${obj ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Objetivo</h2>
+                <div style="background: #F9F9F9; padding: 10px 14px; border-left: 3px solid #E74C3C; font-style: italic; font-size: 12px; color: #444;">${obj}</div>
+              </div>
+            ` : ''}
+
+            ${exp.length ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
+                ${exp.map(e => `
+                  <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <span style="font-weight: bold; font-size: 13px; color: #2C3E50;">${e.cargo}</span>
+                      <span style="font-weight: bold; font-size: 11.5px; color: #E74C3C;">${e.periodo}</span>
+                    </div>
+                    <div style="font-size: 12px; color: #7F8C8D; margin-bottom: 4px;">${e.empresa}</div>
+                    ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #444;">${e.descricao}</p>` : ''}
+                    ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #555; margin-left: 14px;">▸ ${a}</div>`).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div style="margin-bottom: 18px;">
+              <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Educação & Certificados</h2>
+              ${edu.map(ed => `
+                <div style="margin-bottom: 8px;">
+                  <div style="font-weight: bold; color: #2C3E50; font-size: 12.5px;">${ed.curso} <span style="color: #E74C3C; font-size: 11.5px;">(${ed.periodo})</span></div>
+                  <div style="font-size: 12px; color: #7F8C8D;">${ed.instituicao}</div>
+                </div>
+              `).join('')}
+              ${cert.map(cr => `
+                <div style="margin-bottom: 8px;">
+                  <div style="font-weight: bold; color: #2C3E50; font-size: 12.5px;">${cr.titulo} <span style="color: #E74C3C; font-size: 11.5px;">[${cr.periodo}]</span></div>
+                  <div style="font-size: 12px; color: #7F8C8D;">${cr.instituicao}</div>
+                  ${cr.descricao ? `<div style="font-size: 11px; color: #555; margin-top: 2px;">${cr.descricao}</div>` : ''}
+                </div>
+              `).join('')}
+            </div>
+
+            ${hab.length ? `
+              <div>
+                <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Habilidades</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                  ${hab.map(h => `
+                    <div style="background: #F9F9F9; padding: 6px 10px; border-left: 3px solid #E74C3C; font-size: 11.5px; font-weight: 600; color: #2C3E50;">✓ ${h}</div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (modeloSelecionado === '2') {
+        // MODELO 02: EXECUTIVO ELEGANTE (Deep Blue & Amber)
+        container.innerHTML = `
+          <div style="font-family: Georgia, serif; color: #2D3748; line-height: 1.5; font-size: 13px;">
+            <div style="border-top: 5px solid #1A365D; padding-top: 10px; margin-bottom: 18px;">
+              <h1 style="font-size: 26px; font-weight: bold; color: #1A365D; margin: 0 0 2px 0; letter-spacing: 0.5px;">${c.nome || ''}</h1>
+              <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; color: #C05621; margin-bottom: 8px; letter-spacing: 1px;">PROFISSIONAL DE OPERAÇÕES & SEGURANÇA</div>
+              <div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #718096; border-bottom: 1px dashed #CBD5E0; padding-bottom: 8px;">
+                ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
+              </div>
+            </div>
+
+            ${obj ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 8px; text-transform: uppercase;">Objetivo Profissional</h2>
+                <div style="background: #F7FAFC; padding: 10px 14px; border-left: 3px solid #1A365D; font-size: 12px; color: #4A5568;">${obj}</div>
+              </div>
+            ` : ''}
+
+            ${exp.length ? `
+              <div style="margin-bottom: 18px;">
+                <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
+                ${exp.map(e => `
+                  <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <span style="font-weight: bold; font-size: 13px; color: #1A365D;">● ${e.cargo}</span>
+                      <span style="font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 11px; color: #C05621;">[${e.periodo}]</span>
+                    </div>
+                    <div style="font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 12px; color: #2D3748; margin: 2px 0 4px 12px;">${e.empresa}</div>
+                    ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 12px; color: #4A5568;">${e.descricao}</p>` : ''}
+                    ${(e.atividades || []).map(a => `<div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #4A5568; margin-left: 20px;">■ ${a}</div>`).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div style="margin-bottom: 18px;">
+              <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 10px; text-transform: uppercase;">Formação & Certificações</h2>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                ${edu.map(ed => `
+                  <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 10px; border-radius: 4px;">
+                    <div style="font-weight: bold; color: #1A365D; font-size: 12px;">${ed.curso}</div>
+                    <div style="font-family: 'Segoe UI', sans-serif; color: #C05621; font-weight: bold; font-size: 10.5px;">${ed.periodo}</div>
+                    <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; color: #718096;">${ed.instituicao}</div>
+                  </div>
+                `).join('')}
+                ${cert.map(cr => `
+                  <div style="background: #F8FAFC; border: 1px solid #E2E8F0; padding: 8px 10px; border-radius: 4px;">
+                    <div style="font-weight: bold; color: #1A365D; font-size: 12px;">${cr.titulo}</div>
+                    <div style="font-family: 'Segoe UI', sans-serif; color: #C05621; font-weight: bold; font-size: 10.5px;">${cr.periodo}</div>
+                    <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; color: #718096;">${cr.instituicao}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            ${hab.length ? `
+              <div>
+                <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 8px; text-transform: uppercase;">Competências</h2>
+                <div style="font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; color: #1A365D;">
+                  ${hab.join(' &nbsp;&nbsp;|&nbsp;&nbsp; ')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (modeloSelecionado === '3') {
+        // MODELO 03: MINIMALISTA CLEAN (Charcoal & Forest Green)
+        container.innerHTML = `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; line-height: 1.5; font-size: 12.5px;">
+            <div style="border-bottom: 1px solid #E5E7EB; padding-bottom: 14px; margin-bottom: 18px;">
+              <h1 style="font-size: 26px; font-weight: 800; color: #111827; margin: 0 0 2px 0;">${c.nome || ''}</h1>
+              <div style="font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase; margin-bottom: 6px;">Auxiliar de Produção & Operações</div>
+              <div style="font-size: 11.5px; color: #6B7280;">
+                ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;/&nbsp; ')}
+              </div>
+            </div>
+
+            ${obj ? `
+              <div style="display: flex; margin-bottom: 16px;">
+                <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Objetivo</div>
+                <div style="flex: 1; font-size: 12px; color: #374151;">${obj}</div>
+              </div>
+            ` : ''}
+
+            ${exp.length ? `
+              <div style="display: flex; margin-bottom: 16px;">
+                <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Experiência</div>
+                <div style="flex: 1;">
+                  ${exp.map(e => `
+                    <div style="margin-bottom: 12px;">
+                      <div style="font-weight: 700; font-size: 12.5px; color: #111827;">${e.cargo} <span style="font-weight: 400; color: #6B7280; font-size: 11px;">– ${e.periodo}</span></div>
+                      <div style="font-size: 11.5px; color: #059669; margin-bottom: 3px;">${e.empresa}</div>
+                      ${e.descricao ? `<p style="font-size: 11.5px; color: #4B5563; margin: 0 0 4px 0;">${e.descricao}</p>` : ''}
+                      ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #6B7280;">– ${a}</div>`).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+
+            <div style="display: flex; margin-bottom: 16px;">
+              <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Educação</div>
+              <div style="flex: 1;">
+                ${edu.map(ed => `
+                  <div style="margin-bottom: 6px;">
+                    <span style="font-weight: 700; color: #111827;">${ed.curso}</span> <span style="color: #6B7280; font-size: 11px;">(${ed.periodo})</span>
+                    <div style="color: #059669; font-size: 11.5px;">${ed.instituicao}</div>
+                  </div>
+                `).join('')}
+                ${cert.map(cr => `
+                  <div style="margin-top: 8px;">
+                    <span style="font-weight: 700; color: #111827;">${cr.titulo}</span> <span style="color: #6B7280; font-size: 11px;">– ${cr.periodo}</span>
+                    <div style="color: #059669; font-size: 11.5px;">${cr.instituicao}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            ${hab.length ? `
+              <div style="display: flex;">
+                <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Competências</div>
+                <div style="flex: 1; font-size: 11.5px; color: #374151;">
+                  ${hab.join(' &nbsp;•&nbsp; ')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      } else if (modeloSelecionado === '4') {
+        // MODELO 04: SIDEBAR DUAS COLUNAS (Dark Slate Sidebar)
+        container.innerHTML = `
+          <div style="display: flex; min-height: 270mm; font-family: 'Segoe UI', sans-serif; font-size: 12px; margin: -32px; border-radius: 4px; overflow: hidden;">
+            <!-- SIDEBAR ESQUERDA -->
+            <div style="width: 35%; background: #1E293B; color: #F8FAFC; padding: 26px 20px;">
+              <div style="text-align: center; margin-bottom: 20px;">
+                <div style="font-size: 18px; font-weight: bold; color: #38BDF8; margin-bottom: 4px;">● CS ●</div>
+                <div style="font-size: 10px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px;">Perfil Profissional</div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 10px;">Contato</div>
+                ${c.email ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">E-MAIL</div><div style="font-size: 11px; color: white; margin-bottom: 6px;">${c.email}</div>` : ''}
+                ${c.telefone ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">TELEFONE</div><div style="font-size: 11px; color: white; margin-bottom: 6px;">${c.telefone}</div>` : ''}
+                ${c.localidade ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">LOCALIZAÇÃO</div><div style="font-size: 11px; color: white; margin-bottom: 6px;">${c.localidade}</div>` : ''}
+                ${c.nacionalidade ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">NACIONALIDADE</div><div style="font-size: 11px; color: white;">${c.nacionalidade}</div>` : ''}
+              </div>
+
+              ${hab.length ? `
+                <div style="margin-bottom: 20px;">
+                  <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 8px;">Habilidades</div>
+                  ${hab.map(h => `<div style="font-size: 10.5px; color: #CBD5E1; margin-bottom: 4px;">▸ ${h}</div>`).join('')}
+                </div>
+              ` : ''}
+
+              ${edu.length ? `
+                <div style="margin-bottom: 16px;">
+                  <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 8px;">Educação</div>
+                  ${edu.map(ed => `
+                    <div style="margin-bottom: 6px;">
+                      <div style="font-weight: bold; color: white; font-size: 10.5px;">${ed.curso}</div>
+                      <div style="font-size: 9.5px; color: #94A3B8;">${ed.instituicao}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- CONTEÚDO DIREITA -->
+            <div style="width: 65%; background: white; padding: 26px 26px; color: #0F172A;">
+              <div style="border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px;">
+                <h1 style="font-size: 22px; font-weight: bold; color: #0F172A; margin: 0 0 4px 0;">${c.nome || ''}</h1>
+                <div style="font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase;">Operações Industriais & Segurança</div>
+              </div>
+
+              ${obj ? `
+                <div style="margin-bottom: 16px;">
+                  <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 6px;">Objetivo</div>
+                  <p style="font-size: 11.5px; color: #475569; margin: 0;">${obj}</p>
+                </div>
+              ` : ''}
+
+              ${exp.length ? `
+                <div style="margin-bottom: 16px;">
+                  <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 8px;">Experiência Profissional</div>
+                  ${exp.map(e => `
+                    <div style="margin-bottom: 12px;">
+                      <div style="display: flex; justify-content: space-between;">
+                        <span style="font-weight: bold; color: #0F172A; font-size: 12px;">${e.cargo}</span>
+                        <span style="color: #0284C7; font-weight: 600; font-size: 10.5px;">${e.periodo}</span>
+                      </div>
+                      <div style="font-size: 11px; color: #64748B; margin-bottom: 3px;">${e.empresa}</div>
+                      ${e.descricao ? `<p style="font-size: 11px; color: #334155; margin: 0 0 3px 0;">${e.descricao}</p>` : ''}
+                      ${(e.atividades || []).map(a => `<div style="font-size: 10.5px; color: #475569; margin-left: 10px;">• ${a}</div>`).join('')}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${cert.length ? `
+                <div>
+                  <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 8px;">Certificações</div>
+                  ${cert.map(cr => `
+                    <div style="margin-bottom: 8px;">
+                      <div style="font-weight: bold; color: #0F172A; font-size: 11.5px;">${cr.titulo} <span style="font-size: 10px; color: #0284C7;">[${cr.periodo}]</span></div>
+                      <div style="font-size: 10.5px; color: #64748B;">${cr.instituicao}</div>
+                      ${cr.descricao ? `<div style="font-size: 10px; color: #475569; margin-top: 2px;">${cr.descricao}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      } else if (modeloSelecionado === '5') {
+        // MODELO 05: TECH & INOVAÇÃO (Modern Indigo)
+        container.innerHTML = `
+          <div style="font-family: 'Inter', system-ui, sans-serif; color: #0F172A; line-height: 1.5; font-size: 12.5px;">
+            <div style="background: linear-gradient(135deg, #4F46E5, #7C3AED); color: white; padding: 22px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+              <h1 style="font-size: 24px; font-weight: 800; margin: 0 0 4px 0; letter-spacing: -0.5px;">${c.nome || ''}</h1>
+              <div style="font-size: 11px; font-weight: 600; color: #E0E7FF; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">AUXILIAR DE PRODUÇÃO • OPERAÇÕES & LOGÍSTICA</div>
+              <div style="font-size: 11px; color: white; font-weight: 500;">
+                ${[c.email ? '📧 ' + c.email : null, c.telefone ? '📱 ' + c.telefone : null, c.localidade ? '📍 ' + c.localidade : null, c.nacionalidade ? '🌐 ' + c.nacionalidade : null].filter(Boolean).join(' &nbsp;&nbsp; ')}
+              </div>
+            </div>
+
+            ${obj ? `
+              <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">🎯 Objetivo Profissional</div>
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #475569;">${obj}</div>
+              </div>
+            ` : ''}
+
+            ${exp.length ? `
+              <div style="margin-bottom: 16px;">
+                <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">💼 Experiência Profissional</div>
+                ${exp.map(e => `
+                  <div style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
+                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                      <span style="font-weight: 700; color: #0F172A; font-size: 12.5px;">${e.cargo}</span>
+                      <span style="background: #EEF2FF; color: #4F46E5; font-weight: 700; font-size: 10px; padding: 2px 8px; border-radius: 12px;">${e.periodo}</span>
+                    </div>
+                    <div style="font-size: 11.5px; color: #64748B; margin: 2px 0 4px 0;">${e.empresa}</div>
+                    ${e.descricao ? `<p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">${e.descricao}</p>` : ''}
+                    ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #334155; margin-left: 8px;">✓ ${a}</div>`).join('')}
+                  </div>
+                `).join('')}
+              </div>
+            ` : ''}
+
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🎓 Formação & Certificações</div>
+              <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                ${edu.map(ed => `
+                  <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px;">
+                    <div style="font-weight: 700; color: #0F172A; font-size: 11.5px;">${ed.curso}</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #4F46E5;">${ed.periodo}</div>
+                    <div style="font-size: 10.5px; color: #64748B;">${ed.instituicao}</div>
+                  </div>
+                `).join('')}
+                ${cert.map(cr => `
+                  <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px;">
+                    <div style="font-weight: 700; color: #0F172A; font-size: 11.5px;">${cr.titulo}</div>
+                    <div style="font-size: 10px; font-weight: 700; color: #4F46E5;">${cr.periodo}</div>
+                    <div style="font-size: 10.5px; color: #64748B;">${cr.instituicao}</div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            ${hab.length ? `
+              <div>
+                <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">⚡ Habilidades & Competências</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  ${hab.map((h, i) => {
+                    const emojis = ['✨', '🚀', '💡', '🤝', '🔍', '🛡️'];
+                    return `<span style="background: #EEF2FF; border: 1px solid #C7D2FE; color: #4338CA; font-weight: 600; font-size: 11px; padding: 4px 10px; border-radius: 16px;">${emojis[i % emojis.length]} ${h}</span>`;
+                  }).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }
+    }
+
+    // TOAST HELPER
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      
+      const colors = {
+        success: 'bg-emerald-600 text-white',
+        error: 'bg-rose-600 text-white',
+        warning: 'bg-amber-600 text-white',
+        info: 'bg-slate-800 text-white'
+      };
+
+      toast.className = `${colors[type] || colors.info} px-4 py-2.5 rounded-lg shadow-lg text-xs font-semibold flex items-center gap-2 transform transition-all duration-300 opacity-0 translate-y-2`;
+      toast.innerHTML = `<span>${msg}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.classList.remove('opacity-0', 'translate-y-2');
+      }, 10);
+
+      setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-2');
+        setTimeout(() => toast.remove(), 300);
+      }, 3500);
+    }
+  </script>
+</body>
+</html>
+
