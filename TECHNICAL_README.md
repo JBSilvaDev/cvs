@@ -61,6 +61,7 @@ pip install python-docx
     "nacionalidade": "string"
   },
   "objetivo": "string",
+  "sem_experiencia_texto": "string (opcional - texto de apresentação caso não possua experiências)",
   "experiencias": [
     {
       "cargo": "string",
@@ -95,10 +96,10 @@ pip install python-docx
 
 ### 1. Entidades de Domínio ([`src/models.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py))
 - [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Representação tipada do candidato e métodos auxiliares de formatação de contato.
-- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Registros profissionais com listas de realizações.
+- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Registros profissionais com listas de realizações (suporta de 1 a 3 experiências).
 - [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Formação acadêmica regular.
 - [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Certificações e cursos complementares.
-- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`).
+- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`), com suporte nativo ao atributo `sem_experiencia_texto` para candidatos sem histórico prévio.
 
 ### 2. Template Method Pattern ([`src/generators/base.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py))
 A classe [`AbstractCurriculoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py) define o algoritmo esqueleto de geração:

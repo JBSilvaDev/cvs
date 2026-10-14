@@ -55,6 +55,8 @@ class Curriculo:
     """Agregador raiz que centraliza todas as seções do currículo."""
     candidato: Candidato = field(default_factory=Candidato)
     objetivo: str = ""
+    sobre_mim: str = ""
+    sem_experiencia_texto: str = "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade."
     experiencias: List[Experiencia] = field(default_factory=list)
     educacao: List[Educacao] = field(default_factory=list)
     cursos_certificados: List[CursoCertificado] = field(default_factory=list)
@@ -102,9 +104,13 @@ class Curriculo:
             for c in data.get("cursos_certificados", [])
         ]
 
+        sem_exp_padrao = "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade."
+
         return cls(
             candidato=candidato,
             objetivo=data.get("objetivo", ""),
+            sobre_mim=data.get("sobre_mim", ""),
+            sem_experiencia_texto=data.get("sem_experiencia_texto", sem_exp_padrao) or sem_exp_padrao,
             experiencias=experiencias,
             educacao=educacao,
             cursos_certificados=cursos_certificados,

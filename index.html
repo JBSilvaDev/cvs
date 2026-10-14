@@ -257,7 +257,44 @@
               <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo Profissional</label>
               <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
             </div>
-            <div>
+
+            <!-- SEÇÃO DE EXPERIÊNCIAS PROFISSIONAIS (1 A 3) -->
+            <div class="pt-2 border-t border-slate-200">
+              <div class="flex items-center justify-between mb-2">
+                <label class="block text-xs font-bold text-slate-800">Experiências Profissionais (1 a 3)</label>
+              </div>
+
+              <!-- Switch / Checkbox Sem Experiência -->
+              <div class="bg-indigo-50/60 border border-indigo-200/80 rounded-lg p-3 mb-3">
+                <label class="flex items-start gap-2.5 cursor-pointer">
+                  <input type="checkbox" id="form-sem-exp-checkbox" class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500 h-4 w-4">
+                  <div>
+                    <span class="text-xs font-semibold text-indigo-950">Não possuo experiências (Em busca da 1ª oportunidade)</span>
+                    <p class="text-[11px] text-indigo-700 mt-0.5">Ative para exibir mensagem de apresentação personalizada em vez do histórico profissional.</p>
+                  </div>
+                </label>
+              </div>
+
+              <!-- Container de Sem Experiência -->
+              <div id="container-sem-exp" class="hidden mb-3">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Texto de Apresentação (1ª Oportunidade)</label>
+                <textarea id="form-sem-experiencia-texto" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Em busca da primeira oportunidade profissional..."></textarea>
+              </div>
+
+              <!-- Container de Lista de Experiências (1 a 3) -->
+              <div id="container-com-exp" class="space-y-3">
+                <div id="lista-experiencias" class="space-y-3">
+                  <!-- Cards dinâmicos inseridos via JS -->
+                </div>
+
+                <button type="button" id="btn-add-experiencia" onclick="adicionarExperienciaFormulario()" class="w-full py-2 px-3 border border-dashed border-indigo-400 text-indigo-700 hover:bg-indigo-50/50 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition">
+                  <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                  <span>Adicionar Experiência (Máx. 3)</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-200">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Habilidades (separadas por vírgula)</label>
               <input type="text" id="form-habilidades" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Trabalho em equipe, Atenção aos detalhes, Proatividade">
             </div>
@@ -365,6 +402,7 @@ class CursoCertificado:
 class Curriculo:
     candidato: Candidato = field(default_factory=Candidato)
     objetivo: str = ""
+    sem_experiencia_texto: str = "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade."
     experiencias: List[Experiencia] = field(default_factory=list)
     educacao: List[Educacao] = field(default_factory=list)
     cursos_certificados: List[CursoCertificado] = field(default_factory=list)
@@ -407,9 +445,11 @@ class Curriculo:
             )
             for c in data.get("cursos_certificados", [])
         ]
+        sem_exp_padrao = "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade."
         return cls(
             candidato=candidato,
             objetivo=data.get("objetivo", ""),
+            sem_experiencia_texto=data.get("sem_experiencia_texto", sem_exp_padrao) or sem_exp_padrao,
             experiencias=experiencias,
             educacao=educacao,
             cursos_certificados=cursos_certificados,
@@ -486,7 +526,7 @@ class AbstractCurriculoGenerator:
         self._build_header()
         if self.curriculo.objetivo:
             self._build_objetivo()
-        if self.curriculo.experiencias:
+        if self.curriculo.experiencias or self.curriculo.sem_experiencia_texto:
             self._build_experiencias()
         if self.curriculo.educacao or self.curriculo.cursos_certificados:
             self._build_educacao_certificados()
@@ -546,6 +586,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
     def _build_objetivo(self):
         self._add_section_title("Objetivo")
         tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
         c.width = Inches(7.3)
         DocxStyleHelper.set_cell_background(c, "F9F9F9")
@@ -559,7 +600,22 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self):
         self._add_section_title("Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.3)
+            DocxStyleHelper.set_cell_background(c, "F9F9F9")
+            DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
+            DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "2C3E50"})
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.italic = True
+            r.font.color.rgb = self.c_dark
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)
@@ -716,7 +772,20 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self):
         self._add_section_title("Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.2)
+            DocxStyleHelper.set_cell_background(c, "F7FAFC")
+            DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
+            DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "1A365D"})
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.color.rgb = self.c_dark
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)
@@ -857,7 +926,15 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self):
         c_r = self._create_asymmetric_section("Experiência")
-        for i, exp in enumerate(self.curriculo.experiencias):
+        if not self.curriculo.experiencias:
+            p = c_r.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9)
+            r.font.italic = True
+            r.font.color.rgb = self.c_gray
+            return
+
+        for i, exp in enumerate(self.curriculo.experiencias[:3]):
             p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
             p.paragraph_format.space_before = Pt(0 if i == 0 else 6)
             rc = p.add_run(exp.cargo)
@@ -1040,9 +1117,16 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
             po.runs[0].font.size = Pt(9.5)
             po.runs[0].font.color.rgb = RGBColor(71, 85, 105)
 
-        if self.curriculo.experiencias:
-            add_main_title("Experiência Profissional")
-            for exp in self.curriculo.experiencias:
+        add_main_title("Experiência Profissional")
+        if not self.curriculo.experiencias:
+            pe = cell_right.add_paragraph(self.curriculo.sem_experiencia_texto)
+            pe.paragraph_format.space_before = Pt(4)
+            pe.paragraph_format.space_after = Pt(6)
+            pe.runs[0].font.size = Pt(9)
+            pe.runs[0].font.italic = True
+            pe.runs[0].font.color.rgb = self.c_gray
+        else:
+            for exp in self.curriculo.experiencias[:3]:
                 p = cell_right.add_paragraph()
                 p.paragraph_format.space_before = Pt(6)
                 p.paragraph_format.space_after = Pt(1)
@@ -1146,7 +1230,27 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self):
         self._add_tech_header("💼", "Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.4)
+            DocxStyleHelper.set_cell_background(c, "F8FAFC")
+            DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
+            DocxStyleHelper.set_cell_borders(
+                c,
+                left={"val": "single", "sz": "18", "color": "4F46E5"},
+                top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                right={"val": "single", "sz": "4", "color": "E2E8F0"},
+            )
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.color.rgb = self.c_slate
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             tbl = self.doc.add_table(rows=1, cols=1)
             c = tbl.cell(0, 0)
             c.width = Inches(7.4)
@@ -1295,6 +1399,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         "nacionalidade": "Brasileiro"
       },
       "objetivo": "Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer profissionalmente, priorizando segurança e um ambiente de trabalho positivo.",
+      "sem_experiencia_texto": "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.",
       "experiencias": [
         {
           "cargo": "Auxiliar de Produção",
@@ -1309,16 +1414,26 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           ]
         },
         {
-          "cargo": "Porteiro",
-          "periodo": "Abril 2018 - Janeiro 2024",
+          "cargo": "Porteiro & Controlador de Acesso",
+          "periodo": "Abril 2021 - Dezembro 2023",
           "empresa": "Serviços Beta Segurança | São Paulo - SP",
-          "descricao": "Responsável pela segurança e controle de acesso em prédio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.",
+          "descricao": "Responsável pelo controle de acesso em condomínio residencial, exercendo funções de monitoramento e atendimento.",
           "atividades": [
             "Controle de acesso de visitantes e prestadores de serviços",
             "Monitoramento de câmeras de segurança e sistemas de proteção",
             "Registro de entradas e saídas com rigor e precisão",
-            "Atendimento cordial aos moradores e manutenção da ordem",
-            "Prevenção de incidentes e fiscalização de normas internas"
+            "Atendimento cordial aos moradores e manutenção da ordem"
+          ]
+        },
+        {
+          "cargo": "Ajudante Geral",
+          "periodo": "Fevereiro 2019 - Março 2021",
+          "empresa": "Logística & Transportes Gama | São Paulo - SP",
+          "descricao": "Atividades de apoio à triagem de mercadorias, conferência de estoque e carregamento de veículos.",
+          "atividades": [
+            "Triagem e separação de pedidos conforme romaneio",
+            "Conferência de notas fiscais e volumes expedidos",
+            "Carga e descarga de caminhões com zelo e segurança"
           ]
         }
       ],
@@ -1331,16 +1446,16 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       ],
       "cursos_certificados": [
         {
-          "titulo": "Certificação - Vigilante",
+          "titulo": "Certificação - Vigilante & Portaria",
           "periodo": "Junho 2023 - Agosto 2023",
           "instituicao": "Centro de Capacitação Delta | São Paulo - SP",
-          "descricao": "Formação completa em vigilância com ênfase em segurança patrimonial e pessoal. Desenvolvimento de habilidades em monitoramento, prevenção de situações de risco, técnicas de aproximação e atendimento ao público."
+          "descricao": "Formação completa com ênfase em monitoramento, prevenção de situações de risco e atendimento ao público."
         },
         {
-          "titulo": "Informática Básica",
-          "periodo": "Agosto 2008 - Dezembro 2008",
+          "titulo": "Informática Básica & Pacote Office",
+          "periodo": "Agosto 2020 - Dezembro 2020",
           "instituicao": "Instituto TecInfo | São Paulo - SP",
-          "descricao": "Curso em Informática Básica, com desenvolvimento de habilidades em sistemas operacionais, editores de texto, planilhas eletrônicas e navegação na internet."
+          "descricao": "Desenvolvimento de habilidades em editores de texto, planilhas eletrônicas e navegação na internet."
         }
       ],
       "habilidades": [
@@ -1349,7 +1464,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         "Proatividade",
         "Trabalho em equipe",
         "Atenção aos detalhes",
-        "Responsabilidade e comprometimento"
+        "Responsabilidade e pontualidade"
       ]
     };
 
@@ -1516,7 +1631,58 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       document.getElementById('form-objetivo').value = dadosCV.objetivo || '';
       document.getElementById('form-habilidades').value = (dadosCV.habilidades || []).join(', ');
 
-      // Listeners para auto-atualizar
+      const semExpCheck = document.getElementById('form-sem-exp-checkbox');
+      const containerSemExp = document.getElementById('container-sem-exp');
+      const containerComExp = document.getElementById('container-com-exp');
+      const textareaSemExp = document.getElementById('form-sem-experiencia-texto');
+
+      const isSemExp = (!dadosCV.experiencias || dadosCV.experiencias.length === 0);
+      semExpCheck.checked = isSemExp;
+      textareaSemExp.value = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+
+      if (isSemExp) {
+        containerSemExp.classList.remove('hidden');
+        containerComExp.classList.add('hidden');
+      } else {
+        containerSemExp.classList.add('hidden');
+        containerComExp.classList.remove('hidden');
+      }
+
+      semExpCheck.onchange = () => {
+        if (semExpCheck.checked) {
+          dadosCV.experiencias = [];
+          if (!dadosCV.sem_experiencia_texto) {
+            dadosCV.sem_experiencia_texto = textareaSemExp.value || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+          }
+          containerSemExp.classList.remove('hidden');
+          containerComExp.classList.add('hidden');
+        } else {
+          containerSemExp.classList.add('hidden');
+          containerComExp.classList.remove('hidden');
+          if (!dadosCV.experiencias || dadosCV.experiencias.length === 0) {
+            dadosCV.experiencias = [
+              {
+                cargo: "Auxiliar Operacional",
+                periodo: "Janeiro 2024 - Presente",
+                empresa: "Empresa Exemplo | São Paulo - SP",
+                descricao: "Atividades operacionais e de apoio.",
+                atividades: ["Atendimento e organização", "Execução de rotinas da área"]
+              }
+            ];
+          }
+        }
+        renderizarFormularioExperiencias();
+        atualizarEditorJson();
+        renderizarPreview();
+      };
+
+      textareaSemExp.oninput = () => {
+        dadosCV.sem_experiencia_texto = textareaSemExp.value;
+        atualizarEditorJson();
+        renderizarPreview();
+      };
+
+      // Listeners para auto-atualizar campos básicos
       ['form-nome', 'form-email', 'form-telefone', 'form-localidade', 'form-nacionalidade', 'form-objetivo', 'form-habilidades'].forEach(id => {
         const el = document.getElementById(id);
         el.oninput = () => {
@@ -1532,6 +1698,112 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           renderizarPreview();
         };
       });
+
+      renderizarFormularioExperiencias();
+    }
+
+    // RENDERIZAR LISTA DINÂMICA DE EXPERIÊNCIAS NO FORMULÁRIO (1 A 3)
+    function renderizarFormularioExperiencias() {
+      const lista = document.getElementById('lista-experiencias');
+      const btnAdd = document.getElementById('btn-add-experiencia');
+      lista.innerHTML = '';
+
+      const exps = dadosCV.experiencias || [];
+
+      exps.forEach((exp, idx) => {
+        const card = document.createElement('div');
+        card.className = "bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-2 relative";
+        
+        card.innerHTML = `
+          <div class="flex items-center justify-between border-b border-slate-200 pb-1.5 mb-2">
+            <span class="text-xs font-bold text-slate-700">Experiência #${idx + 1}</span>
+            <button type="button" onclick="removerExperienciaFormulario(${idx})" class="text-rose-600 hover:text-rose-800 text-[11px] font-semibold flex items-center gap-1 transition">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+              <span>Remover</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Cargo</label>
+              <input type="text" value="${exp.cargo || ''}" oninput="atualizarItemExperiencia(${idx}, 'cargo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
+              <input type="text" value="${exp.periodo || ''}" oninput="atualizarItemExperiencia(${idx}, 'periodo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Jan 2023 - Abr 2024">
+            </div>
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Empresa / Local</label>
+            <input type="text" value="${exp.empresa || ''}" oninput="atualizarItemExperiencia(${idx}, 'empresa', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Resumo das Atividades</label>
+            <input type="text" value="${exp.descricao || ''}" oninput="atualizarItemExperiencia(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Breve introdução da função">
+          </div>
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Atividades / Conquistas (1 por linha)</label>
+            <textarea rows="2" oninput="atualizarItemExperiencia(${idx}, 'atividades', this.value.split('\\n').filter(Boolean))" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Atividade 1&#10;Atividade 2">${(exp.atividades || []).join('\n')}</textarea>
+          </div>
+        `;
+        lista.appendChild(card);
+      });
+
+      if (exps.length >= 3) {
+        btnAdd.classList.add('hidden');
+      } else {
+        btnAdd.classList.remove('hidden');
+      }
+
+      lucide.createIcons();
+    }
+
+    function atualizarItemExperiencia(idx, campo, valor) {
+      if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
+        dadosCV.experiencias[idx][campo] = valor;
+        atualizarEditorJson();
+        renderizarPreview();
+      }
+    }
+
+    function adicionarExperienciaFormulario() {
+      if (!dadosCV.experiencias) dadosCV.experiencias = [];
+      if (dadosCV.experiencias.length >= 3) {
+        showToast("Limite máximo de 3 experiências atingido.", "warning");
+        return;
+      }
+      dadosCV.experiencias.push({
+        cargo: "Novo Cargo",
+        periodo: "Mês Ano - Presente",
+        empresa: "Nome da Empresa | Cidade - UF",
+        descricao: "Descrição resumida das responsabilidades principais.",
+        atividades: ["Atividade ou conquista destacada"]
+      });
+      document.getElementById('form-sem-exp-checkbox').checked = false;
+      document.getElementById('container-sem-exp').classList.add('hidden');
+      document.getElementById('container-com-exp').classList.remove('hidden');
+      
+      renderizarFormularioExperiencias();
+      atualizarEditorJson();
+      renderizarPreview();
+      showToast("Experiência adicionada!", "success");
+    }
+
+    function removerExperienciaFormulario(idx) {
+      if (dadosCV.experiencias && dadosCV.experiencias.length > idx) {
+        dadosCV.experiencias.splice(idx, 1);
+        if (dadosCV.experiencias.length === 0) {
+          document.getElementById('form-sem-exp-checkbox').checked = true;
+          document.getElementById('container-sem-exp').classList.remove('hidden');
+          document.getElementById('container-com-exp').classList.add('hidden');
+          if (!dadosCV.sem_experiencia_texto) {
+            dadosCV.sem_experiencia_texto = document.getElementById('form-sem-experiencia-texto').value || 'Em busca da primeira oportunidade profissional...';
+          }
+        }
+        renderizarFormularioExperiencias();
+        atualizarEditorJson();
+        renderizarPreview();
+        showToast("Experiência removida.", "info");
+      }
     }
 
     // ATUALIZAR EDITOR JSON
@@ -1575,7 +1847,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
     function renderizarPreview() {
       const container = document.getElementById('preview-container');
       const c = dadosCV.candidato || {};
-      const exp = dadosCV.experiencias || [];
+      const exp = (dadosCV.experiencias || []).slice(0, 3);
+      const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
       const edu = dadosCV.educacao || [];
       const cert = dadosCV.cursos_certificados || [];
       const hab = dadosCV.habilidades || [];
@@ -1599,22 +1872,24 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
               </div>
             ` : ''}
 
-            ${exp.length ? `
-              <div style="margin-bottom: 18px;">
-                <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
-                ${exp.map(e => `
-                  <div style="margin-bottom: 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                      <span style="font-weight: bold; font-size: 13px; color: #2C3E50;">${e.cargo}</span>
-                      <span style="font-weight: bold; font-size: 11.5px; color: #E74C3C;">${e.periodo}</span>
-                    </div>
-                    <div style="font-size: 12px; color: #7F8C8D; margin-bottom: 4px;">${e.empresa}</div>
-                    ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #444;">${e.descricao}</p>` : ''}
-                    ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #555; margin-left: 14px;">▸ ${a}</div>`).join('')}
+            <div style="margin-bottom: 18px;">
+              <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
+              ${exp.length ? exp.map(e => `
+                <div style="margin-bottom: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <span style="font-weight: bold; font-size: 13px; color: #2C3E50;">${e.cargo}</span>
+                    <span style="font-weight: bold; font-size: 11.5px; color: #E74C3C;">${e.periodo}</span>
                   </div>
-                `).join('')}
-              </div>
-            ` : ''}
+                  <div style="font-size: 12px; color: #7F8C8D; margin-bottom: 4px;">${e.empresa}</div>
+                  ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #444;">${e.descricao}</p>` : ''}
+                  ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #555; margin-left: 14px;">▸ ${a}</div>`).join('')}
+                </div>
+              `).join('') : `
+                <div style="background: #F9F9F9; padding: 10px 14px; border-left: 3px solid #2C3E50; font-style: italic; font-size: 12px; color: #555;">
+                  ${semExpTxt}
+                </div>
+              `}
+            </div>
 
             <div style="margin-bottom: 18px;">
               <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Educação & Certificados</h2>
@@ -1664,22 +1939,24 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
               </div>
             ` : ''}
 
-            ${exp.length ? `
-              <div style="margin-bottom: 18px;">
-                <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
-                ${exp.map(e => `
-                  <div style="margin-bottom: 12px;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                      <span style="font-weight: bold; font-size: 13px; color: #1A365D;">● ${e.cargo}</span>
-                      <span style="font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 11px; color: #C05621;">[${e.periodo}]</span>
-                    </div>
-                    <div style="font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 12px; color: #2D3748; margin: 2px 0 4px 12px;">${e.empresa}</div>
-                    ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 12px; color: #4A5568;">${e.descricao}</p>` : ''}
-                    ${(e.atividades || []).map(a => `<div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #4A5568; margin-left: 20px;">■ ${a}</div>`).join('')}
+            <div style="margin-bottom: 18px;">
+              <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
+              ${exp.length ? exp.map(e => `
+                <div style="margin-bottom: 12px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <span style="font-weight: bold; font-size: 13px; color: #1A365D;">● ${e.cargo}</span>
+                    <span style="font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 11px; color: #C05621;">[${e.periodo}]</span>
                   </div>
-                `).join('')}
-              </div>
-            ` : ''}
+                  <div style="font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 12px; color: #2D3748; margin: 2px 0 4px 12px;">${e.empresa}</div>
+                  ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 12px; color: #4A5568;">${e.descricao}</p>` : ''}
+                  ${(e.atividades || []).map(a => `<div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #4A5568; margin-left: 20px;">■ ${a}</div>`).join('')}
+                </div>
+              `).join('') : `
+                <div style="background: #F7FAFC; padding: 10px 14px; border-left: 3px solid #1A365D; font-style: italic; font-size: 12px; color: #4A5568;">
+                  ${semExpTxt}
+                </div>
+              `}
+            </div>
 
             <div style="margin-bottom: 18px;">
               <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 10px; text-transform: uppercase;">Formação & Certificações</h2>
@@ -1730,21 +2007,23 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
               </div>
             ` : ''}
 
-            ${exp.length ? `
-              <div style="display: flex; margin-bottom: 16px;">
-                <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Experiência</div>
-                <div style="flex: 1;">
-                  ${exp.map(e => `
-                    <div style="margin-bottom: 12px;">
-                      <div style="font-weight: 700; font-size: 12.5px; color: #111827;">${e.cargo} <span style="font-weight: 400; color: #6B7280; font-size: 11px;">– ${e.periodo}</span></div>
-                      <div style="font-size: 11.5px; color: #059669; margin-bottom: 3px;">${e.empresa}</div>
-                      ${e.descricao ? `<p style="font-size: 11.5px; color: #4B5563; margin: 0 0 4px 0;">${e.descricao}</p>` : ''}
-                      ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #6B7280;">– ${a}</div>`).join('')}
-                    </div>
-                  `).join('')}
-                </div>
+            <div style="display: flex; margin-bottom: 16px;">
+              <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Experiência</div>
+              <div style="flex: 1;">
+                ${exp.length ? exp.map(e => `
+                  <div style="margin-bottom: 12px;">
+                    <div style="font-weight: 700; font-size: 12.5px; color: #111827;">${e.cargo} <span style="font-weight: 400; color: #6B7280; font-size: 11px;">– ${e.periodo}</span></div>
+                    <div style="font-size: 11.5px; color: #059669; margin-bottom: 3px;">${e.empresa}</div>
+                    ${e.descricao ? `<p style="font-size: 11.5px; color: #4B5563; margin: 0 0 4px 0;">${e.descricao}</p>` : ''}
+                    ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #6B7280;">– ${a}</div>`).join('')}
+                  </div>
+                `).join('') : `
+                  <div style="font-style: italic; font-size: 12px; color: #4B5563;">
+                    ${semExpTxt}
+                  </div>
+                `}
               </div>
-            ` : ''}
+            </div>
 
             <div style="display: flex; margin-bottom: 16px;">
               <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Educação</div>
@@ -1827,22 +2106,24 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
                 </div>
               ` : ''}
 
-              ${exp.length ? `
-                <div style="margin-bottom: 16px;">
-                  <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 8px;">Experiência Profissional</div>
-                  ${exp.map(e => `
-                    <div style="margin-bottom: 12px;">
-                      <div style="display: flex; justify-content: space-between;">
-                        <span style="font-weight: bold; color: #0F172A; font-size: 12px;">${e.cargo}</span>
-                        <span style="color: #0284C7; font-weight: 600; font-size: 10.5px;">${e.periodo}</span>
-                      </div>
-                      <div style="font-size: 11px; color: #64748B; margin-bottom: 3px;">${e.empresa}</div>
-                      ${e.descricao ? `<p style="font-size: 11px; color: #334155; margin: 0 0 3px 0;">${e.descricao}</p>` : ''}
-                      ${(e.atividades || []).map(a => `<div style="font-size: 10.5px; color: #475569; margin-left: 10px;">• ${a}</div>`).join('')}
+              <div style="margin-bottom: 16px;">
+                <div style="font-size: 11.5px; font-weight: bold; color: #0F172A; text-transform: uppercase; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; margin-bottom: 8px;">Experiência Profissional</div>
+                ${exp.length ? exp.map(e => `
+                  <div style="margin-bottom: 12px;">
+                    <div style="display: flex; justify-content: space-between;">
+                      <span style="font-weight: bold; color: #0F172A; font-size: 12px;">${e.cargo}</span>
+                      <span style="color: #0284C7; font-weight: 600; font-size: 10.5px;">${e.periodo}</span>
                     </div>
-                  `).join('')}
-                </div>
-              ` : ''}
+                    <div style="font-size: 11px; color: #64748B; margin-bottom: 3px;">${e.empresa}</div>
+                    ${e.descricao ? `<p style="font-size: 11px; color: #334155; margin: 0 0 3px 0;">${e.descricao}</p>` : ''}
+                    ${(e.atividades || []).map(a => `<div style="font-size: 10.5px; color: #475569; margin-left: 10px;">• ${a}</div>`).join('')}
+                  </div>
+                `).join('') : `
+                  <p style="font-size: 11.5px; font-style: italic; color: #475569; margin: 0;">
+                    ${semExpTxt}
+                  </p>
+                `}
+              </div>
 
               ${cert.length ? `
                 <div>
@@ -1878,22 +2159,24 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
               </div>
             ` : ''}
 
-            ${exp.length ? `
-              <div style="margin-bottom: 16px;">
-                <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">💼 Experiência Profissional</div>
-                ${exp.map(e => `
-                  <div style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
-                    <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                      <span style="font-weight: 700; color: #0F172A; font-size: 12.5px;">${e.cargo}</span>
-                      <span style="background: #EEF2FF; color: #4F46E5; font-weight: 700; font-size: 10px; padding: 2px 8px; border-radius: 12px;">${e.periodo}</span>
-                    </div>
-                    <div style="font-size: 11.5px; color: #64748B; margin: 2px 0 4px 0;">${e.empresa}</div>
-                    ${e.descricao ? `<p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">${e.descricao}</p>` : ''}
-                    ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #334155; margin-left: 8px;">✓ ${a}</div>`).join('')}
+            <div style="margin-bottom: 16px;">
+              <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">💼 Experiência Profissional</div>
+              ${exp.length ? exp.map(e => `
+                <div style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <span style="font-weight: 700; color: #0F172A; font-size: 12.5px;">${e.cargo}</span>
+                    <span style="background: #EEF2FF; color: #4F46E5; font-weight: 700; font-size: 10px; padding: 2px 8px; border-radius: 12px;">${e.periodo}</span>
                   </div>
-                `).join('')}
-              </div>
-            ` : ''}
+                  <div style="font-size: 11.5px; color: #64748B; margin: 2px 0 4px 0;">${e.empresa}</div>
+                  ${e.descricao ? `<p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">${e.descricao}</p>` : ''}
+                  ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #334155; margin-left: 8px;">✓ ${a}</div>`).join('')}
+                </div>
+              `).join('') : `
+                <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-style: italic; font-size: 12px; color: #475569;">
+                  ${semExpTxt}
+                </div>
+              `}
+            </div>
 
             <div style="margin-bottom: 16px;">
               <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🎓 Formação & Certificações</div>

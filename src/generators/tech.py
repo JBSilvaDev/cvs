@@ -91,7 +91,27 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self) -> None:
         self._add_tech_header("💼", "Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.4)
+            DocxStyleHelper.set_cell_background(c, "F8FAFC")
+            DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
+            DocxStyleHelper.set_cell_borders(
+                c,
+                left={"val": "single", "sz": "18", "color": "4F46E5"},
+                top={"val": "single", "sz": "4", "color": "E2E8F0"},
+                bottom={"val": "single", "sz": "4", "color": "E2E8F0"},
+                right={"val": "single", "sz": "4", "color": "E2E8F0"},
+            )
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.color.rgb = self.c_slate
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
             c = tbl.cell(0, 0)

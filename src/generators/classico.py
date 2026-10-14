@@ -61,6 +61,20 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.size = Pt(9.5)
         p_ct.runs[0].font.color.rgb = RGBColor(236, 240, 241)
 
+    def _build_sobre_mim(self) -> None:
+        self._add_section_title("Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.3)
+        DocxStyleHelper.set_cell_background(c, "F9F9F9")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "2C3E50"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
     def _build_objetivo(self) -> None:
         self._add_section_title("Objetivo")
         tbl = self.doc.add_table(rows=1, cols=1)
@@ -78,7 +92,22 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self) -> None:
         self._add_section_title("Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.3)
+            DocxStyleHelper.set_cell_background(c, "F9F9F9")
+            DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
+            DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "2C3E50"})
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.italic = True
+            r.font.color.rgb = self.c_dark
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)

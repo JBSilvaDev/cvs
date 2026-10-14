@@ -65,6 +65,13 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.color.rgb = self.c_gray
         DocxStyleHelper.add_bottom_paragraph_border(p_ct, "E5E7EB", size="6")
 
+    def _build_sobre_mim(self) -> None:
+        c_r = self._create_asymmetric_section("Sobre Mim")
+        p = c_r.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
     def _build_objetivo(self) -> None:
         c_r = self._create_asymmetric_section("Objetivo")
         p = c_r.paragraphs[0]
@@ -74,7 +81,15 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self) -> None:
         c_r = self._create_asymmetric_section("Experiência")
-        for i, exp in enumerate(self.curriculo.experiencias):
+        if not self.curriculo.experiencias:
+            p = c_r.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9)
+            r.font.italic = True
+            r.font.color.rgb = self.c_gray
+            return
+
+        for i, exp in enumerate(self.curriculo.experiencias[:3]):
             p = c_r.paragraphs[0] if i == 0 else c_r.add_paragraph()
             p.paragraph_format.space_before = Pt(0 if i == 0 else 6)
             rc = p.add_run(exp.cargo)

@@ -149,9 +149,16 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
             po.runs[0].font.size = Pt(9.5)
             po.runs[0].font.color.rgb = RGBColor(71, 85, 105)
 
-        if self.curriculo.experiencias:
-            add_main_title("Experiência Profissional")
-            for exp in self.curriculo.experiencias:
+        add_main_title("Experiência Profissional")
+        if not self.curriculo.experiencias:
+            pe = cell.add_paragraph(self.curriculo.sem_experiencia_texto)
+            pe.paragraph_format.space_before = Pt(4)
+            pe.paragraph_format.space_after = Pt(6)
+            pe.runs[0].font.size = Pt(9)
+            pe.runs[0].font.italic = True
+            pe.runs[0].font.color.rgb = self.c_gray
+        else:
+            for exp in self.curriculo.experiencias[:3]:
                 p = cell.add_paragraph()
                 p.paragraph_format.space_before = Pt(6)
                 p.paragraph_format.space_after = Pt(1)

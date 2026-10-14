@@ -8,6 +8,10 @@ Solução prática e automatizada para criação e personalização de currícul
 
 Este projeto permite que você mantenha suas informações profissionais organizadas em um único lugar (`dados_cv.json`) e gere instantaneamente versões atualizadas do seu currículo em **5 estilos visuais modernos e exclusivos**, tanto em formato Word (`.docx`) quanto em páginas web (`.html`).
 
+Agora com suporte inteligente para:
+- **1 a 3 experiências profissionais:** Adicione ou remova experiências de forma dinâmica.
+- **Primeira Oportunidade / Sem Experiência:** Caso não possua experiências anteriores, o sistema permite incluir uma mensagem de apresentação personalizada (ex: *"Em busca da primeira oportunidade profissional..."*), mantendo a harmonia visual e o design do currículo.
+
 ---
 
 ## 🎨 5 Modelos Visuais Disponíveis
@@ -26,7 +30,8 @@ Este projeto permite que você mantenha suas informações profissionais organiz
 
 ### Opção 1: No Navegador (Sem Instalar Nada)
 1. Dê um duplo clique no arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) para abrir a aplicação web diretamente no seu navegador.
-2. Você pode editar seus dados pelo formulário ou JSON, alternar entre os 5 modelos com visualização instantânea em folha A4 e clicar em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
+2. Personalize seus dados pelo formulário dinâmico (adicione até 3 experiências ou selecione a opção de 1ª oportunidade) ou pelo editor JSON.
+3. Alterne entre os 5 modelos com visualização instantânea em folha A4 e clique em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
 
 ### Opção 2: Pelo Terminal / Linha de Comando (Python)
 1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize suas informações.
@@ -41,6 +46,7 @@ Este projeto permite que você mantenha suas informações profissionais organiz
 ## 🎯 Vantagens
 
 - **100% Client-Side:** Funciona direto no navegador sem necessidade de servidor ou backend.
+- **Flexível para todos os perfis:** Adaptado tanto para profissionais com histórico de atuação (1 a 3 experiências) quanto para quem busca a primeira oportunidade.
 - **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
 - **Diversidade de escolha:** 5 identidades visuais exclusivas para cada perfil e vaga.
 - **Design Profissional:** Tipografia e espaçamentos calibrados para leitura e impressão perfeita.

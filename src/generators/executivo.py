@@ -68,6 +68,19 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.color.rgb = self.c_gray
         DocxStyleHelper.add_bottom_paragraph_border(p_ct, "CBD5E0", size="6", style="dashed")
 
+    def _build_sobre_mim(self) -> None:
+        self._add_section_title("Sobre Mim")
+        tbl = self.doc.add_table(rows=1, cols=1)
+        c = tbl.cell(0, 0)
+        c.width = Inches(7.2)
+        DocxStyleHelper.set_cell_background(c, "F7FAFC")
+        DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
+        DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "C05621"})
+        p = c.paragraphs[0]
+        r = p.add_run(self.curriculo.sobre_mim)
+        r.font.size = Pt(9.5)
+        r.font.color.rgb = self.c_dark
+
     def _build_objetivo(self) -> None:
         self._add_section_title("Objetivo Profissional")
         tbl = self.doc.add_table(rows=1, cols=1)
@@ -83,7 +96,20 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
 
     def _build_experiencias(self) -> None:
         self._add_section_title("Experiência Profissional")
-        for exp in self.curriculo.experiencias:
+        if not self.curriculo.experiencias:
+            tbl = self.doc.add_table(rows=1, cols=1)
+            c = tbl.cell(0, 0)
+            c.width = Inches(7.2)
+            DocxStyleHelper.set_cell_background(c, "F7FAFC")
+            DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
+            DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "1A365D"})
+            p = c.paragraphs[0]
+            r = p.add_run(self.curriculo.sem_experiencia_texto)
+            r.font.size = Pt(9.5)
+            r.font.color.rgb = self.c_dark
+            return
+
+        for exp in self.curriculo.experiencias[:3]:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)

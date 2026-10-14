@@ -18,9 +18,11 @@ class AbstractCurriculoGenerator(ABC):
         """Executa o pipeline padrão de montagem do documento."""
         self._setup_page()
         self._build_header()
+        if self.curriculo.sobre_mim:
+            self._build_sobre_mim()
         if self.curriculo.objetivo:
             self._build_objetivo()
-        if self.curriculo.experiencias:
+        if self.curriculo.experiencias or self.curriculo.sem_experiencia_texto:
             self._build_experiencias()
         if self.curriculo.educacao or self.curriculo.cursos_certificados:
             self._build_educacao_certificados()
@@ -36,6 +38,10 @@ class AbstractCurriculoGenerator(ABC):
     @abstractmethod
     def _build_header(self) -> None:
         """Renderiza o cabeçalho e contatos."""
+        pass
+
+    def _build_sobre_mim(self) -> None:
+        """Renderiza a seção opcional Sobre Mim (pode ser sobrescrito)."""
         pass
 
     @abstractmethod
