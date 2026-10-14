@@ -29,7 +29,7 @@ Agora com suporte completo e interativo para:
 | **04. Sidebar Duas Colunas** | Barra lateral escura (`#1E293B`) com destaque em Ciano e coluna principal clara. | Destacar competências visuais, perfil técnico e organização compacta. |
 | **05. Tech & Inovação** | Cartões em Índigo & Roxo Moderno (`#4F46E5` / `#7C3AED`), chips de habilidades e ícones. | Setor de tecnologia, startups, operações modernas e logística 4.0. |
 | **06. Moderno Esmeralda** | Verde Esmeralda & Menta (`#064E3B` / `#10B981`), cabeçalho em destaque e badges suaves. | Negócios sustentáveis, consultoria, finanças e posições estratégicas. |
-| **07. Portfolio Dev** | Midnight & Indigo (`#1A1A2E` / `#6366F1`), header escuro marcante, barra de apoio e tags de skills. | Desenvolvedores de software, engenheiros de dados, RPA e profissionais de tecnologia. |
+| **07. Tech Midnight** | Midnight & Indigo (`#1A1A2E` / `#6366F1`), header escuro marcante, barra lateral de apoio e tags de skills. | Desenvolvedores de software, engenheiros de dados, RPA e profissionais de tecnologia. |
 | **08. Engenharia & Operações** | Grafite Industrial & Laranja Aço (`#0F172A` / `#EA580C`), marcadores técnicos `[01 // ...]`. | Engenharia, manufatura, logística pesada, infraestrutura e obras. |
 | **09. Linha do Tempo** | Azul Petróleo & Ciano (`#0E7490` / `#0284C7`), linha do tempo cronológica com nós visuais. | Carreiras com forte evolução e trajetória contínua de crescimento. |
 | **10. Compacto ATS Friendly** | Preto & Grafite puro (`#18181B`), leitura linear 100% otimizada para robôs ATS e triagens. | Grandes portais de vagas (Gupy, Workday, Taleo), candidaturas em massa e máxima legibilidade. |

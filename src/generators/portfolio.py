@@ -271,3 +271,18 @@ class CurriculoPortfolioGenerator(AbstractCurriculoGenerator):
             p_tel.runs[0].font.size = Pt(8)
             p_tel.runs[0].font.color.rgb = self.c_text
 
+    def _build_header(self) -> None:
+        pass
+
+    def _build_objetivo(self) -> None:
+        pass
+
+    def _build_experiencias(self) -> None:
+        pass
+
+    def _build_educacao_certificados(self) -> None:
+        pass
+
+    def _build_habilidades(self) -> None:
+        pass
+

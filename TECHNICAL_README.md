@@ -123,7 +123,7 @@ Cada estilo visual é isolado em seu próprio módulo:
 - [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/sidebar.py): Duas Colunas com Dark Sidebar via XML Shading.
 - [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech.py): Modern Tech Indigo com cards e badges.
 - [`CurriculoModernoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/moderno.py): Moderno Esmeralda (Emerald & Mint) com visual contemporâneo.
-- [`CurriculoPortfolioGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/portfolio.py): Portfolio Dev (Midnight `#1A1A2E`, Indigo `#6366F1` e Sidebar Cinza `#F4F4F5`).
+- [`CurriculoPortfolioGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/portfolio.py): Tech Midnight (Midnight `#1A1A2E`, Indigo `#6366F1` e Sidebar Cinza `#F4F4F5`).
 - [`CurriculoOperacoesGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/operacoes.py): Engenharia & Operações (Graphite & Orange) com marcadores técnicos.
 - [`CurriculoTimelineGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/timeline.py): Linha do Tempo (Teal & Cyan) com nós cronológicos.
 - [`CurriculoCompactoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/compacto.py): Compacto ATS Friendly (Black & White) 100% linear.
@@ -157,7 +157,7 @@ python main.py --model 10
 # Pelo nome/slug:
 python main.py -m tech
 python main.py -m moderno
-python main.py -m portfolio
+python main.py -m tech_midnight
 ```
 
 ### 3. Gerar Todos os Modelos:

@@ -47,9 +47,10 @@ class CurriculoGeneratorFactory:
         "modelo_06": CurriculoModernoGenerator,
 
         "7": CurriculoPortfolioGenerator,
+        "tech_midnight": CurriculoPortfolioGenerator,
+        "midnight": CurriculoPortfolioGenerator,
         "portfolio": CurriculoPortfolioGenerator,
         "dev": CurriculoPortfolioGenerator,
-        "midnight": CurriculoPortfolioGenerator,
         "modelo_07": CurriculoPortfolioGenerator,
 
         "8": CurriculoOperacoesGenerator,
@@ -99,9 +100,9 @@ class CurriculoGeneratorFactory:
             "arquivo": "CV_Modelo_06_Moderno.docx",
         },
         "7": {
-            "slug": "portfolio",
-            "nome": "Modelo 07 - Portfolio Dev (Modern Midnight & Indigo)",
-            "arquivo": "CV_Modelo_07_Portfolio.docx",
+            "slug": "tech_midnight",
+            "nome": "Modelo 07 - Tech Midnight (Midnight & Indigo)",
+            "arquivo": "CV_Modelo_07_Tech_Midnight.docx",
         },
         "8": {
             "slug": "operacoes",
@@ -129,14 +130,14 @@ class CurriculoGeneratorFactory:
         for num, meta in cls._METADATA.items():
             if chave == meta["slug"] or chave == f"modelo_{num.zfill(2)}" or chave == f"modelo_{num}":
                 return num
-        if chave in ["dev", "midnight"]:
+        if chave in ["dev", "midnight", "portfolio", "tech_midnight"]:
             return "7"
         if chave == "engenharia":
             return "8"
         if chave == "ats":
             return "10"
         raise ValueError(
-            f"❌ Modelo '{modelo_id}' inválido. Escolha de 1 a 10 ou os nomes: classico, executivo, minimalista, sidebar, tech, moderno, portfolio, operacoes, timeline, compacto."
+            f"❌ Modelo '{modelo_id}' inválido. Escolha de 1 a 10 ou os nomes: classico, executivo, minimalista, sidebar, tech, moderno, tech_midnight, operacoes, timeline, compacto."
         )
 
     @classmethod

@@ -886,10 +886,11 @@ const CurriculoPreviews = {
   },
 
   /**
-   * MODELO 07: PORTFOLIO DEV (Modern Midnight & Indigo)
-   * Inspirado no design moderno de portfólio de desenvolvimento (#1A1A2E / #6366F1)
+   * MODELO 07: TECH MIDNIGHT (Midnight & Indigo)
+   * Header escuro marcante (#1A1A2E), barra lateral de apoio clara (#F4F4F5),
+   * habilidades no cabeçalho e QR Code de contato rápido (#6366F1).
    */
-  renderPortfolio(dadosCV) {
+  renderTechMidnight(dadosCV) {
     const c = dadosCV.candidato || {};
     const exp = (dadosCV.experiencias || []).slice(0, 3);
     const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
@@ -1039,11 +1040,12 @@ const CurriculoPreviews = {
       case 'moderno':
         return this.renderModerno(dadosCV);
       case '7':
+      case 'tech_midnight':
+      case 'midnight':
       case 'portfolio':
       case 'dev':
-      case 'midnight':
       case 'criativo':
-        return this.renderPortfolio(dadosCV);
+        return this.renderTechMidnight(dadosCV);
       case '8':
       case 'operacoes':
       case 'engenharia':

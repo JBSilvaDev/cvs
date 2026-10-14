@@ -65,7 +65,7 @@ def main():
     parser.add_argument(
         "-m", "--model",
         type=str,
-        help="ID ou nome do modelo a gerar (1-10, classico, executivo, minimalista, sidebar, tech, moderno, portfolio, operacoes, timeline, compacto).",
+        help="ID ou nome do modelo a gerar (1-10, classico, executivo, minimalista, sidebar, tech, moderno, tech_midnight, operacoes, timeline, compacto).",
         default=None
     )
     parser.add_argument(
