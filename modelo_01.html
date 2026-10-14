@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currículo - Carlos Eduardo da Silva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f5f5f5;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 20px auto;
+            background-color: #ffffff;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ffffff;
+            padding: 40px 30px;
+            text-align: center;
+            border-bottom: 4px solid #e74c3c;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 15px;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 20px;
+            font-size: 13px;
+            margin-top: 15px;
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .contact-item::before {
+            content: "•";
+            color: #e74c3c;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        /* Main Content */
+        .content {
+            padding: 40px 30px;
+        }
+
+        .section {
+            margin-bottom: 35px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #e74c3c;
+            display: inline-block;
+            letter-spacing: 1px;
+        }
+
+        /* Objetivo */
+        .objetivo-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #555;
+            background-color: #f9f9f9;
+            padding: 20px;
+            border-left: 4px solid #e74c3c;
+            border-radius: 4px;
+            font-style: italic;
+        }
+
+        /* Experiência Profissional */
+        .job {
+            margin-bottom: 25px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .job:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+
+        .job-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .job-title {
+            font-size: 16px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .job-date {
+            font-size: 13px;
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .job-company {
+            font-size: 14px;
+            color: #7f8c8d;
+            margin-bottom: 10px;
+        }
+
+        .job-description {
+            font-size: 13px;
+            color: #555;
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+
+        .job-highlights {
+            list-style: none;
+            margin-left: 0;
+            padding-left: 0;
+        }
+
+        .job-highlights li {
+            font-size: 13px;
+            color: #555;
+            padding-left: 20px;
+            position: relative;
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+
+        .job-highlights li::before {
+            content: "▸";
+            color: #e74c3c;
+            position: absolute;
+            left: 0;
+            font-weight: bold;
+        }
+
+        /* Educação e Certificados */
+        .education-item {
+            margin-bottom: 20px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ecf0f1;
+        }
+
+        .education-item:last-child {
+            border-bottom: none;
+        }
+
+        .education-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 5px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .education-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .education-date {
+            font-size: 12px;
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .education-school {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+
+        .education-description {
+            font-size: 13px;
+            color: #555;
+            line-height: 1.6;
+        }
+
+        /* Habilidades */
+        .skills-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+        }
+
+        .skill-item {
+            background-color: #f9f9f9;
+            padding: 15px;
+            border-left: 4px solid #e74c3c;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            color: #2c3e50;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .skill-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(231, 76, 60, 0.15);
+        }
+
+        .skill-item::before {
+            content: "✓ ";
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        /* Footer */
+        .footer {
+            background-color: #ecf0f1;
+            padding: 20px 30px;
+            text-align: center;
+            font-size: 12px;
+            color: #7f8c8d;
+            border-top: 1px solid #bdc3c7;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .contact-info {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .job-header,
+            .education-header {
+                flex-direction: column;
+            }
+
+            .skills-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 26px;
+            }
+
+            .content {
+                padding: 30px 20px;
+            }
+        }
+
+        /* Print Styles */
+        @media print {
+            body {
+                background-color: white;
+            }
+
+            .container {
+                box-shadow: none;
+                margin: 0;
+            }
+
+            .skill-item:hover {
+                transform: none;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>CARLOS EDUARDO DA SILVA</h1>
+            <div class="contact-info">
+                <div class="contact-item">carlos.silva@email.com</div>
+                <div class="contact-item">(11) 98765-4321</div>
+                <div class="contact-item">São Paulo - SP</div>
+                <div class="contact-item">Brasileiro</div>
+            </div>
+        </div>
+
+        <!-- Content -->
+        <div class="content">
+            <!-- Objetivo -->
+            <div class="section">
+                <h2 class="section-title">Objetivo</h2>
+                <p class="objetivo-text">
+                    Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes 
+                    para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer 
+                    profissionalmente, priorizando segurança e um ambiente de trabalho positivo.
+                </p>
+            </div>
+
+            <!-- Experiência Profissional -->
+            <div class="section">
+                <h2 class="section-title">Experiência Profissional</h2>
+
+                <div class="job">
+                    <div class="job-header">
+                        <span class="job-title">Auxiliar de Produção</span>
+                        <span class="job-date">Janeiro 2024 - Abril 2025</span>
+                    </div>
+                    <div class="job-company">Indústria Alfa Ltda. | São Paulo - SP</div>
+                    <div class="job-description">
+                        Atuava na mesa de produção, executando diversas atividades operacionais com precisão e agilidade.
+                    </div>
+                    <ul class="job-highlights">
+                        <li>Embalagem e organização de pallets</li>
+                        <li>Remoção de etiquetas e identificação de produtos</li>
+                        <li>Finalização de documentação e registro de ordens de produção</li>
+                        <li>Operação da máquina encartuchadeira modelo C130</li>
+                    </ul>
+                </div>
+
+                <div class="job">
+                    <div class="job-header">
+                        <span class="job-title">Porteiro</span>
+                        <span class="job-date">Abril 2018 - Janeiro 2024</span>
+                    </div>
+                    <div class="job-company">Serviços Beta Segurança | São Paulo - SP</div>
+                    <div class="job-description">
+                        Responsável pela segurança e controle de acesso em prédio residencial, exercendo funções de monitoramento, atendimento e fiscalização de normas.
+                    </div>
+                    <ul class="job-highlights">
+                        <li>Controle de acesso de visitantes e prestadores de serviços</li>
+                        <li>Monitoramento de câmeras de segurança e sistemas de proteção</li>
+                        <li>Registro de entradas e saídas com rigor e precisão</li>
+                        <li>Atendimento cordial aos moradores e manutenção da ordem</li>
+                        <li>Prevenção de incidentes e fiscalização de normas internas</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Educação -->
+            <div class="section">
+                <h2 class="section-title">Educação</h2>
+
+                <div class="education-item">
+                    <div class="education-header">
+                        <span class="education-title">Ensino Médio Completo</span>
+                        <span class="education-date">Fevereiro 2007 - Dezembro 2009</span>
+                    </div>
+                    <div class="education-school">E.E. Professor Modelo | São Paulo - SP</div>
+                </div>
+            </div>
+
+            <!-- Cursos e Certificados -->
+            <div class="section">
+                <h2 class="section-title">Cursos e Certificados</h2>
+
+                <div class="education-item">
+                    <div class="education-header">
+                        <span class="education-title">Certificação - Vigilante</span>
+                        <span class="education-date">Junho 2023 - Agosto 2023</span>
+                    </div>
+                    <div class="education-school">Centro de Capacitação Delta | São Paulo - SP</div>
+                    <div class="education-description">
+                        Formação completa em vigilância com ênfase em segurança patrimonial e pessoal. Desenvolvimento de habilidades em monitoramento, prevenção de situações de risco, técnicas de aproximação e atendimento ao público. Conhecimento em legislação de segurança, procedimentos operacionais e primeiros socorros.
+                    </div>
+                </div>
+
+                <div class="education-item">
+                    <div class="education-header">
+                        <span class="education-title">Informática Básica</span>
+                        <span class="education-date">Agosto 2008 - Dezembro 2008</span>
+                    </div>
+                    <div class="education-school">Instituto TecInfo | São Paulo - SP</div>
+                    <div class="education-description">
+                        Curso em Informática Básica, com desenvolvimento de habilidades em sistemas operacionais, editores de texto, planilhas eletrônicas e navegação na internet. Aprendizado no uso de ferramentas digitais, gestão de dados e comunicação virtual para ambiente profissional.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Habilidades -->
+            <div class="section">
+                <h2 class="section-title">Habilidades</h2>
+                <div class="skills-container">
+                    <div class="skill-item">Excelente relacionamento interpessoal</div>
+                    <div class="skill-item">Agilidade e organização</div>
+                    <div class="skill-item">Proatividade</div>
+                    <div class="skill-item">Trabalho em equipe</div>
+                    <div class="skill-item">Atenção aos detalhes</div>
+                    <div class="skill-item">Responsabilidade e comprometimento</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
