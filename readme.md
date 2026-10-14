@@ -51,10 +51,8 @@ Agora com suporte completo e interativo para:
 ## 🎯 Vantagens
 
 - **Privacidade & LGPD Total:** Nenhum dado é enviado para a nuvem ou banco de dados externo. Tudo fica armazenado apenas no seu próprio navegador (`localStorage`).
-- **Controle dos Seus Dados:** Botão de **Limpar / Resetar Dados** para restaurar o modelo de exemplo ou limpar todo o formulário a qualquer momento.
-- **100% Client-Side:** Funciona direto no navegador sem necessidade de servidor ou backend.
-- **Flexível para todos os perfis:** Adaptado tanto para profissionais com histórico de atuação (1 a 3 experiências) quanto para quem busca a primeira oportunidade.
-- **Formulário Completo e Interativo:** Adicione dinamicamente experiências, formações e certificados com sincronização em tempo real.
+- **Formulário Completo e Interativo:** Campos limpos com exemplos em *placeholders* para digitação direta e sem necessidade de apagar textos pré-existentes, sincronizando em tempo real com o preview.
+- **Controle dos Seus Dados:** Botão de **Limpar Dados** para resetar os campos e recomeçar a qualquer momento com preview de exemplo.
 - **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
 - **Diversidade de escolha:** 5 identidades visuais exclusivas para cada perfil e vaga.
 - **Design Profissional:** Tipografia e espaçamentos calibrados para leitura e impressão perfeita.

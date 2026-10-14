@@ -192,8 +192,8 @@
       </button>
 
       <!-- Botão Limpar / Resetar -->
-      <button onclick="abrirModalResetar()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition shadow-sm" title="Limpar ou restaurar dados do currículo">
-        <i data-lucide="trash-2" class="w-4 h-4 text-rose-600"></i>
+      <button onclick="restaurarDadosExemplo()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-rose-700 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-lg transition shadow-sm" title="Restaurar dados de exemplo">
+        <i data-lucide="rotate-ccw" class="w-4 h-4 text-rose-600"></i>
         <span class="hidden md:inline">Limpar Dados</span>
       </button>
 
@@ -328,35 +328,35 @@
           <div class="space-y-3">
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Nome Completo</label>
-              <input type="text" id="form-nome" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+              <input type="text" id="form-nome" placeholder="Ex: Carlos Eduardo da Silva" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">E-mail</label>
-                <input type="email" id="form-email" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="email" id="form-email" placeholder="Ex: carlos.silva@email.com" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Telefone</label>
-                <input type="text" id="form-telefone" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="text" id="form-telefone" placeholder="Ex: (11) 98765-4321" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
               </div>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Localidade (Cidade - UF)</label>
-                <input type="text" id="form-localidade" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="text" id="form-localidade" placeholder="Ex: São Paulo - SP" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
               </div>
               <div>
                 <label class="block text-xs font-semibold text-slate-700 mb-1">Nacionalidade</label>
-                <input type="text" id="form-nacionalidade" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+                <input type="text" id="form-nacionalidade" placeholder="Ex: Brasileiro" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
               </div>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Sobre Mim (Opcional)</label>
-              <textarea id="form-sobre-mim" rows="2" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Breve introdução sobre você, perfil e diferenciais..."></textarea>
+              <textarea id="form-sobre-mim" rows="2" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Profissional proativo e pontual, focado em manter a qualidade, organização e segurança do ambiente de trabalho..."></textarea>
             </div>
             <div>
               <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo Profissional</label>
-              <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+              <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Posição como Auxiliar de Produção, aplicando habilidades de organização e trabalho em equipe..."></textarea>
             </div>
 
             <!-- SEÇÃO DE EXPERIÊNCIAS PROFISSIONAIS (1 A 3) -->
@@ -379,7 +379,7 @@
               <!-- Container de Sem Experiência -->
               <div id="container-sem-exp" class="hidden mb-3">
                 <label class="block text-[11px] font-semibold text-slate-700 mb-1">Texto de Apresentação (1ª Oportunidade)</label>
-                <textarea id="form-sem-experiencia-texto" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Em busca da primeira oportunidade profissional..."></textarea>
+                <textarea id="form-sem-experiencia-texto" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender com agilidade..."></textarea>
               </div>
 
               <!-- Container de Lista de Experiências (1 a 3) -->
@@ -425,7 +425,7 @@
 
             <div class="pt-2 border-t border-slate-200">
               <label class="block text-xs font-semibold text-slate-700 mb-1">Habilidades (separadas por vírgula)</label>
-              <input type="text" id="form-habilidades" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Trabalho em equipe, Atenção aos detalhes, Proatividade">
+              <input type="text" id="form-habilidades" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Trabalho em equipe, Atenção aos detalhes, Proatividade, Organização">
             </div>
           </div>
         </div>
@@ -446,8 +446,8 @@
       <!-- FOOTER DO PAINEL ESQUERDO -->
       <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 gap-2">
         <div class="flex items-center gap-2">
-          <button onclick="abrirModalResetar()" class="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition flex items-center gap-1 font-semibold" title="Limpar ou restaurar dados do currículo">
-            <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
+          <button onclick="restaurarDadosExemplo()" class="text-xs text-rose-600 hover:text-rose-800 hover:bg-rose-50 px-2 py-1 rounded-lg transition flex items-center gap-1 font-semibold" title="Restaurar dados de exemplo">
+            <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-600"></i>
             <span>Limpar Dados</span>
           </button>
           <span class="text-slate-300">|</span>
@@ -569,7 +569,8 @@
       },
       "sobre_mim": "",
       "objetivo": "",
-      "sem_experiencia_texto": "Em busca de oportunidade profissional para aplicar conhecimentos, aprender novas funções com agilidade e contribuir com dedicação.",
+      "sem_experiencia_ativo": false,
+      "sem_experiencia_texto": "Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.",
       "experiencias": [],
       "educacao": [],
       "cursos_certificados": [],
@@ -580,7 +581,7 @@
     window.addEventListener('DOMContentLoaded', async () => {
       lucide.createIcons();
 
-      // Carrega dados salvos do LocalStorage se existirem, ou usa DADOS_DEFAULT
+      // Carrega dados salvos do LocalStorage se existirem, ou usa DADOS_VAZIOS
       let dadosIniciais = null;
       try {
         const salvo = localStorage.getItem('cv_dados_usuario');
@@ -591,7 +592,7 @@
         console.warn('Erro ao carregar dados do LocalStorage:', e);
       }
 
-      dadosCV = dadosIniciais ? dadosIniciais : JSON.parse(JSON.stringify(DADOS_DEFAULT));
+      dadosCV = dadosIniciais ? dadosIniciais : JSON.parse(JSON.stringify(DADOS_VAZIOS));
 
       // Restaura modelo selecionado se salvo anteriormente
       try {
@@ -722,6 +723,95 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }
     }
 
+    // RETORNA OS DADOS COM FALLBACK DE EXEMPLO PARA O PREVIEW E DOCX
+    function obterDadosRenderizacao() {
+      const d = dadosCV || {};
+      const def = DADOS_DEFAULT;
+      const c = d.candidato || {};
+      const defC = def.candidato || {};
+
+      const candidatoFinal = {
+        nome: (c.nome && c.nome.trim()) ? c.nome : defC.nome,
+        email: (c.email && c.email.trim()) ? c.email : defC.email,
+        telefone: (c.telefone && c.telefone.trim()) ? c.telefone : defC.telefone,
+        localidade: (c.localidade && c.localidade.trim()) ? c.localidade : defC.localidade,
+        nacionalidade: (c.nacionalidade && c.nacionalidade.trim()) ? c.nacionalidade : defC.nacionalidade,
+      };
+
+      const sobreMimFinal = (d.sobre_mim && d.sobre_mim.trim()) ? d.sobre_mim : (d.sobre_mim === "" && (!c.nome || !c.nome.trim()) ? def.sobre_mim : d.sobre_mim);
+      const objetivoFinal = (d.objetivo && d.objetivo.trim()) ? d.objetivo : (d.objetivo === "" && (!c.nome || !c.nome.trim()) ? def.objetivo : d.objetivo);
+      const semExpTextoFinal = (d.sem_experiencia_texto && d.sem_experiencia_texto.trim()) ? d.sem_experiencia_texto : def.sem_experiencia_texto;
+
+      let experienciasFinal = [];
+      const isSemExpChecked = d.sem_experiencia_ativo === true;
+
+      if (isSemExpChecked) {
+        experienciasFinal = [];
+      } else if (d.experiencias && d.experiencias.length > 0) {
+        experienciasFinal = d.experiencias.map((exp, idx) => {
+          const defExp = def.experiencias[idx] || def.experiencias[0] || {};
+          return {
+            cargo: (exp.cargo && exp.cargo.trim()) ? exp.cargo : defExp.cargo,
+            periodo: (exp.periodo && exp.periodo.trim()) ? exp.periodo : defExp.periodo,
+            empresa: (exp.empresa && exp.empresa.trim()) ? exp.empresa : defExp.empresa,
+            descricao: (exp.descricao && exp.descricao.trim()) ? exp.descricao : defExp.descricao,
+            atividades: (exp.atividades && exp.atividades.length > 0 && exp.atividades.some(a => a.trim())) 
+              ? exp.atividades.filter(a => a.trim()) 
+              : defExp.atividades
+          };
+        });
+      } else {
+        experienciasFinal = def.experiencias;
+      }
+
+      let educacaoFinal = [];
+      if (d.educacao && d.educacao.length > 0) {
+        educacaoFinal = d.educacao.map((ed, idx) => {
+          const defEd = def.educacao[idx] || def.educacao[0] || {};
+          return {
+            curso: (ed.curso && ed.curso.trim()) ? ed.curso : defEd.curso,
+            instituicao: (ed.instituicao && ed.instituicao.trim()) ? ed.instituicao : defEd.instituicao,
+            periodo: (ed.periodo && ed.periodo.trim()) ? ed.periodo : defEd.periodo
+          };
+        });
+      } else {
+        educacaoFinal = def.educacao;
+      }
+
+      let cursosFinal = [];
+      if (d.cursos_certificados && d.cursos_certificados.length > 0) {
+        cursosFinal = d.cursos_certificados.map((cr, idx) => {
+          const defCr = def.cursos_certificados[idx] || def.cursos_certificados[0] || {};
+          return {
+            titulo: (cr.titulo && cr.titulo.trim()) ? cr.titulo : defCr.titulo,
+            instituicao: (cr.instituicao && cr.instituicao.trim()) ? cr.instituicao : defCr.instituicao,
+            periodo: (cr.periodo && cr.periodo.trim()) ? cr.periodo : defCr.periodo,
+            descricao: (cr.descricao && cr.descricao.trim()) ? cr.descricao : defCr.descricao
+          };
+        });
+      } else {
+        cursosFinal = def.cursos_certificados;
+      }
+
+      let habilidadesFinal = [];
+      if (d.habilidades && d.habilidades.length > 0 && d.habilidades.some(h => h.trim())) {
+        habilidadesFinal = d.habilidades.filter(h => h.trim());
+      } else {
+        habilidadesFinal = def.habilidades;
+      }
+
+      return {
+        candidato: candidatoFinal,
+        sobre_mim: sobreMimFinal,
+        objetivo: objetivoFinal,
+        sem_experiencia_texto: semExpTextoFinal,
+        experiencias: experienciasFinal,
+        educacao: educacaoFinal,
+        cursos_certificados: cursosFinal,
+        habilidades: habilidadesFinal
+      };
+    }
+
     // GERAÇÃO DE WORD CLIENT-SIDE VIA PYODIDE
     async function gerarWordClientSide() {
       if (!pyodideReady || !pyodideInstance) {
@@ -736,7 +826,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       lucide.createIcons();
 
       try {
-        const jsonStr = JSON.stringify(dadosCV);
+        const dadosParaGerar = obterDadosRenderizacao();
+        const jsonStr = JSON.stringify(dadosParaGerar);
         
         // Passa os parâmetros para a função Python
         pyodideInstance.globals.set("temp_json_str", jsonStr);
@@ -842,7 +933,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       const containerComExp = document.getElementById('container-com-exp');
       const textareaSemExp = document.getElementById('form-sem-experiencia-texto');
 
-      const isSemExp = (!dadosCV.experiencias || dadosCV.experiencias.length === 0);
+      const isSemExp = Boolean(dadosCV.sem_experiencia_ativo);
       semExpCheck.checked = isSemExp;
       textareaSemExp.value = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
 
@@ -856,6 +947,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
 
       semExpCheck.onchange = () => {
         if (semExpCheck.checked) {
+          dadosCV.sem_experiencia_ativo = true;
           dadosCV.experiencias = [];
           if (!dadosCV.sem_experiencia_texto) {
             dadosCV.sem_experiencia_texto = textareaSemExp.value || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
@@ -863,19 +955,9 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           containerSemExp.classList.remove('hidden');
           containerComExp.classList.add('hidden');
         } else {
+          dadosCV.sem_experiencia_ativo = false;
           containerSemExp.classList.add('hidden');
           containerComExp.classList.remove('hidden');
-          if (!dadosCV.experiencias || dadosCV.experiencias.length === 0) {
-            dadosCV.experiencias = [
-              {
-                cargo: "Auxiliar de Produção",
-                periodo: "Janeiro 2024 - Presente",
-                empresa: "Indústria Exemplo | São Paulo - SP",
-                descricao: "Atividades operacionais e de apoio à linha de produção.",
-                atividades: ["Embalagem e paletização de produtos", "Controle de qualidade visual"]
-              }
-            ];
-          }
         }
         renderizarFormularioExperiencias();
         atualizarEditorJson();
@@ -933,7 +1015,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Cargo</label>
-              <input type="text" value="${exp.cargo || ''}" oninput="atualizarItemExperiencia(${idx}, 'cargo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+              <input type="text" value="${exp.cargo || ''}" oninput="atualizarItemExperiencia(${idx}, 'cargo', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Auxiliar de Produção">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
@@ -942,15 +1024,15 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Empresa / Local</label>
-            <input type="text" value="${exp.empresa || ''}" oninput="atualizarItemExperiencia(${idx}, 'empresa', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none">
+            <input type="text" value="${exp.empresa || ''}" oninput="atualizarItemExperiencia(${idx}, 'empresa', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Indústria Alfa Ltda. | São Paulo - SP">
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Resumo das Atividades</label>
-            <input type="text" value="${exp.descricao || ''}" oninput="atualizarItemExperiencia(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Breve introdução da função">
+            <input type="text" value="${exp.descricao || ''}" oninput="atualizarItemExperiencia(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Atividades operacionais e apoio à linha de produção">
           </div>
           <div>
             <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Atividades / Conquistas (1 por linha)</label>
-            <textarea rows="2" oninput="atualizarItemExperiencia(${idx}, 'atividades', this.value.split('\\n').filter(Boolean))" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Atividade 1&#10;Atividade 2">${(exp.atividades || []).join('\n')}</textarea>
+            <textarea rows="2" oninput="atualizarItemExperiencia(${idx}, 'atividades', this.value.split('\\n').filter(Boolean))" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Embalagem e organização de pallets&#10;Controle de qualidade visual">${(exp.atividades || []).join('\n')}</textarea>
           </div>
         `;
         lista.appendChild(card);
@@ -979,41 +1061,14 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         showToast("Limite máximo de 3 experiências atingido.", "warning");
         return;
       }
-      
-      const totalAtual = dadosCV.experiencias.length;
-      const sugestoesExtras = [
-        {
-          cargo: "Operador de Logística e Estoque",
-          periodo: "Fevereiro 2021 - Dezembro 2023",
-          empresa: "Distribuidora Gama Log | São Paulo - SP",
-          descricao: "Responsável pela conferência de mercadorias, movimentação de cargas e controle de estoque.",
-          atividades: [
-            "Conferência de notas fiscais e recebimento de mercadorias",
-            "Separação de pedidos (picking) e despacho de pedidos",
-            "Inventário rotativo e organização das posições de estoque"
-          ]
-        },
-        {
-          cargo: "Porteiro / Controlador de Acesso",
-          periodo: "Abril 2018 - Janeiro 2021",
-          empresa: "Serviços Beta Segurança | São Paulo - SP",
-          descricao: "Responsável pela segurança, controle de acesso e monitoramento.",
-          atividades: [
-            "Controle de acesso de visitantes e prestadores de serviços",
-            "Monitoramento de câmeras de segurança e sistemas de proteção"
-          ]
-        }
-      ];
 
-      const novaExp = sugestoesExtras[totalAtual - 1] || {
-        cargo: "Novo Cargo",
-        periodo: "Mês Ano - Presente",
-        empresa: "Nome da Empresa | Cidade - UF",
-        descricao: "Descrição resumida das responsabilidades principais.",
-        atividades: ["Atividade ou conquista destacada"]
-      };
-
-      dadosCV.experiencias.push(novaExp);
+      dadosCV.experiencias.push({
+        cargo: "",
+        periodo: "",
+        empresa: "",
+        descricao: "",
+        atividades: []
+      });
       document.getElementById('form-sem-exp-checkbox').checked = false;
       document.getElementById('container-sem-exp').classList.add('hidden');
       document.getElementById('container-com-exp').classList.remove('hidden');
@@ -1067,7 +1122,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Instituição / Escola</label>
-              <input type="text" value="${ed.instituicao || ''}" oninput="atualizarItemEducacao(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: E.E. Modelo | São Paulo - SP">
+              <input type="text" value="${ed.instituicao || ''}" oninput="atualizarItemEducacao(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: E.E. Professor Modelo | São Paulo - SP">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
@@ -1091,9 +1146,9 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
     function adicionarEducacaoFormulario() {
       if (!dadosCV.educacao) dadosCV.educacao = [];
       dadosCV.educacao.push({
-        curso: "Ensino Médio Completo",
-        instituicao: "Nome da Instituição | Cidade - UF",
-        periodo: "Ano Início - Ano Fim"
+        curso: "",
+        instituicao: "",
+        periodo: ""
       });
       renderizarFormularioEducacao();
       atualizarEditorJson();
@@ -1136,7 +1191,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           <div class="grid grid-cols-2 gap-2">
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Instituição / Escola</label>
-              <input type="text" value="${cr.instituicao || ''}" oninput="atualizarItemCurso(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Centro de Treinamento">
+              <input type="text" value="${cr.instituicao || ''}" oninput="atualizarItemCurso(${idx}, 'instituicao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Centro de Treinamento Delta | São Paulo - SP">
             </div>
             <div>
               <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Período</label>
@@ -1164,10 +1219,10 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
     function adicionarCursoFormulario() {
       if (!dadosCV.cursos_certificados) dadosCV.cursos_certificados = [];
       dadosCV.cursos_certificados.push({
-        titulo: "Novo Curso / Certificação",
-        instituicao: "Instituição de Ensino | Cidade - UF",
-        periodo: "Mês Ano - Mês Ano",
-        descricao: "Descrição dos temas abordados e competências adquiridas."
+        titulo: "",
+        instituicao: "",
+        periodo: "",
+        descricao: ""
       });
       renderizarFormularioCursos();
       atualizarEditorJson();
@@ -1243,7 +1298,8 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         return;
       }
 
-      const rawHtml = window.CurriculoPreviews.render(modeloSelecionado, dadosCV);
+      const dadosParaRender = obterDadosRenderizacao();
+      const rawHtml = window.CurriculoPreviews.render(modeloSelecionado, dadosParaRender);
       
       // Criamos um elemento de medição no DOM com dimensões reais A4
       const measureHost = document.createElement('div');
@@ -1531,36 +1587,16 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       showToast("Termos aceitos! Acesso liberado ao gerador de currículos.", "success");
     }
 
-    // MODAL DE RESETAR / LIMPAR DADOS
-    function abrirModalResetar() {
-      const modal = document.getElementById('modal-reset');
-      if (modal) {
-        modal.classList.remove('hidden');
-        lucide.createIcons();
-      }
-    }
-
-    function fecharModalResetar() {
-      const modal = document.getElementById('modal-reset');
-      if (modal) modal.classList.add('hidden');
-    }
-
-    function confirmarRestaurarExemplo() {
-      dadosCV = JSON.parse(JSON.stringify(DADOS_DEFAULT));
-      atualizarCamposFormulario();
-      atualizarEditorJson();
-      renderizarPreview();
-      fecharModalResetar();
-      showToast("Dados de exemplo restaurados com sucesso!", "success");
-    }
-
-    function confirmarLimparTudo() {
+    // RESTAURAR / LIMPAR DADOS DO FORMULÁRIO
+    function restaurarDadosExemplo() {
       dadosCV = JSON.parse(JSON.stringify(DADOS_VAZIOS));
+      try {
+        localStorage.removeItem('cv_dados_usuario');
+      } catch (e) {}
       atualizarCamposFormulario();
       atualizarEditorJson();
       renderizarPreview();
-      fecharModalResetar();
-      showToast("Todos os campos foram limpos!", "info");
+      showToast("Dados limpos! Campos prontos para digitação direta.", "info");
     }
 
     // TOAST HELPER
@@ -1651,11 +1687,11 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
 
             <div>
               <h5 class="font-bold text-slate-900 mb-1 flex items-center gap-1.5">
-                <i data-lucide="trash-2" class="w-3.5 h-3.5 text-rose-600"></i>
-                3. Direito de Exclusão e Reset a Qualquer Momento
+                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-rose-600"></i>
+                3. Direito de Exclusão e Restauração de Dados
               </h5>
               <p class="text-[11px] text-slate-600">
-                Você pode a qualquer instante apagar integralmente todos os dados preenchidos e armazenados no seu navegador clicando no botão <strong>"Limpar Dados"</strong> presente no cabeçalho e no rodapé do painel lateral.
+                Você pode a qualquer instante restaurar ou recomeçar suas informações clicando no botão <strong>"Limpar Dados"</strong> presente no cabeçalho e no rodapé do painel lateral.
               </p>
             </div>
 
@@ -1709,54 +1745,6 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             <span>Revisar e Aceitar Termos</span>
           </button>
         </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GERENCIAR / LIMPAR DADOS -->
-  <div id="modal-reset" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-slate-100 p-6 space-y-5">
-      <div class="flex items-start justify-between">
-        <div class="flex items-center gap-3">
-          <div class="w-10 h-10 rounded-xl bg-rose-50 border border-rose-100 flex items-center justify-center text-rose-600">
-            <i data-lucide="trash-2" class="w-5 h-5"></i>
-          </div>
-          <div>
-            <h3 class="text-base font-bold text-slate-800">Gerenciar / Limpar Dados</h3>
-            <p class="text-xs text-slate-500">Escolha como deseja atualizar o formulário:</p>
-          </div>
-        </div>
-        <button onclick="fecharModalResetar()" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg hover:bg-slate-100 transition">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="space-y-2.5">
-        <button onclick="confirmarRestaurarExemplo()" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-indigo-500 hover:bg-indigo-50/40 transition group flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg bg-indigo-100/70 text-indigo-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
-            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h4 class="text-xs font-bold text-slate-800 group-hover:text-indigo-700">Restaurar Dados de Exemplo</h4>
-            <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Recarrega o modelo padrão preenchido com dados profissionais fictícios (ótimo para testes e formatação).</p>
-          </div>
-        </button>
-
-        <button onclick="confirmarLimparTudo()" class="w-full text-left p-3.5 rounded-xl border border-slate-200 hover:border-rose-500 hover:bg-rose-50/40 transition group flex items-start gap-3">
-          <div class="w-8 h-8 rounded-lg bg-rose-100/70 text-rose-700 flex items-center justify-center shrink-0 mt-0.5 group-hover:scale-105 transition">
-            <i data-lucide="eraser" class="w-4 h-4"></i>
-          </div>
-          <div>
-            <h4 class="text-xs font-bold text-slate-800 group-hover:text-rose-700">Limpar Tudo (Formulário em Branco)</h4>
-            <p class="text-[11px] text-slate-500 leading-relaxed mt-0.5">Apaga todas as informações e deixa todos os campos em branco para você preencher do zero.</p>
-          </div>
-        </button>
-      </div>
-
-      <div class="pt-2 border-t border-slate-100 flex justify-end">
-        <button onclick="fecharModalResetar()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-slate-100 hover:bg-slate-200 rounded-lg transition">
-          Cancelar
-        </button>
       </div>
     </div>
   </div>
