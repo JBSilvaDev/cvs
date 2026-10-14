@@ -605,22 +605,6 @@
 
       </div>
 
-      <!-- FOOTER DO PAINEL ESQUERDO -->
-      <div class="p-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 gap-2">
-        <div class="flex items-center gap-1.5 text-[11px] text-slate-400">
-        </div>
-        <div class="flex items-center gap-1.5">
-          <button onclick="sincronizarDados()" class="text-xs bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold px-2.5 sm:px-3 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0">
-            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
-            <span>Atualizar</span>
-          </button>
-          <button onclick="switchMobileView('preview')" class="md:hidden text-xs bg-indigo-600 hover:bg-indigo-700 text-white font-semibold px-2.5 py-1.5 rounded-lg transition flex items-center gap-1 flex-shrink-0 shadow-sm">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-            <span>Ver Preview</span>
-          </button>
-        </div>
-      </div>
-
     </section>
 
     <!-- COLUNA DIREITA: LIVE PREVIEW DO CURRÍCULO (60%) -->
@@ -635,11 +619,16 @@
           </span>
         </div>
         <div class="flex items-center gap-2 text-xs">
-          <span id="preview-page-info" class="text-xs font-medium text-slate-500 bg-white/80 px-2.5 py-1 rounded-md border border-slate-300 shadow-sm flex items-center gap-1.5">
+          <!-- Botão Atualizar Preview -->
+          <button onclick="sincronizarDados()" class="text-xs bg-white hover:bg-slate-50 text-slate-700 hover:text-indigo-700 border border-slate-300 font-semibold px-2.5 sm:px-3 py-1.5 rounded-md shadow-sm transition flex items-center gap-1.5" title="Recarregar e atualizar a visualização do currículo">
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
+            <span>Atualizar Visualização</span>
+          </button>
+          <span id="preview-page-info" class="text-xs font-medium text-slate-500 bg-white/80 px-2.5 py-1.5 rounded-md border border-slate-300 shadow-sm flex items-center gap-1.5">
             <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span>Folha A4 (1 pág)</span>
           </span>
-          <button onclick="switchMobileView('editor')" class="md:hidden text-xs bg-white text-indigo-600 border border-indigo-200 font-semibold px-2.5 py-1 rounded-md transition flex items-center gap-1 shadow-sm">
+          <button onclick="switchMobileView('editor')" class="md:hidden text-xs bg-white text-indigo-600 border border-indigo-200 font-semibold px-2.5 py-1.5 rounded-md transition flex items-center gap-1 shadow-sm">
             <i data-lucide="edit" class="w-3.5 h-3.5"></i>
             <span>Editar</span>
           </button>
