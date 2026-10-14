@@ -1,6 +1,6 @@
-# 🛠️ Documentação Técnica - Gerador de Currículos
+# 🛠️ Documentação Técnica - Gerador Multi-Modelo de Currículos
 
-Documentação voltada para desenvolvedores sobre a arquitetura, estrutura de dados e execução dos scripts do repositório.
+Documentação voltada para desenvolvedores sobre a arquitetura, estrutura de templates, fontes de dados e execução do gerador.
 
 ---
 
@@ -8,18 +8,23 @@ Documentação voltada para desenvolvedores sobre a arquitetura, estrutura de da
 
 ```text
 cvs/
-├── README.md               # Documentação funcional para o usuário final
-├── TECHNICAL_README.md     # Documentação técnica e guia de desenvolvimento
-├── dados_cv.json           # Fonte de dados centralizada do currículo (JSON Schema)
-├── gerar_word.py           # Script Python para geração dinâmica do documento Word (.docx)
-└── modelo_01.html          # Template HTML5/CSS3 responsivo para visualização e impressão
+├── README.md                     # Documentação funcional para o usuário final
+├── TECHNICAL_README.md           # Documentação técnica e guia de desenvolvimento
+├── dados_cv.json                 # Fonte de dados centralizada do currículo (JSON Schema)
+├── gerar_word.py                 # Engine Python para geração dinâmica dos 5 modelos Word (.docx)
+│
+├── modelo_01_classico.html       # Template HTML 01: Clássico Corporativo (Navy & Red)
+├── modelo_02_executivo.html      # Template HTML 02: Executivo Elegante (Deep Blue & Amber)
+├── modelo_03_minimalista.html    # Template HTML 03: Minimalista Clean (Charcoal & Emerald)
+├── modelo_04_sidebar.html        # Template HTML 04: Sidebar 2 Colunas (Dark Slate Sidebar)
+└── modelo_05_tech.html           # Template HTML 05: Tech & Inovação (Indigo & Modern Violet)
 ```
 
 ---
 
 ## 📦 Dependências
 
-O projeto utiliza **Python 3.8+** e a biblioteca de manipulação de documentos OpenXML:
+O projeto utiliza **Python 3.8+** e a biblioteca `python-docx`:
 
 ```bash
 pip install python-docx
@@ -28,8 +33,6 @@ pip install python-docx
 ---
 
 ## ⚙️ Esquema de Dados (`dados_cv.json`)
-
-O arquivo `dados_cv.json` serve como *Single Source of Truth* para os dados do candidato:
 
 ```json
 {
@@ -71,20 +74,17 @@ O arquivo `dados_cv.json` serve como *Single Source of Truth* para os dados do c
 
 ---
 
-## 🚀 Execução do Script
+## 🚀 Execução do Script Python
 
-Para gerar o documento `.docx` com base nos dados do JSON:
+Para gerar simultaneamente todos os 5 modelos em `.docx`:
 
 ```bash
 python gerar_word.py
 ```
 
-### Fluxo de Execução:
-1. `carregar_dados_json()`: Lê e valida o arquivo `dados_cv.json` localizado no mesmo diretório do script, com tratamento de exceções (`FileNotFoundError`, `JSONDecodeError`).
-2. `gerar_curriculo_word()`:
-   - Inicializa a instância `Document()`.
-   - Ajusta margens e paleta de cores (`#2c3e50`, `#e74c3c`, `#7f8c8d`).
-   - Insere cabeçalho e divisor XML customizado via `w:pBdr`.
-   - Itera dinamicamente sobre as coleções (`experiencias`, `educacao`, `cursos_certificados`, `habilidades`).
-   - Salva o arquivo de saída `CV_Modelo_Exemplo.docx`.
-
+### Arquivos gerados na saída:
+1. `CV_Modelo_01_Classico.docx`
+2. `CV_Modelo_02_Executivo.docx`
+3. `CV_Modelo_03_Minimalista.docx`
+4. `CV_Modelo_04_Sidebar.docx` *(construído via tabela Word estilizada com shading XML)*
+5. `CV_Modelo_05_Tech.docx`

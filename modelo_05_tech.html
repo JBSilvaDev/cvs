@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currículo Tech & Inovação - Carlos Eduardo da Silva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: #334155;
+            background: linear-gradient(135deg, #F1F5F9 0%, #E2E8F0 100%);
+            padding: 20px 10px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: #FFFFFF;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(79, 70, 229, 0.08);
+            overflow: hidden;
+            border: 1px solid #E2E8F0;
+        }
+
+        /* Banner Header */
+        .banner {
+            background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
+            color: #FFFFFF;
+            padding: 45px 40px;
+            position: relative;
+        }
+
+        .banner h1 {
+            font-size: 32px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+
+        .banner .tagline {
+            font-size: 15px;
+            color: #E0E7FF;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+
+        .contact-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .contact-card {
+            background: rgba(255, 255, 255, 0.15);
+            backdrop-filter: blur(8px);
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-size: 12.5px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        /* Content */
+        .main-content {
+            padding: 35px 40px;
+        }
+
+        .section-block {
+            margin-bottom: 30px;
+        }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+
+        .section-icon {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background-color: #EEF2FF;
+            color: #4F46E5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .section-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #1E293B;
+            letter-spacing: -0.3px;
+        }
+
+        /* Objetivo */
+        .objective-card {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-left: 4px solid #4F46E5;
+            padding: 18px 20px;
+            border-radius: 8px;
+            font-size: 14px;
+            color: #475569;
+            line-height: 1.7;
+        }
+
+        /* Timeline Jobs */
+        .job-timeline {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .job-box {
+            background-color: #FFFFFF;
+            border: 1px solid #E2E8F0;
+            border-radius: 10px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .job-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+        }
+
+        .job-box-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 6px;
+        }
+
+        .job-title-text {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0F172A;
+        }
+
+        .job-period-chip {
+            background-color: #EEF2FF;
+            color: #4F46E5;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 3px 10px;
+            border-radius: 20px;
+        }
+
+        .job-company-text {
+            font-size: 13px;
+            font-weight: 600;
+            color: #64748B;
+            margin-bottom: 10px;
+        }
+
+        .job-desc-text {
+            font-size: 13.5px;
+            color: #475569;
+            margin-bottom: 12px;
+        }
+
+        .job-task-list {
+            list-style: none;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 8px;
+        }
+
+        .job-task-list li {
+            background-color: #F8FAFC;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12.5px;
+            color: #334155;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .job-task-list li::before {
+            content: "✓";
+            color: #4F46E5;
+            font-weight: bold;
+        }
+
+        /* 2-Column Grid for Edu & Certs */
+        .two-cols {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .info-card {
+            background-color: #F8FAFC;
+            border: 1px solid #E2E8F0;
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .info-card h4 {
+            font-size: 14px;
+            font-weight: 700;
+            color: #0F172A;
+            margin-bottom: 2px;
+        }
+
+        .info-card .info-date {
+            font-size: 11.5px;
+            color: #4F46E5;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .info-card .info-inst {
+            font-size: 12.5px;
+            color: #64748B;
+            margin-bottom: 6px;
+        }
+
+        .info-card p {
+            font-size: 12px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        /* Skills Chips */
+        .skills-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .tech-chip {
+            background: linear-gradient(135deg, #EEF2FF 0%, #E0E7FF 100%);
+            color: #4338CA;
+            font-size: 12.5px;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 30px;
+            border: 1px solid #C7D2FE;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .footer {
+            background-color: #F8FAFC;
+            border-top: 1px solid #E2E8F0;
+            text-align: center;
+            padding: 16px;
+            font-size: 12px;
+            color: #94A3B8;
+        }
+
+        @media (max-width: 768px) {
+            .two-cols {
+                grid-template-columns: 1fr;
+            }
+            .banner, .main-content {
+                padding: 25px 20px;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+                border: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="banner">
+            <h1>CARLOS EDUARDO DA SILVA</h1>
+            <div class="tagline">Auxiliar de Produção • Operações Industriais & Logística</div>
+            <div class="contact-grid">
+                <div class="contact-card">📧 carlos.silva@email.com</div>
+                <div class="contact-card">📱 (11) 98765-4321</div>
+                <div class="contact-card">📍 São Paulo - SP</div>
+                <div class="contact-card">🌐 Brasileiro</div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Objetivo -->
+            <section class="section-block">
+                <div class="section-header">
+                    <div class="section-icon">🎯</div>
+                    <h2 class="section-title">Objetivo Profissional</h2>
+                </div>
+                <div class="objective-card">
+                    Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes 
+                    para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer 
+                    profissionalmente, priorizando segurança e um ambiente de trabalho positivo.
+                </div>
+            </section>
+
+            <!-- Experiência -->
+            <section class="section-block">
+                <div class="section-header">
+                    <div class="section-icon">💼</div>
+                    <h2 class="section-title">Experiência Profissional</h2>
+                </div>
+
+                <div class="job-timeline">
+                    <div class="job-box">
+                        <div class="job-box-header">
+                            <span class="job-title-text">Auxiliar de Produção</span>
+                            <span class="job-period-chip">Janeiro 2024 – Abril 2025</span>
+                        </div>
+                        <div class="job-company-text">Indústria Alfa Ltda. • São Paulo - SP</div>
+                        <p class="job-desc-text">Atuava na mesa de produção, executando diversas atividades operacionais com precisão e agilidade.</p>
+                        <ul class="job-task-list">
+                            <li>Embalagem e organização de pallets</li>
+                            <li>Remoção de etiquetas e identificação</li>
+                            <li>Registro e ordens de produção</li>
+                            <li>Operação de encartuchadeira C130</li>
+                        </ul>
+                    </div>
+
+                    <div class="job-box">
+                        <div class="job-box-header">
+                            <span class="job-title-text">Porteiro</span>
+                            <span class="job-period-chip">Abril 2018 – Janeiro 2024</span>
+                        </div>
+                        <div class="job-company-text">Serviços Beta Segurança • São Paulo - SP</div>
+                        <p class="job-desc-text">Responsável pela segurança, controle de acesso e monitoramento patrimonial em condomínio residencial.</p>
+                        <ul class="job-task-list">
+                            <li>Controle de acesso rigoroso</li>
+                            <li>Monitoramento por câmeras</li>
+                            <li>Atendimento a moradores</li>
+                            <li>Fiscalização de normas internas</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Formação e Cursos -->
+            <section class="section-block">
+                <div class="section-header">
+                    <div class="section-icon">🎓</div>
+                    <h2 class="section-title">Formação & Certificações</h2>
+                </div>
+                <div class="two-cols">
+                    <div class="info-card">
+                        <h4>Ensino Médio Completo</h4>
+                        <div class="info-date">2007 – 2009</div>
+                        <div class="info-inst">E.E. Professor Modelo • São Paulo - SP</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>Certificação - Vigilante</h4>
+                        <div class="info-date">Jun 2023 – Ago 2023</div>
+                        <div class="info-inst">Centro de Capacitação Delta</div>
+                        <p>Segurança patrimonial, controle de riscos e primeiros socorros.</p>
+                    </div>
+                    <div class="info-card" style="grid-column: 1 / -1;">
+                        <h4>Informática Básica</h4>
+                        <div class="info-date">Ago 2008 – Dez 2008</div>
+                        <div class="info-inst">Instituto TecInfo • São Paulo - SP</div>
+                        <p>Domínio em editores de texto, planilhas e ambiente digital corporativo.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Competências -->
+            <section class="section-block">
+                <div class="section-header">
+                    <div class="section-icon">⚡</div>
+                    <h2 class="section-title">Habilidades & Competências</h2>
+                </div>
+                <div class="skills-wrap">
+                    <span class="tech-chip">✨ Relacionamento Interpessoal</span>
+                    <span class="tech-chip">🚀 Agilidade e Organização</span>
+                    <span class="tech-chip">💡 Proatividade</span>
+                    <span class="tech-chip">🤝 Trabalho em Equipe</span>
+                    <span class="tech-chip">🔍 Atenção aos Detalhes</span>
+                    <span class="tech-chip">🛡️ Comprometimento</span>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            CV Gerado Automaticamente • Modelo Tech & Inovação
+        </footer>
+    </div>
+</body>
+</html>
+

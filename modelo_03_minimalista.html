@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Currículo Minimalista - Carlos Eduardo da Silva</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            line-height: 1.6;
+            color: #1F2937;
+            background-color: #F3F4F6;
+        }
+
+        .container {
+            max-width: 860px;
+            margin: 30px auto;
+            background-color: #FFFFFF;
+            padding: 50px 60px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            border-radius: 2px;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 1px solid #E5E7EB;
+        }
+
+        .header h1 {
+            font-size: 30px;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            color: #111827;
+            margin-bottom: 6px;
+        }
+
+        .header .role-tag {
+            font-size: 14px;
+            font-weight: 500;
+            color: #059669;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 18px;
+        }
+
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 24px;
+            font-size: 13px;
+            color: #4B5563;
+        }
+
+        .contact-row span {
+            display: inline-flex;
+            align-items: center;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 35px;
+            display: grid;
+            grid-template-columns: 180px 1fr;
+            gap: 30px;
+        }
+
+        .section-label {
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #9CA3AF;
+            padding-top: 2px;
+        }
+
+        .section-body {
+            /* Direita */
+        }
+
+        /* Objetivo */
+        .summary-text {
+            font-size: 14.5px;
+            color: #374151;
+            line-height: 1.7;
+        }
+
+        /* Experiência */
+        .item-block {
+            margin-bottom: 25px;
+        }
+
+        .item-block:last-child {
+            margin-bottom: 0;
+        }
+
+        .item-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 2px;
+        }
+
+        .item-title {
+            font-size: 15px;
+            font-weight: 700;
+            color: #111827;
+        }
+
+        .item-date {
+            font-size: 12px;
+            font-weight: 500;
+            color: #6B7280;
+        }
+
+        .item-subtitle {
+            font-size: 13.5px;
+            font-weight: 500;
+            color: #059669;
+            margin-bottom: 8px;
+        }
+
+        .item-desc {
+            font-size: 13.5px;
+            color: #4B5563;
+            margin-bottom: 10px;
+        }
+
+        .bullet-list {
+            list-style: none;
+            padding-left: 0;
+        }
+
+        .bullet-list li {
+            font-size: 13px;
+            color: #4B5563;
+            position: relative;
+            padding-left: 16px;
+            margin-bottom: 5px;
+        }
+
+        .bullet-list li::before {
+            content: "–";
+            position: absolute;
+            left: 0;
+            color: #9CA3AF;
+        }
+
+        /* Skills */
+        .skills-clean {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-pill {
+            background-color: #F3F4F6;
+            color: #374151;
+            padding: 5px 12px;
+            border-radius: 4px;
+            font-size: 12.5px;
+            font-weight: 500;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 30px 20px;
+            }
+            .section {
+                grid-template-columns: 1fr;
+                gap: 10px;
+            }
+            .section-label {
+                border-bottom: 1px solid #E5E7EB;
+                padding-bottom: 4px;
+                margin-bottom: 10px;
+                color: #059669;
+            }
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+                padding: 20px;
+                margin: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>Carlos Eduardo da Silva</h1>
+            <div class="role-tag">Auxiliar de Produção & Operações</div>
+            <div class="contact-row">
+                <span>carlos.silva@email.com</span>
+                <span>(11) 98765-4321</span>
+                <span>São Paulo - SP</span>
+                <span>Brasileiro</span>
+            </div>
+        </header>
+
+        <!-- Objetivo -->
+        <section class="section">
+            <div class="section-label">Objetivo</div>
+            <div class="section-body">
+                <p class="summary-text">
+                    Posição como Auxiliar de Produção, aplicando habilidades de trabalho em equipe e atenção aos detalhes 
+                    para contribuir com eficiência e qualidade dos processos produtivos. Comprometido em aprender e crescer 
+                    profissionalmente, priorizando segurança e um ambiente de trabalho positivo.
+                </p>
+            </div>
+        </section>
+
+        <!-- Experiência -->
+        <section class="section">
+            <div class="section-label">Experiência</div>
+            <div class="section-body">
+                <div class="item-block">
+                    <div class="item-top">
+                        <span class="item-title">Auxiliar de Produção</span>
+                        <span class="item-date">Jan 2024 – Abr 2025</span>
+                    </div>
+                    <div class="item-subtitle">Indústria Alfa Ltda. • São Paulo - SP</div>
+                    <p class="item-desc">Atuação na mesa de produção, executando diversas atividades operacionais com precisão e agilidade.</p>
+                    <ul class="bullet-list">
+                        <li>Embalagem e organização de pallets</li>
+                        <li>Remoção de etiquetas e identificação de produtos</li>
+                        <li>Finalização de documentação e registro de ordens de produção</li>
+                        <li>Operação da máquina encartuchadeira modelo C130</li>
+                    </ul>
+                </div>
+
+                <div class="item-block">
+                    <div class="item-top">
+                        <span class="item-title">Porteiro</span>
+                        <span class="item-date">Abr 2018 – Jan 2024</span>
+                    </div>
+                    <div class="item-subtitle">Serviços Beta Segurança • São Paulo - SP</div>
+                    <p class="item-desc">Responsável pela segurança e controle de acesso em condomínio residencial, monitoramento e atendimento.</p>
+                    <ul class="bullet-list">
+                        <li>Controle de acesso de visitantes e prestadores de serviços</li>
+                        <li>Monitoramento de câmeras de segurança e sistemas de proteção</li>
+                        <li>Registro de entradas e saídas com rigor e precisão</li>
+                        <li>Atendimento cordial aos moradores e fiscalização de normas internas</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Educação -->
+        <section class="section">
+            <div class="section-label">Educação</div>
+            <div class="section-body">
+                <div class="item-block">
+                    <div class="item-top">
+                        <span class="item-title">Ensino Médio Completo</span>
+                        <span class="item-date">2007 – 2009</span>
+                    </div>
+                    <div class="item-subtitle">E.E. Professor Modelo • São Paulo - SP</div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Cursos -->
+        <section class="section">
+            <div class="section-label">Certificados</div>
+            <div class="section-body">
+                <div class="item-block">
+                    <div class="item-top">
+                        <span class="item-title">Certificação - Vigilante</span>
+                        <span class="item-date">Jun 2023 – Ago 2023</span>
+                    </div>
+                    <div class="item-subtitle">Centro de Capacitação Delta • São Paulo - SP</div>
+                    <p class="item-desc">Formação completa em vigilância com ênfase em segurança patrimonial e primeiros socorros.</p>
+                </div>
+
+                <div class="item-block">
+                    <div class="item-top">
+                        <span class="item-title">Informática Básica</span>
+                        <span class="item-date">Ago 2008 – Dez 2008</span>
+                    </div>
+                    <div class="item-subtitle">Instituto TecInfo • São Paulo - SP</div>
+                    <p class="item-desc">Domínio em sistemas operacionais, editores de texto, planilhas e ferramentas digitais.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Habilidades -->
+        <section class="section">
+            <div class="section-label">Competências</div>
+            <div class="section-body">
+                <div class="skills-clean">
+                    <span class="skill-pill">Excelente relacionamento interpessoal</span>
+                    <span class="skill-pill">Agilidade e organização</span>
+                    <span class="skill-pill">Proatividade</span>
+                    <span class="skill-pill">Trabalho em equipe</span>
+                    <span class="skill-pill">Atenção aos detalhes</span>
+                    <span class="skill-pill">Responsabilidade e comprometimento</span>
+                </div>
+            </div>
+        </section>
+    </div>
+</body>
+</html>
+

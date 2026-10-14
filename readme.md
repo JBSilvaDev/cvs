@@ -1,29 +1,37 @@
 # 📄 Gerador de Currículos Profissionais
 
-Solução prática e automatizada para criação e personalização de currículos profissionais elegantes, garantindo uma apresentação moderna e padronizada para processos seletivos.
+Solução prática e automatizada para criação e personalização de currículos profissionais elegantes, garantindo uma apresentação moderna, atrativa e padronizada para processos seletivos.
 
 ---
 
 ## 🌟 O que este projeto faz?
 
-Este projeto permite que você mantenha as suas informações profissionais organizadas em um único lugar e gere versões atualizadas do seu currículo com apenas um clique, tanto em formato para edição/impressão quanto em modelo visual para web.
+Este projeto permite que você mantenha suas informações profissionais organizadas em um único lugar (`dados_cv.json`) e gere instantaneamente versões atualizadas do seu currículo em **5 estilos visuais modernos e exclusivos**, tanto em formato Word (`.docx`) quanto em páginas web (`.html`).
 
-### Formatos disponíveis:
-- **Documento Word (.docx):** Modelo pronto para envio a recrutadores, formatado com layout profissional, tipografia limpa e seções destacadas.
-- **Página Web (.html):** Modelo responsivo para visualização rápida no navegador e impressão em PDF.
+---
+
+## 🎨 5 Modelos Visuais Disponíveis
+
+| Modelo | Estilo / Identidade Visual | Recomendado para |
+|---|---|---|
+| **01. Clássico Corporativo** | Marinho & Coral (`#2c3e50` / `#e74c3c`), cabeçalho linear e divisores discretos. | Vagas corporativas gerais, administração, logística e indústria. |
+| **02. Executivo Elegante** | Azul Petróleo Real & Dourado Âmbar (`#1A365D` / `#C05621`), tipografia nobre e seções em caixas. | Cargos de liderança, supervisão, coordenação e gestão. |
+| **03. Minimalista Clean** | Grafite & Verde Floresta (`#111827` / `#059669`), grade assimétrica e design nórdico limpo. | Perfis analíticos, processos, qualidade e busca por objetividade. |
+| **04. Sidebar Duas Colunas** | Barra lateral escura (`#1E293B`) com destaque em Ciano e coluna principal clara. | Destacar competências visuais, perfil técnico e organização compacta. |
+| **05. Tech & Inovação** | Cartões em Índigo & Roxo Moderno (`#4F46E5` / `#7C3AED`), chips de habilidades e ícones. | Setor de tecnologia, startups, operações modernas e logística 4.0. |
 
 ---
 
 ## 🚀 Como usar e personalizar
 
-1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e insira suas informações (nome, dados de contato, objetivo profissional, experiências, formação, certificados e habilidades).
-2. **Gere seu currículo:** Ao executar a automação, um novo arquivo Word (`.docx`) formatado é criado automaticamente com todas as suas informações atualizadas.
-3. **Visualize na web:** Abra o arquivo `modelo_01.html` em qualquer navegador para conferir o layout visual.
+1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize seus dados pessoais, experiências, cursos e competências.
+2. **Gere seus arquivos Word:** Ao executar a automação, os 5 arquivos Word (`CV_Modelo_01_Classico.docx` até `CV_Modelo_05_Tech.docx`) são criados e atualizados simultaneamente.
+3. **Visualize ou imprima via Web:** Abra qualquer um dos arquivos HTML no seu navegador (`modelo_01_classico.html` a `modelo_05_tech.html`) para visualizar ou salvar diretamente em PDF.
 
 ---
 
 ## 🎯 Vantagens
 
-- **Sem retrabalho de formatação:** Esqueça o tempo gasto ajustando margens, fontes e espaçamentos no Word.
-- **Design Moderno:** Layout com cores equilibradas e hierarquia visual clara para valorizar suas conquistas.
-- **Fácil Atualização:** Adicionou uma nova experiência ou certificado? Basta atualizar a lista de dados e gerar novamente.
+- **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
+- **Diversidade de escolha:** Escolha o layout que mais combina com a vaga ou empresa desejada.
+- **Design Profissional:** Tipografia e contrastes calibrados para leitura agradável por recrutadores.
