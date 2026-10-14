@@ -4,6 +4,9 @@ Inspirado no template moderno do portfólio de desenvolvimento, com header escur
 layout em duas colunas, barra lateral de apoio clara (#f4f4f5) e destaques em Indigo (#6366f1).
 """
 
+import io
+import urllib.parse
+import urllib.request
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -13,8 +16,8 @@ from src.helpers import DocxStyleHelper
 from src.generators.base import AbstractCurriculoGenerator
 
 
-class CurriculoPortfolioGenerator(AbstractCurriculoGenerator):
-    """Modelo 11: Portfolio Dev (Modern Midnight & Indigo)."""
+class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
+    """Modelo 07: Tech Midnight (Modern Midnight & Indigo)."""
 
     def __init__(self, curriculo: Curriculo):
         super().__init__(curriculo)
@@ -256,21 +259,82 @@ class CurriculoPortfolioGenerator(AbstractCurriculoGenerator):
                 r_txt.font.color.rgb = self.c_text
 
         # 4. Bloco de Contato / QR Code
-        p_qr = cell.add_paragraph()
-        p_qr.paragraph_format.space_before = Pt(10)
-        p_qr.paragraph_format.space_after = Pt(2)
-        r_qr_icon = p_qr.add_run("📱 ")
-        r_qr_icon.font.size = Pt(9)
-        r_qr_lbl = p_qr.add_run("Contato & WhatsApp")
-        r_qr_lbl.font.bold = True
-        r_qr_lbl.font.size = Pt(8.5)
-        r_qr_lbl.font.color.rgb = self.c_indigo
+        qr_data = ""
+        c = self.curriculo.candidato
+        if c.telefone:
+            clean_tel = "".join(ch for ch in c.telefone if ch.isdigit())
+            qr_data = f"https://wa.me/55{clean_tel}" if clean_tel else c.telefone
+        elif c.email:
+            qr_data = f"mailto:{c.email}"
+        else:
+            qr_data = "https://github.com/JBSilvaDev"
 
-        if self.curriculo.candidato.telefone:
-            p_tel = cell.add_paragraph(f"Tel/WA: {self.curriculo.candidato.telefone}")
-            p_tel.paragraph_format.space_after = Pt(1)
-            p_tel.runs[0].font.size = Pt(8)
-            p_tel.runs[0].font.color.rgb = self.c_text
+        qr_img_stream = None
+
+        # 1. Tenta carregar imagem gravada no sistema de arquivos virtual (Pyodide /tmp) ou local
+        import os
+        for candidate_path in ["/tmp/qr_contact.png", "qr_contact.png"]:
+            if os.path.exists(candidate_path):
+                try:
+                    with open(candidate_path, "rb") as f:
+                        data = f.read()
+                        if len(data) > 0:
+                            qr_img_stream = io.BytesIO(data)
+                    break
+                except Exception:
+                    pass
+
+        # 2. Se não encontrou localmente, tenta baixar via urllib (CLI / ambiente com rede)
+        if not qr_img_stream:
+            try:
+                url = f"https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={urllib.parse.quote(qr_data)}"
+                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+                with urllib.request.urlopen(req, timeout=3.0) as resp:
+                    if resp.status == 200:
+                        qr_img_stream = io.BytesIO(resp.read())
+            except Exception:
+                qr_img_stream = None
+
+        if qr_img_stream:
+            p_qr_title = cell.add_paragraph()
+            p_qr_title.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_qr_title.paragraph_format.space_before = Pt(12)
+            p_qr_title.paragraph_format.space_after = Pt(3)
+            DocxStyleHelper.add_top_paragraph_border(p_qr_title, "CBD5E1", size="4")
+            r_title = p_qr_title.add_run("📱 CONTATO / QR CODE")
+            r_title.font.bold = True
+            r_title.font.size = Pt(8)
+            r_title.font.color.rgb = self.c_muted
+
+            p_img = cell.add_paragraph()
+            p_img.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_img.paragraph_format.space_before = Pt(1)
+            p_img.paragraph_format.space_after = Pt(2)
+            p_img.add_run().add_picture(qr_img_stream, width=Inches(0.85), height=Inches(0.85))
+
+            p_cap = cell.add_paragraph()
+            p_cap.alignment = WD_ALIGN_PARAGRAPH.CENTER
+            p_cap.paragraph_format.space_before = Pt(0)
+            p_cap.paragraph_format.space_after = Pt(2)
+            r_cap = p_cap.add_run("Aponte para contato rápido")
+            r_cap.font.size = Pt(7)
+            r_cap.font.color.rgb = self.c_muted
+        else:
+            p_qr = cell.add_paragraph()
+            p_qr.paragraph_format.space_before = Pt(10)
+            p_qr.paragraph_format.space_after = Pt(2)
+            r_qr_icon = p_qr.add_run("📱 ")
+            r_qr_icon.font.size = Pt(9)
+            r_qr_lbl = p_qr.add_run("Contato & WhatsApp")
+            r_qr_lbl.font.bold = True
+            r_qr_lbl.font.size = Pt(8.5)
+            r_qr_lbl.font.color.rgb = self.c_indigo
+
+            if self.curriculo.candidato.telefone:
+                p_tel = cell.add_paragraph(f"Tel/WA: {self.curriculo.candidato.telefone}")
+                p_tel.paragraph_format.space_after = Pt(1)
+                p_tel.runs[0].font.size = Pt(8)
+                p_tel.runs[0].font.color.rgb = self.c_text
 
     def _build_header(self) -> None:
         pass
@@ -286,4 +350,8 @@ class CurriculoPortfolioGenerator(AbstractCurriculoGenerator):
 
     def _build_habilidades(self) -> None:
         pass
+
+
+# Alias para retrocompatibilidade
+CurriculoPortfolioGenerator = CurriculoTechMidnightGenerator
 

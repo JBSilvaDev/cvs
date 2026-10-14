@@ -13,7 +13,7 @@ from src.generators.criativo import CurriculoCriativoGenerator
 from src.generators.operacoes import CurriculoOperacoesGenerator
 from src.generators.timeline import CurriculoTimelineGenerator
 from src.generators.compacto import CurriculoCompactoGenerator
-from src.generators.tech_midnight import CurriculoPortfolioGenerator
+from src.generators.tech_midnight import CurriculoTechMidnightGenerator, CurriculoPortfolioGenerator
 
 __all__ = [
     "AbstractCurriculoGenerator",
@@ -27,5 +27,6 @@ __all__ = [
     "CurriculoOperacoesGenerator",
     "CurriculoTimelineGenerator",
     "CurriculoCompactoGenerator",
+    "CurriculoTechMidnightGenerator",
     "CurriculoPortfolioGenerator",
 ]

@@ -1011,6 +1011,30 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         const dadosParaGerar = obterDadosRenderizacao();
         const jsonStr = JSON.stringify(dadosParaGerar);
         
+        // Se for o Modelo 07 (Tech Midnight), busca a imagem do QR Code para disponibilizar no Pyodide FS
+        if (String(modeloSelecionado) === '7' || modeloSelecionado === 'tech_midnight') {
+          try {
+            const cand = dadosParaGerar.candidato || {};
+            let qrData = '';
+            if (cand.telefone) {
+              const cleanTel = cand.telefone.replace(/\D/g, '');
+              qrData = cleanTel ? `https://wa.me/55${cleanTel}` : cand.telefone;
+            } else if (cand.email) {
+              qrData = `mailto:${cand.email}`;
+            } else {
+              qrData = 'https://github.com/JBSilvaDev';
+            }
+            const qrUrl = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${encodeURIComponent(qrData)}`;
+            const qrResp = await fetch(qrUrl);
+            if (qrResp.ok) {
+              const qrBuf = await qrResp.arrayBuffer();
+              pyodideInstance.FS.writeFile('/tmp/qr_contact.png', new Uint8Array(qrBuf));
+            }
+          } catch (qrErr) {
+            console.warn('Aviso: Não foi possível obter QR Code via fetch:', qrErr);
+          }
+        }
+
         // Passa os parâmetros para a função Python
         pyodideInstance.globals.set("temp_json_str", jsonStr);
         pyodideInstance.globals.set("temp_model_id", modeloSelecionado);
@@ -1035,7 +1059,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
           '4': 'Sidebar', 
           '5': 'Tech',
           '6': 'Moderno',
-          '7': 'Portfolio',
+          '7': 'Tech_Midnight',
           '8': 'Operacoes',
           '9': 'Timeline',
           '10': 'Compacto'

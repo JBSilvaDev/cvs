@@ -15,7 +15,7 @@ from src.generators.criativo import CurriculoCriativoGenerator
 from src.generators.operacoes import CurriculoOperacoesGenerator
 from src.generators.timeline import CurriculoTimelineGenerator
 from src.generators.compacto import CurriculoCompactoGenerator
-from src.generators.tech_midnight import CurriculoPortfolioGenerator
+from src.generators.tech_midnight import CurriculoTechMidnightGenerator, CurriculoPortfolioGenerator
 
 
 class CurriculoGeneratorFactory:
@@ -40,12 +40,12 @@ class CurriculoGeneratorFactory:
         "6": CurriculoModernoGenerator,
         "moderno": CurriculoModernoGenerator,
         "modelo_06": CurriculoModernoGenerator,
-        "7": CurriculoPortfolioGenerator,
-        "tech_midnight": CurriculoPortfolioGenerator,
-        "midnight": CurriculoPortfolioGenerator,
-        "portfolio": CurriculoPortfolioGenerator,
-        "dev": CurriculoPortfolioGenerator,
-        "modelo_07": CurriculoPortfolioGenerator,
+        "7": CurriculoTechMidnightGenerator,
+        "tech_midnight": CurriculoTechMidnightGenerator,
+        "midnight": CurriculoTechMidnightGenerator,
+        "portfolio": CurriculoTechMidnightGenerator,
+        "dev": CurriculoTechMidnightGenerator,
+        "modelo_07": CurriculoTechMidnightGenerator,
         "8": CurriculoOperacoesGenerator,
         "operacoes": CurriculoOperacoesGenerator,
         "engenharia": CurriculoOperacoesGenerator,
