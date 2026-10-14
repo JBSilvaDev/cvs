@@ -34,16 +34,10 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  │       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
  │       ├── tech.py                    # CurriculoTechGenerator (Modelo 05)
  │       ├── moderno.py                 # CurriculoModernoGenerator (Modelo 06)
- │       ├── tech_midnight.py               # CurriculoPortfolioGenerator (Modelo 07)
+ │       ├── tech_midnight.py           # CurriculoTechMidnightGenerator (Modelo 07)
  │       ├── operacoes.py               # CurriculoOperacoesGenerator (Modelo 08)
  │       ├── timeline.py                # CurriculoTimelineGenerator (Modelo 09)
  │       └── compacto.py                # CurriculoCompactoGenerator (Modelo 10)
- │
- ├── modelo_01_classico.html            # Template HTML standalone 01 (Legado/Opcional)
- ├── modelo_02_executivo.html           # Template HTML standalone 02 (Legado/Opcional)
- ├── modelo_03_minimalista.html         # Template HTML standalone 03 (Legado/Opcional)
- ├── modelo_04_sidebar.html             # Template HTML standalone 04 (Legado/Opcional)
- └── modelo_05_tech.html                # Template HTML standalone 05 (Legado/Opcional)
 ```
 
 ---
@@ -174,7 +168,7 @@ O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20
 - **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para executar CPython em WebAssembly no navegador.
 - **Gerenciador de Pacotes no Browser:** O `micropip` instala a biblioteca `python-docx` em memória virtual durante a inicialização.
 - **Carregamento Modular Dinâmico (`src/`):** Em vez de duplicar código embutido no HTML, a aplicação realiza `fetch()` assíncrono de todos os arquivos da pasta [`src/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/) e os monta na árvore de diretórios do Virtual File System do Pyodide (`/home/pyodide/src/`).
-- **Módulo Modular de Previews (`js/previews.js`):** As funções de template HTML dos 5 modelos de folha A4 foram desacopladas do [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) e centralizadas no objeto [`CurriculoPreviews`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/js/previews.js), simplificando a manutenção visual de cada design.
+- **Módulo Modular de Previews (`js/previews.js`):** As funções de template HTML dos 10 modelos de folha A4 foram desacopladas do [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) e centralizadas no objeto [`CurriculoPreviews`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/js/previews.js), simplificando a manutenção visual de cada design.
 - **Bridge JS-Python:** O JavaScript invoca diretamente `CurriculoGeneratorFactory.get_generator(modelo_id, curriculo)` e compila o `.docx` em `/tmp/`.
 - **Download Binário sem Servidor:** O Pyodide exporta os bytes gerados via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
 

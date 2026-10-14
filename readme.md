@@ -8,7 +8,7 @@ Solução prática e automatizada para criação e personalização de currícul
 
 ## 🌟 O que este projeto faz?
 
-Este projeto permite que você mantenha suas informações profissionais organizadas em um único lugar (`dados_cv.json`) e gere instantaneamente versões atualizadas do seu currículo em **10 estilos visuais modernos e exclusivos**, tanto em formato Word (`.docx`) quanto em páginas web (`.html`).
+Este projeto permite que você mantenha suas informações profissionais organizadas e gere instantaneamente versões atualizadas do seu currículo em **10 estilos visuais modernos e exclusivos**, com pré-visualização interativa em folha A4, impressão direta/salvamento em PDF e exportação para Word (`.docx`).
 
 Agora com suporte completo e interativo para:
 - **Sobre Mim (Opcional):** Espaço para uma introdução profissional personalizada, destacando perfil e diferenciais.
