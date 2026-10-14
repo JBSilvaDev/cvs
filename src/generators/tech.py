@@ -23,9 +23,12 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         self.c_slate = RGBColor(71, 85, 105)
 
     def _setup_page(self) -> None:
+        DocxStyleHelper.set_document_default_font(self.doc, "Segoe UI", 9.5)
         for s in self.doc.sections:
-            s.top_margin = Inches(0.4)
-            s.bottom_margin = Inches(0.4)
+            s.page_width = Inches(8.27)
+            s.page_height = Inches(11.69)
+            s.top_margin = Inches(0.47)
+            s.bottom_margin = Inches(0.47)
             s.left_margin = Inches(0.55)
             s.right_margin = Inches(0.55)
 
@@ -42,7 +45,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
-        c.width = Inches(7.4)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "4F46E5")
         DocxStyleHelper.set_cell_margins(c, top=240, bottom=220, left=240, right=240)
         DocxStyleHelper.set_cell_borders(c)
@@ -74,7 +77,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
-        c.width = Inches(7.4)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F8FAFC")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(
@@ -94,7 +97,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
-        c.width = Inches(7.4)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F8FAFC")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(
@@ -115,7 +118,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
             c = tbl.cell(0, 0)
-            c.width = Inches(7.4)
+            c.width = Inches(7.17)
             DocxStyleHelper.set_cell_background(c, "F8FAFC")
             DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
             DocxStyleHelper.set_cell_borders(
@@ -135,7 +138,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
             c = tbl.cell(0, 0)
-            c.width = Inches(7.4)
+            c.width = Inches(7.17)
             DocxStyleHelper.set_cell_background(c, "FFFFFF")
             DocxStyleHelper.set_cell_margins(c, top=120, bottom=120, left=160, right=160)
             DocxStyleHelper.set_cell_borders(
@@ -187,7 +190,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                 if i + col_idx < len(itens):
                     titulo, periodo, inst, desc = itens[i + col_idx]
                     cell = row.cells[col_idx]
-                    cell.width = Inches(3.65)
+                    cell.width = Inches(3.585)
                     DocxStyleHelper.set_cell_background(cell, "F8FAFC")
                     DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
                     DocxStyleHelper.set_cell_borders(
@@ -231,7 +234,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                     idx = i + col_idx
                     emoji = emojis[idx % len(emojis)]
                     cell = row.cells[col_idx]
-                    cell.width = Inches(3.65)
+                    cell.width = Inches(3.585)
                     DocxStyleHelper.set_cell_background(cell, "EEF2FF")
                     DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
                     DocxStyleHelper.set_cell_borders(

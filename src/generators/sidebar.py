@@ -24,11 +24,14 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         self.c_gray = RGBColor(100, 116, 139)
 
     def _setup_page(self) -> None:
+        DocxStyleHelper.set_document_default_font(self.doc, "Segoe UI", 9.5)
         for s in self.doc.sections:
-            s.top_margin = Inches(0.3)
-            s.bottom_margin = Inches(0.3)
-            s.left_margin = Inches(0.35)
-            s.right_margin = Inches(0.35)
+            s.page_width = Inches(8.27)
+            s.page_height = Inches(11.69)
+            s.top_margin = Inches(0.47)
+            s.bottom_margin = Inches(0.47)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
 
     def generate(self, output_path: str) -> None:
         """Sobrescreve generate para preencher as duas colunas estruturais da tabela Word."""
@@ -40,12 +43,12 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         cell_left = table.cell(0, 0)
         cell_right = table.cell(0, 1)
 
-        cell_left.width = Inches(2.6)
-        cell_right.width = Inches(4.9)
+        cell_left.width = Inches(2.3)
+        cell_right.width = Inches(4.87)
 
         DocxStyleHelper.set_cell_background(cell_left, "1E293B")
-        DocxStyleHelper.set_cell_margins(cell_left, top=200, bottom=200, left=180, right=180)
-        DocxStyleHelper.set_cell_margins(cell_right, top=200, bottom=200, left=220, right=180)
+        DocxStyleHelper.set_cell_margins(cell_left, top=160, bottom=160, left=140, right=140)
+        DocxStyleHelper.set_cell_margins(cell_right, top=160, bottom=160, left=180, right=140)
 
         # Preenche Sidebar (Esquerda)
         self._build_sidebar_content(cell_left)

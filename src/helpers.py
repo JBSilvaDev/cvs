@@ -2,12 +2,26 @@
 Helper utilitário para manipulação estilística de baixo nível (OpenXML) no python-docx.
 """
 
+from docx.shared import Pt
 from docx.oxml.ns import qn, nsdecls
 from docx.oxml import OxmlElement, parse_xml
 
 
 class DocxStyleHelper:
     """Utilitário estático para manipulação de estilos e nós XML do Word."""
+
+    @staticmethod
+    def set_document_default_font(doc, font_name: str = "Segoe UI", font_size_pt: float = 10.0) -> None:
+        """Define a fonte e tamanho padrão de todo o documento no OpenXML."""
+        style = doc.styles['Normal']
+        font = style.font
+        font.name = font_name
+        font.size = Pt(font_size_pt)
+        if hasattr(style.element, 'rPr') and style.element.rPr is not None:
+            rFonts = style.element.rPr.get_or_add_rFonts()
+            rFonts.set(qn('w:ascii'), font_name)
+            rFonts.set(qn('w:hAnsi'), font_name)
+            rFonts.set(qn('w:cs'), font_name)
 
     @staticmethod
     def set_cell_background(cell, hex_color: str) -> None:

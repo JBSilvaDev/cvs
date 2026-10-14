@@ -22,11 +22,14 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
         self.c_dark = RGBColor(55, 65, 81)
 
     def _setup_page(self) -> None:
+        DocxStyleHelper.set_document_default_font(self.doc, "Segoe UI", 9.5)
         for s in self.doc.sections:
-            s.top_margin = Inches(0.5)
-            s.bottom_margin = Inches(0.5)
-            s.left_margin = Inches(0.65)
-            s.right_margin = Inches(0.65)
+            s.page_width = Inches(8.27)
+            s.page_height = Inches(11.69)
+            s.top_margin = Inches(0.47)
+            s.bottom_margin = Inches(0.47)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
 
     def _create_asymmetric_section(self, label: str):
         tbl = self.doc.add_table(rows=1, cols=2)
@@ -35,7 +38,7 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
         c_left = tbl.cell(0, 0)
         c_right = tbl.cell(0, 1)
         c_left.width = Inches(1.5)
-        c_right.width = Inches(5.7)
+        c_right.width = Inches(5.67)
         DocxStyleHelper.set_cell_margins(c_left, top=60, bottom=60, left=40, right=60)
         DocxStyleHelper.set_cell_margins(c_right, top=60, bottom=60, left=60, right=40)
 

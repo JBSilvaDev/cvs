@@ -22,11 +22,14 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         self.c_dark = RGBColor(51, 51, 51)
 
     def _setup_page(self) -> None:
+        DocxStyleHelper.set_document_default_font(self.doc, "Segoe UI", 9.5)
         for s in self.doc.sections:
-            s.top_margin = Inches(0.4)
-            s.bottom_margin = Inches(0.4)
-            s.left_margin = Inches(0.6)
-            s.right_margin = Inches(0.6)
+            s.page_width = Inches(8.27)
+            s.page_height = Inches(11.69)
+            s.top_margin = Inches(0.47)
+            s.bottom_margin = Inches(0.47)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
 
     def _add_section_title(self, titulo: str) -> None:
         p = self.doc.add_paragraph()
@@ -42,7 +45,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         cell = tbl.cell(0, 0)
-        cell.width = Inches(7.3)
+        cell.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(cell, "2C3E50")
         DocxStyleHelper.set_cell_margins(cell, top=240, bottom=200, left=200, right=200)
         DocxStyleHelper.set_cell_borders(cell, bottom={"val": "single", "sz": "24", "color": "E74C3C"})
@@ -66,7 +69,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
-        c.width = Inches(7.3)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F9F9F9")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "2C3E50"})
@@ -80,7 +83,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
-        c.width = Inches(7.3)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F9F9F9")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "E74C3C"})
@@ -96,7 +99,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
             c = tbl.cell(0, 0)
-            c.width = Inches(7.3)
+            c.width = Inches(7.17)
             DocxStyleHelper.set_cell_background(c, "F9F9F9")
             DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
             DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "2C3E50"})
@@ -191,7 +194,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
             for col_idx in range(2):
                 if i + col_idx < len(habs):
                     cell = row.cells[col_idx]
-                    cell.width = Inches(3.6)
+                    cell.width = Inches(3.585)
                     DocxStyleHelper.set_cell_background(cell, "F9F9F9")
                     DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
                     DocxStyleHelper.set_cell_borders(cell, left={"val": "single", "sz": "18", "color": "E74C3C"})

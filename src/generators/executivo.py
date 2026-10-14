@@ -20,11 +20,14 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         self.c_gray = RGBColor(113, 128, 150)
 
     def _setup_page(self) -> None:
+        DocxStyleHelper.set_document_default_font(self.doc, "Segoe UI", 9.5)
         for s in self.doc.sections:
-            s.top_margin = Inches(0.5)
-            s.bottom_margin = Inches(0.5)
-            s.left_margin = Inches(0.65)
-            s.right_margin = Inches(0.65)
+            s.page_width = Inches(8.27)
+            s.page_height = Inches(11.69)
+            s.top_margin = Inches(0.47)
+            s.bottom_margin = Inches(0.47)
+            s.left_margin = Inches(0.55)
+            s.right_margin = Inches(0.55)
 
     def _add_section_title(self, titulo: str) -> None:
         p = self.doc.add_paragraph()
@@ -32,6 +35,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         p.paragraph_format.space_after = Pt(4)
         DocxStyleHelper.add_bottom_paragraph_border(p, "C05621", size="12")
         r = p.add_run(titulo.upper())
+        r.font.name = "Georgia"
         r.font.size = Pt(11)
         r.font.bold = True
         r.font.color.rgb = self.c_blue
@@ -45,6 +49,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         p_name.paragraph_format.space_before = Pt(4)
         p_name.paragraph_format.space_after = Pt(2)
         r_name = p_name.add_run(self.curriculo.candidato.nome.upper())
+        r_name.font.name = "Georgia"
         r_name.font.size = Pt(22)
         r_name.font.bold = True
         r_name.font.color.rgb = self.c_blue
@@ -72,7 +77,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         self._add_section_title("Sobre Mim")
         tbl = self.doc.add_table(rows=1, cols=1)
         c = tbl.cell(0, 0)
-        c.width = Inches(7.2)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F7FAFC")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "C05621"})
@@ -85,7 +90,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         self._add_section_title("Objetivo Profissional")
         tbl = self.doc.add_table(rows=1, cols=1)
         c = tbl.cell(0, 0)
-        c.width = Inches(7.2)
+        c.width = Inches(7.17)
         DocxStyleHelper.set_cell_background(c, "F7FAFC")
         DocxStyleHelper.set_cell_margins(c, top=140, bottom=140, left=160, right=160)
         DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "24", "color": "1A365D"})
@@ -99,7 +104,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         if not self.curriculo.experiencias:
             tbl = self.doc.add_table(rows=1, cols=1)
             c = tbl.cell(0, 0)
-            c.width = Inches(7.2)
+            c.width = Inches(7.17)
             DocxStyleHelper.set_cell_background(c, "F7FAFC")
             DocxStyleHelper.set_cell_margins(c, top=100, bottom=100, left=140, right=140)
             DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "18", "color": "1A365D"})
@@ -161,7 +166,7 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
                 if i + col_idx < len(itens):
                     titulo, periodo, inst, desc = itens[i + col_idx]
                     cell = row.cells[col_idx]
-                    cell.width = Inches(3.55)
+                    cell.width = Inches(3.585)
                     DocxStyleHelper.set_cell_background(cell, "F8FAFC")
                     DocxStyleHelper.set_cell_margins(cell, top=100, bottom=100, left=120, right=120)
                     DocxStyleHelper.set_cell_borders(
