@@ -218,3 +218,7 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+.firebase/
+.gitignore
+.firebaserc
+firebase.json

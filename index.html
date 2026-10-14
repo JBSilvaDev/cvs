@@ -24,24 +24,60 @@
       font-family: 'JetBrains Mono', monospace;
     }
 
-    /* Estilização da folha A4 no Preview */
+    /* Estilização de cada folha A4 no Preview */
     .a4-page {
       width: 210mm;
       min-height: 297mm;
-      height: auto;
+      max-height: 297mm;
+      height: 297mm;
       background-color: #ffffff;
-      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
-      margin: 0 auto 30px auto;
-      transition: transform 0.2s ease;
-      transform-origin: top center;
-      position: relative;
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+      border-radius: 4px;
+      margin: 0 auto;
+      padding: 12mm 14mm;
       box-sizing: border-box;
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+    }
+
+    /* Borda e espaçador visual entre páginas no Preview */
+    .a4-page-card {
+      width: 100%;
+      max-width: 210mm;
+      margin-bottom: 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .a4-page-header-tag {
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .a4-page-footer-border {
+      position: absolute;
+      bottom: 0;
+      left: 14mm;
+      right: 14mm;
+      height: 2px;
+      background: #e2e8f0;
     }
 
     @media print {
       @page {
         size: A4 portrait;
-        margin: 12mm 15mm;
+        margin: 0;
       }
       html, body {
         background: #ffffff !important;
@@ -51,7 +87,7 @@
         margin: 0 !important;
         padding: 0 !important;
       }
-      header, .no-print, #toast-container, section.no-print {
+      header, .no-print, #toast-container, section.no-print, .a4-page-header-tag, .a4-page-footer-border {
         display: none !important;
       }
       main {
@@ -69,17 +105,42 @@
         padding: 0 !important;
         margin: 0 !important;
       }
-      .a4-page, #preview-container {
-        position: static !important;
-        width: 100% !important;
-        max-width: 100% !important;
-        min-height: auto !important;
-        height: auto !important;
+      #preview-container {
+        display: block !important;
+        width: 210mm !important;
+        margin: 0 auto !important;
+        padding: 0 !important;
+      }
+      .a4-page-card {
+        display: block !important;
+        width: 210mm !important;
+        max-width: 210mm !important;
         margin: 0 !important;
         padding: 0 !important;
+        page-break-after: always !important;
+        break-after: page !important;
+      }
+      .a4-page-card:last-child {
+        page-break-after: auto !important;
+        break-after: auto !important;
+      }
+      .a4-page {
+        width: 210mm !important;
+        min-width: 210mm !important;
+        max-width: 210mm !important;
+        height: 297mm !important;
+        min-height: 297mm !important;
+        max-height: 297mm !important;
+        margin: 0 !important;
+        padding: 12mm 14mm !important;
         box-shadow: none !important;
         border: none !important;
-        background: transparent !important;
+        border-radius: 0 !important;
+        background: #ffffff !important;
+        overflow: hidden !important;
+        box-sizing: border-box !important;
+        page-break-inside: avoid !important;
+        break-inside: avoid !important;
       }
     }
 
@@ -403,9 +464,9 @@
         </div>
       </div>
 
-      <!-- FOLHA A4 CONTAINER -->
-      <div id="preview-container" class="a4-page p-8 text-slate-800 transition-all">
-        <!-- O conteúdo dinâmico do modelo renderizado entra aqui -->
+      <!-- FOLHA A4 CONTAINER (ENVÓLUCRO DE PÁGINAS) -->
+      <div id="preview-container" class="w-full flex flex-col items-center">
+        <!-- As páginas A4 (.a4-page) são geradas dinamicamente aqui -->
       </div>
 
     </section>
@@ -1092,38 +1153,228 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       showToast("Dados padrão restaurados!", "info");
     }
 
-    // RENDERIZADOR DO PREVIEW VISUAL A4 (DELEGADO AO MÓDULO js/previews.js)
+    // RENDERIZADOR DO PREVIEW VISUAL A4 (COM PAGINAÇÃO MULTI-FOLHAS)
     function renderizarPreview() {
       const container = document.getElementById('preview-container');
       if (!container) return;
 
-      if (window.CurriculoPreviews && typeof window.CurriculoPreviews.render === 'function') {
-        container.innerHTML = window.CurriculoPreviews.render(modeloSelecionado, dadosCV);
+      if (!window.CurriculoPreviews || typeof window.CurriculoPreviews.render !== 'function') {
+        return;
       }
 
-      // Calcula estimativa de páginas para o indicador visual
-      setTimeout(() => {
-        const pageInfo = document.getElementById('preview-page-info');
-        if (container && pageInfo) {
-          const alturaPx = container.scrollHeight;
-          const larguraPx = container.offsetWidth || 794;
-          const alturaA4Px = (larguraPx * 297) / 210;
-          const numPaginas = Math.max(1, Math.ceil(alturaPx / alturaA4Px));
+      const rawHtml = window.CurriculoPreviews.render(modeloSelecionado, dadosCV);
+      
+      // Criamos um elemento de medição no DOM com dimensões reais A4
+      const measureHost = document.createElement('div');
+      measureHost.style.position = 'fixed';
+      measureHost.style.left = '-9999px';
+      measureHost.style.top = '0';
+      measureHost.style.width = '210mm';
+      measureHost.style.padding = '12mm 14mm';
+      measureHost.style.boxSizing = 'border-box';
+      measureHost.style.visibility = 'hidden';
+      measureHost.style.pointerEvents = 'none';
+      measureHost.innerHTML = rawHtml;
+      document.body.appendChild(measureHost);
 
-          if (numPaginas > 1) {
-            pageInfo.innerHTML = `
-              <i data-lucide="files" class="w-3.5 h-3.5 text-amber-600"></i>
-              <span class="text-amber-700 font-semibold">${numPaginas} Páginas A4</span>
+      const rootNode = measureHost.firstElementChild;
+      if (!rootNode) {
+        document.body.removeChild(measureHost);
+        container.innerHTML = rawHtml;
+        return;
+      }
+
+      // Altura máxima segura de conteúdo para 1 folha A4 (297mm - 24mm margens = 273mm ≈ 1030px; margem de segurança = 940px)
+      const maxInnerHeight = 940;
+      const rootStyle = rootNode.getAttribute('style') || '';
+
+      // Verifica se tudo cabe em 1 página
+      if (rootNode.offsetHeight <= maxInnerHeight + 10) {
+        document.body.removeChild(measureHost);
+        container.innerHTML = `
+          <div class="a4-page-card">
+            <div class="a4-page text-slate-800">
+              <div style="${rootStyle}">
+                ${rootNode.innerHTML}
+              </div>
+              <div class="a4-page-footer-border no-print"></div>
+            </div>
+          </div>
+        `;
+        atualizarBadgePaginas(1);
+        return;
+      }
+
+      // Distribuição inteligente em múltiplas páginas
+      const pages = [];
+      let currentPage = [];
+      let currentHeight = 0;
+
+      // Se for modelo com layout de 2 colunas (Sidebar modelo 4)
+      if (modeloSelecionado === '4' || modeloSelecionado === 'sidebar') {
+        const sidebar = rootNode.children[0];
+        const rightCol = rootNode.children[1];
+        if (sidebar && rightCol) {
+          const rightBlocks = Array.from(rightCol.children);
+          rightBlocks.forEach(block => {
+            const bHeight = block.offsetHeight;
+            if (currentHeight + bHeight <= maxInnerHeight || currentPage.length === 0) {
+              currentPage.push(block.outerHTML);
+              currentHeight += bHeight;
+            } else {
+              pages.push(currentPage);
+              currentPage = [block.outerHTML];
+              currentHeight = bHeight;
+            }
+          });
+          if (currentPage.length > 0) pages.push(currentPage);
+
+          document.body.removeChild(measureHost);
+
+          let htmlFinal = '';
+          const totalPaginas = pages.length;
+          pages.forEach((pBlocks, idx) => {
+            const numPagina = idx + 1;
+            const sidebarHtml = idx === 0 
+              ? sidebar.outerHTML 
+              : `<div style="${sidebar.getAttribute('style') || ''}"><div style="text-align: center; color: #94A3B8; font-size: 11px; padding-top: 10px;">(Continuação)</div></div>`;
+            
+            htmlFinal += `
+              <div class="a4-page-card">
+                <div class="a4-page-header-tag no-print">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Página ${numPagina} de ${totalPaginas}</span>
+                </div>
+                <div class="a4-page text-slate-800">
+                  <div style="${rootStyle}">
+                    ${sidebarHtml}
+                    <div style="${rightCol.getAttribute('style') || ''}">
+                      ${pBlocks.join('')}
+                    </div>
+                  </div>
+                  <div class="a4-page-footer-border no-print"></div>
+                </div>
+              </div>
             `;
-          } else {
-            pageInfo.innerHTML = `
-              <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
-              <span>Folha A4 (1 pág)</span>
-            `;
-          }
-          lucide.createIcons();
+          });
+
+          container.innerHTML = htmlFinal;
+          atualizarBadgePaginas(totalPaginas);
+          return;
         }
-      }, 50);
+      }
+
+      // Modelos padrão (1, 2, 3, 5)
+      const blocks = Array.from(rootNode.children);
+
+      blocks.forEach(block => {
+        const bHeight = block.offsetHeight;
+
+        // Se cabe na página atual
+        if (currentHeight + bHeight <= maxInnerHeight) {
+          currentPage.push(block.outerHTML);
+          currentHeight += bHeight;
+        } else {
+          // Se não cabe, verifica se o bloco tem sub-itens que podem ser divididos (ex: experiências)
+          const subChildren = Array.from(block.children);
+          if (subChildren.length >= 2 && currentHeight + 120 <= maxInnerHeight) {
+            const heading = subChildren[0];
+            let fitSubItems = [];
+            let remainingSubItems = [];
+            let tempH = heading.offsetHeight;
+
+            for (let i = 1; i < subChildren.length; i++) {
+              const subH = subChildren[i].offsetHeight;
+              if (currentHeight + tempH + subH <= maxInnerHeight && remainingSubItems.length === 0) {
+                fitSubItems.push(subChildren[i].outerHTML);
+                tempH += subH;
+              } else {
+                remainingSubItems.push(subChildren[i].outerHTML);
+              }
+            }
+
+            if (fitSubItems.length > 0) {
+              const blockStyle = block.getAttribute('style') || '';
+              currentPage.push(`
+                <div style="${blockStyle}">
+                  ${heading.outerHTML}
+                  ${fitSubItems.join('')}
+                </div>
+              `);
+              pages.push(currentPage);
+              currentPage = [];
+              currentHeight = 0;
+
+              if (remainingSubItems.length > 0) {
+                currentPage.push(`
+                  <div style="${blockStyle}">
+                    ${remainingSubItems.join('')}
+                  </div>
+                `);
+                currentHeight = remainingSubItems.reduce((acc, _, idx) => acc + (subChildren[idx + 1 + fitSubItems.length]?.offsetHeight || 40), 0);
+              }
+              return;
+            }
+          }
+
+          // Se a página atual já possui conteúdo, encerra e abre uma nova página
+          if (currentPage.length > 0) {
+            pages.push(currentPage);
+            currentPage = [];
+            currentHeight = 0;
+          }
+
+          currentPage.push(block.outerHTML);
+          currentHeight += bHeight;
+        }
+      });
+
+      if (currentPage.length > 0) {
+        pages.push(currentPage);
+      }
+
+      document.body.removeChild(measureHost);
+
+      const totalPaginas = pages.length;
+      let htmlFinal = '';
+
+      pages.forEach((pBlocks, idx) => {
+        const numPagina = idx + 1;
+        htmlFinal += `
+          <div class="a4-page-card">
+            <div class="a4-page-header-tag no-print">
+              <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600"></i>
+              <span>Página ${numPagina} de ${totalPaginas}</span>
+            </div>
+            <div class="a4-page text-slate-800">
+              <div style="${rootStyle}">
+                ${pBlocks.join('')}
+              </div>
+              <div class="a4-page-footer-border no-print"></div>
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = htmlFinal;
+      atualizarBadgePaginas(totalPaginas);
+    }
+
+    function atualizarBadgePaginas(numPaginas) {
+      const pageInfo = document.getElementById('preview-page-info');
+      if (!pageInfo) return;
+      if (numPaginas > 1) {
+        pageInfo.innerHTML = `
+          <i data-lucide="files" class="w-3.5 h-3.5 text-amber-600"></i>
+          <span class="text-amber-700 font-semibold">${numPaginas} Páginas A4</span>
+        `;
+      } else {
+        pageInfo.innerHTML = `
+          <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
+          <span>Folha A4 (1 pág)</span>
+        `;
+      }
+      lucide.createIcons();
     }
 
     // TOAST HELPER

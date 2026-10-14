@@ -1,5 +1,7 @@
 # 📄 Gerador de Currículos Profissionais
 
+Site online: [Gerador CV](https://geradorcv.web.app/)
+
 Solução prática e automatizada para criação e personalização de currículos profissionais elegantes, garantindo uma apresentação moderna, atrativa e padronizada para processos seletivos.
 
 ---
