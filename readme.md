@@ -1,0 +1,1 @@
+projeto para gerar curriculo vitae automaticamente a partir de informações fornecidas pelo usuário. O sistema permite que o usuário insira seus dados pessoais, experiências profissionais, habilidades e educação, e gera um currículo formatado de forma profissional.
