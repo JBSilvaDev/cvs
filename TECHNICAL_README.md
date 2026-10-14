@@ -178,7 +178,7 @@ A aplicação adota o princípio de **Privacy by Design** e **Zero-Backend Archi
 - **Gerenciamento de Estado e Reset:**
   - `confirmarRestaurarExemplo()`: restaura o JSON padrão de demonstração (`DADOS_DEFAULT`).
   - `confirmarLimparTudo()`: reinicia o estado para campos limpos em branco (`DADOS_VAZIOS`).
-- **Modal de Conformidade LGPD:** Exibido automaticamente no primeiro acesso para ciência e aceite do usuário sobre o armazenamento local e ausência de banco de dados em nuvem.
+- **Modal de Conformidade LGPD (Gate Obrigatório):** Exibido automaticamente como barreira inicial no primeiro acesso (`obrigatorio = true`). O acesso à interface de edição e geração de currículos é condicionado ao aceite explícito dos termos pelo usuário. Em caso de recusa, uma tela de bloqueio orientativa é apresentada até que os termos sejam revisados e aceitos.
 
 ---
 
