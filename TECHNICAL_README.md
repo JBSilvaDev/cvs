@@ -12,10 +12,11 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
 cvs/
 ├── README.md                          # Documentação funcional para o usuário final
 ├── TECHNICAL_README.md                # Documentação técnica e guia de desenvolvimento
+├── index.html                         # Aplicação Web SPA (Editor, Live Preview e Pyodide WASM)
 ├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
 ├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
 │
-├── src/                               # Módulos do Core POO
+├── src/                               # Módulos do Core POO (Python)
 │   ├── __init__.py                    # Exportação pública dos componentes do pacote
 │   ├── models.py                      # Entidades de Domínio e Dataclasses
 │   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
@@ -30,11 +31,11 @@ cvs/
 │       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
 │       └── tech.py                    # CurriculoTechGenerator (Modelo 05)
 │
-├── modelo_01_classico.html            # Template HTML 01: Clássico Corporativo (Navy & Red)
-├── modelo_02_executivo.html           # Template HTML 02: Executivo Elegante (Deep Blue & Amber)
-├── modelo_03_minimalista.html         # Template HTML 03: Minimalista Clean (Charcoal & Forest Green)
-├── modelo_04_sidebar.html             # Template HTML 04: Sidebar 2 Colunas (Dark Slate Sidebar)
-└── modelo_05_tech.html                # Template HTML 05: Tech & Inovação (Indigo & Modern Violet)
+├── modelo_01_classico.html            # Template HTML standalone 01 (Legado/Opcional)
+├── modelo_02_executivo.html           # Template HTML standalone 02 (Legado/Opcional)
+├── modelo_03_minimalista.html         # Template HTML standalone 03 (Legado/Opcional)
+├── modelo_04_sidebar.html             # Template HTML standalone 04 (Legado/Opcional)
+└── modelo_05_tech.html                # Template HTML standalone 05 (Legado/Opcional)
 ```
 
 ---
@@ -156,8 +157,10 @@ python main.py --all
 
 O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) é uma aplicação **Single-Page Application (SPA)** 100% estática que executa o código Python diretamente dentro do navegador do usuário, **sem necessidade de nenhum servidor backend**:
 
-- **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para compilar o interpretador CPython em WebAssembly.
+- **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para executar CPython em WebAssembly no navegador.
 - **Gerenciador de Pacotes no Browser:** O `micropip` instala a biblioteca `python-docx` em memória virtual durante a inicialização.
-- **Preview Dinâmico:** Atualização reativa de formulário e editor JSON em tempo real.
-- **Download Binário sem Servidor:** O script Python gera o `.docx` no sistema de arquivos virtual `/tmp/`, exporta os bytes via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
+- **Carregamento Modular Dinâmico (`src/`):** Em vez de duplicar código embutido no HTML, a aplicação realiza `fetch()` assíncrono de todos os arquivos da pasta [`src/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/) e os monta na árvore de diretórios do Virtual File System do Pyodide (`/home/pyodide/src/`).
+- **Bridge JS-Python:** O JavaScript invoca diretamente `CurriculoGeneratorFactory.get_generator(modelo_id, curriculo)` e compila o `.docx` em `/tmp/`.
+- **Download Binário sem Servidor:** O Pyodide exporta os bytes gerados via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
+
 
