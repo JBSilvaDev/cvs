@@ -196,11 +196,12 @@ O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20
 A aplicação adota o princípio de **Privacy by Design** e **Zero-Backend Architecture**:
 
 - **Armazenamento de Dados & API Keys:** Os dados digitados pelo usuário persistem exclusivamente na chave `cv_dados_usuario` do `localStorage` do navegador do cliente. O modelo selecionado é persistido em `cv_modelo_selecionado`, o aceite dos termos em `cv_termo_aceito` e a chave de API do Gemini em `cv_gemini_api_key`.
-- **Persistência de Credenciais de IA:** Ao acionar a limpeza dos dados do formulário (`restaurarDadosExemplo`), a chave `cv_gemini_api_key` é propositalmente preservada no `localStorage`, evitando que o usuário precise digitá-la novamente.
+- **Persistência e Exclusão de Credenciais de IA:** Ao acionar a limpeza dos dados do formulário (`restaurarDadosExemplo`), a chave `cv_gemini_api_key` é propositalmente preservada no `localStorage` por comodidade. O usuário pode excluir a chave a qualquer momento através do botão "Excluir Chave" (`removerChaveIA()`) dentro do modal de configuração de IA.
 - **Isolamento Total:** Nenhuma requisição HTTP envia dados de formulário, currículo ou telemetria para servidores terceiros (exceto chamadas diretas client-side do navegador para a API do Google Gemini quando o recurso de IA é explicitamente acionado pelo usuário).
 - **Gerenciamento de Estado e Reset:**
   - `restaurarDadosExemplo()`: reinicia o formulário para campos limpos em branco (`DADOS_VAZIOS`), mantendo a chave da IA intacta.
   - `carregarExemploJson()`: carrega os dados completos de demonstração (`DADOS_DEFAULT`).
+  - `removerChaveIA()`: apaga permanentemente a chave de API do Gemini do `localStorage` e redefine os indicadores visuais de IA.
 - **Modal de Conformidade LGPD (Gate Obrigatório):** Exibido automaticamente como barreira inicial no primeiro acesso (`obrigatorio = true`). O acesso à interface de edição e geração de currículos é condicionado ao aceite explícito dos termos pelo usuário. Em caso de recusa, uma tela de bloqueio orientativa é apresentada até que os termos sejam revisados e aceitos.
 
 ---
