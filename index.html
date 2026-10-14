@@ -885,7 +885,7 @@
 
         await pyodideInstance.loadPackage("micropip");
         const micropip = pyodideInstance.pyimport("micropip");
-        await micropip.install("python-docx");
+        await micropip.install("python-docx==1.1.2");
 
         statusEl.innerHTML = `
           <div class="w-2 h-2 rounded-full bg-indigo-500 animate-pulse"></div>

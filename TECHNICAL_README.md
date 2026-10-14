@@ -43,13 +43,35 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
 
 ---
 
-## 📦 Dependências
+## 📦 Dependências e Controle Estrito de Versões
 
-O projeto utiliza **Python 3.8+** e a biblioteca `python-docx`:
+O projeto adota versionamento estrito (pinning) para todas as dependências de runtime WebAssembly e Python local, prevenindo que quebras de compatibilidade (*breaking changes*) em pacotes de terceiros afetem a geração dos documentos Word.
 
-```bash
-pip install python-docx google-genai
-```
+### Versões Atuais Setadas no Projeto:
+
+| Componente / Pacote | Versão Setada | Ambiente de Uso | Localização do Controle |
+|---|---|---|---|
+| **Pyodide (CPython WASM)** | `v0.26.2` | Navegador (WebAssembly) | [`index.html`](index.html#L26) (`<script src=".../v0.26.2/full/pyodide.js">`) |
+| **python-docx** | `1.1.2` | WebAssembly & Backend/CLI | [`index.html`](index.html#L888) (`micropip.install`) e [`requirements.txt`](requirements.txt) |
+| **google-genai** | `0.1.1` | Backend / CLI / Scripts Python | [`requirements.txt`](requirements.txt) |
+
+---
+
+### 🔄 Como Alterar ou Atualizar Versões:
+
+Caso você precise atualizar ou alterar a versão de algum pacote:
+
+1. **Para atualizar pacotes no Navegador (WebAssembly):**
+   - **Pyodide:** Altere a tag `<script src="https://cdn.jsdelivr.net/pyodide/vX.Y.Z/full/pyodide.js"></script>` no cabeçalho do [`index.html`](index.html#L26).
+   - **python-docx:** No [`index.html`](index.html#L888), atualize a string em `await micropip.install("python-docx==X.Y.Z");`.
+   - **Cache dos Módulos Python:** Se alterar a estrutura interna de `src/`, incremente a constante `CACHE_PYTHON_NAME` no [`index.html`](index.html) (ex: de `_v1` para `_v2`) para forçar os navegadores dos usuários a invalidar o cache local e baixar a nova versão.
+
+2. **Para atualizar pacotes no Ambiente Local / Backend:**
+   - Edite o arquivo [`requirements.txt`](requirements.txt) com as novas versões desejadas.
+   - Execute no terminal:
+     ```bash
+     pip install -r requirements.txt --upgrade
+     ```
 
 ---
 
@@ -99,41 +121,41 @@ pip install python-docx google-genai
 
 ## 🏛️ Padrões de Projeto (Design Patterns)
 
-### 1. Entidades de Domínio ([`src/models.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py))
-- [`Candidato`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Representação tipada do candidato e métodos auxiliares de formatação de contato.
-- [`Experiencia`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Registros profissionais com listas de realizações (suporta de 1 a 3 experiências).
-- [`Educacao`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Formação acadêmica regular (curso, instituição, período).
-- [`CursoCertificado`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Certificações e cursos complementares (com campo opcional de descrição).
-- [`Curriculo`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`), com suporte nativo aos atributos opcionais `sobre_mim` e `sem_experiencia_texto`.
+### 1. Entidades de Domínio ([`src/models.py`](src/models.py))
+- [`Candidato`](src/models.py): Representação tipada do candidato e métodos auxiliares de formatação de contato.
+- [`Experiencia`](src/models.py): Registros profissionais com listas de realizações (suporta de 1 a 3 experiências).
+- [`Educacao`](src/models.py): Formação acadêmica regular (curso, instituição, período).
+- [`CursoCertificado`](src/models.py): Certificações e cursos complementares (com campo opcional de descrição).
+- [`Curriculo`](src/models.py): Raiz agregadora (`Curriculo.from_json("dados_cv.json")`), com suporte nativo aos atributos opcionais `sobre_mim` e `sem_experiencia_texto`.
 
-### 2. Template Method Pattern ([`src/generators/base.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py))
-A classe [`AbstractCurriculoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/base.py) define o algoritmo esqueleto de geração:
+### 2. Template Method Pattern ([`src/generators/base.py`](src/generators/base.py))
+A classe [`AbstractCurriculoGenerator`](src/generators/base.py) define o algoritmo esqueleto de geração:
 - `generate()` -> `_setup_page()` -> `_build_header()` -> `_build_sobre_mim()` (se preenchido) -> `_build_objetivo()` -> `_build_experiencias()` -> `_build_educacao_certificados()` -> `_build_habilidades()` -> `_save()`.
 
-### 3. Strategy Pattern (Geradores Concretos em [`src/generators/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/))
+### 3. Strategy Pattern (Geradores Concretos em [`src/generators/`](src/generators/))
 Cada estilo visual é isolado em seu próprio módulo:
-- [`CurriculoClassicoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/classico.py): Clássico Corporativo (Navy & Coral).
-- [`CurriculoExecutivoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/executivo.py): Executivo Elegante (Deep Blue & Amber).
-- [`CurriculoMinimalistaGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/minimalista.py): Minimalista Clean (Charcoal & Forest Green).
-- [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/sidebar.py): Duas Colunas com Dark Sidebar via XML Shading.
-- [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech.py): Modern Tech Indigo com cards e badges.
-- [`CurriculoModernoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/moderno.py): Moderno Esmeralda (Emerald & Mint) com visual contemporâneo.
-- [`CurriculoTechMidnightGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech_midnight.py): Tech Midnight (Midnight `#1A1A2E`, Indigo `#6366F1`, Sidebar Cinza `#F4F4F5` e QR Code de Contato).
-- [`CurriculoOperacoesGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/operacoes.py): Engenharia & Operações (Graphite & Orange) com marcadores técnicos.
-- [`CurriculoTimelineGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/timeline.py): Linha do Tempo (Teal & Cyan) com nós cronológicos.
-- [`CurriculoCompactoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/compacto.py): Compacto ATS Friendly (Black & White) 100% linear.
+- [`CurriculoClassicoGenerator`](src/generators/classico.py): Clássico Corporativo (Navy & Coral).
+- [`CurriculoExecutivoGenerator`](src/generators/executivo.py): Executivo Elegante (Deep Blue & Amber).
+- [`CurriculoMinimalistaGenerator`](src/generators/minimalista.py): Minimalista Clean (Charcoal & Forest Green).
+- [`CurriculoSidebarGenerator`](src/generators/sidebar.py): Duas Colunas com Dark Sidebar via XML Shading.
+- [`CurriculoTechGenerator`](src/generators/tech.py): Modern Tech Indigo com cards e badges.
+- [`CurriculoModernoGenerator`](src/generators/moderno.py): Moderno Esmeralda (Emerald & Mint) com visual contemporâneo.
+- [`CurriculoTechMidnightGenerator`](src/generators/tech_midnight.py): Tech Midnight (Midnight `#1A1A2E`, Indigo `#6366F1`, Sidebar Cinza `#F4F4F5` e QR Code de Contato).
+- [`CurriculoOperacoesGenerator`](src/generators/operacoes.py): Engenharia & Operações (Graphite & Orange) com marcadores técnicos.
+- [`CurriculoTimelineGenerator`](src/generators/timeline.py): Linha do Tempo (Teal & Cyan) com nós cronológicos.
+- [`CurriculoCompactoGenerator`](src/generators/compacto.py): Compacto ATS Friendly (Black & White) 100% linear.
 
-### 4. Factory Pattern ([`src/factory.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py))
-A classe [`CurriculoGeneratorFactory`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py) mapeia chaves, números (1 a 10) e slugs para suas respectivas classes e metadados.
+### 4. Factory Pattern ([`src/factory.py`](src/factory.py))
+A classe [`CurriculoGeneratorFactory`](src/factory.py) mapeia chaves, números (1 a 10) e slugs para suas respectivas classes e metadados.
 
-### 5. Facade / Orchestrator ([`src/manager.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py))
-A classe [`CurriculoManager`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py) encapsula todo o fluxo de ingestão de dados e disparo individual ou em lote.
+### 5. Facade / Orchestrator ([`src/manager.py`](src/manager.py))
+A classe [`CurriculoManager`](src/manager.py) encapsula todo o fluxo de ingestão de dados e disparo individual ou em lote.
 
-### 6. XML Style Helper ([`src/helpers.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py))
-A classe [`DocxStyleHelper`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py) provê utilitários estáticos para manipulação da árvore OpenXML (`w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
+### 6. XML Style Helper ([`src/helpers.py`](src/helpers.py))
+A classe [`DocxStyleHelper`](src/helpers.py) provê utilitários estáticos para manipulação da árvore OpenXML (`w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
 
-### 7. AI Enhancer Module ([`src/ai_enhancer.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/ai_enhancer.py))
-A classe [`AIEnhancer`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/ai_enhancer.py) implementa a integração direta via biblioteca oficial `google-genai` (`client = genai.Client(api_key=key)`), suportando o novo esquema de chaves de API (`AQ.***`) e roteamento exclusivo pelos modelos da série Gemini 3.x:
+### 7. AI Enhancer Module ([`src/ai_enhancer.py`](src/ai_enhancer.py))
+A classe [`AIEnhancer`](src/ai_enhancer.py) implementa a integração direta via biblioteca oficial `google-genai` (`client = genai.Client(api_key=key)`), suportando o novo esquema de chaves de API (`AQ.***`) e roteamento exclusivo pelos modelos da série Gemini 3.x:
 - `gemini-3.6-flash`
 - `gemini-3.5-flash-lite`
 - `gemini-3.1-flash-lite`
@@ -150,9 +172,29 @@ Otimizações contextuais suportadas:
 
 ---
 
+## 💻 Clonagem do Repositório e Configuração do Ambiente
+
+```bash
+# 1. Clonar o repositório
+git clone https://github.com/JBSilvaDev/cvs.git
+cd cvs
+
+# 2. Criar e ativar ambiente virtual (opcional, recomendado)
+python -m venv .venv
+# No Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# No Linux/macOS:
+source .venv/bin/activate
+
+# 3. Instalar dependências locais
+pip install -r requirements.txt
+```
+
+---
+
 ## 🚀 Opções de Execução da CLI (`main.py`)
 
-O arquivo [`main.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/main.py) suporta tanto modo interativo quanto parâmetros de linha de comando:
+O arquivo [`main.py`](main.py) suporta tanto modo interativo quanto parâmetros de linha de comando:
 
 ### 1. Modo Interativo (Menu no Terminal):
 ```bash
@@ -180,12 +222,12 @@ python main.py --all
 
 ## ⚡ Aplicação Web Client-Side (Python no Navegador via WebAssembly)
 
-O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) é uma aplicação **Single-Page Application (SPA)** 100% estática que executa o código Python diretamente dentro do navegador do usuário, **sem necessidade de nenhum servidor backend**:
+O arquivo [`index.html`](index.html) é uma aplicação **Single-Page Application (SPA)** 100% estática que executa o código Python diretamente dentro do navegador do usuário, **sem necessidade de nenhum servidor backend**:
 
 - **Runtime WebAssembly:** Utiliza o [Pyodide](https://pyodide.org/) para executar CPython em WebAssembly no navegador.
 - **Gerenciador de Pacotes no Browser:** O `micropip` instala a biblioteca `python-docx` em memória virtual durante a inicialização.
-- **Carregamento Paralelo & Cache Storage Inteligente (`src/`):** Todos os módulos Python do pacote [`src/`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/) são carregados de forma simultânea e assíncrona (`Promise.all`), sendo persistidos no **Cache Storage** do navegador (`cv_python_modules_cache_v1`). Em recargas subsequentes ou offline, a aplicação consulta o cache e revalida na rede apenas se houver alterações, eliminando downloads redundantes e acelerando a inicialização da VM.
-- **Módulo Modular de Previews (`js/previews.js`):** As funções de template HTML dos 10 modelos de folha A4 foram desacopladas do [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) e centralizadas no objeto [`CurriculoPreviews`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/js/previews.js), simplificando a manutenção visual de cada design.
+- **Carregamento Paralelo & Cache Storage Inteligente (`src/`):** Todos os módulos Python do pacote [`src/`](src/) são carregados de forma simultânea e assíncrona (`Promise.all`), sendo persistidos no **Cache Storage** do navegador (`cv_python_modules_cache_v1`). Em recargas subsequentes ou offline, a aplicação consulta o cache e revalida na rede apenas se houver alterações, eliminando downloads redundantes e acelerando a inicialização da VM.
+- **Módulo Modular de Previews (`js/previews.js`):** As funções de template HTML dos 10 modelos de folha A4 foram desacopladas do [`index.html`](index.html) e centralizadas no objeto [`CurriculoPreviews`](js/previews.js), simplificando a manutenção visual de cada design.
 - **Bridge JS-Python:** O JavaScript invoca diretamente `CurriculoGeneratorFactory.get_generator(modelo_id, curriculo)` e compila o `.docx` em `/tmp/`.
 - **Download Binário sem Servidor:** O Pyodide exporta os bytes gerados via `toJs()` e o JavaScript cria um `Blob` com `URL.createObjectURL` para disparar o download imediato no navegador.
 
@@ -211,7 +253,7 @@ A aplicação adota o princípio de **Privacy by Design** e **Zero-Backend Archi
 O projeto está configurado para deploy contínuo em hospedagem estática via Firebase Hosting:
 
 - **URL de Produção:** [https://geradorcv.web.app](https://geradorcv.web.app) / [https://geradorcv.firebaseapp.com](https://geradorcv.firebaseapp.com)
-- **Configuração:** Gerenciada através dos arquivos [`firebase.json`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/firebase.json) e [`.firebaserc`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/.firebaserc).
+- **Configuração:** Gerenciada através dos arquivos [`firebase.json`](firebase.json) e [`.firebaserc`](.firebaserc).
 - **Comando de Deploy:**
   ```bash
   firebase deploy --only hosting

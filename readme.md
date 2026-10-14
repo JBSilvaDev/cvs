@@ -1,6 +1,7 @@
 # 📄 Gerador de Currículos Profissionais
 
-> 🌐 **Acesse a aplicação online:** [geradorcv.web.app](https://geradorcv.web.app/)
+> 🌐 **Acesse a aplicação online:** [geradorcv.web.app](https://geradorcv.web.app/)  
+> 💻 **Repositório GitHub:** [cv's](https://github.com/JBSilvaDev/cvs)
 
 Solução prática e automatizada para criação e personalização de currículos profissionais elegantes, garantindo uma apresentação moderna, atrativa e padronizada para processos seletivos.
 
@@ -40,17 +41,24 @@ Agora com suporte completo e interativo para:
 ## 🚀 Como usar e personalizar
 
 ### Opção 1: No Navegador (Online ou Local - Sem Instalar Nada)
-1. Acesse diretamente [geradorcv.web.app](https://geradorcv.web.app/) ou abra o arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) no seu navegador.
+1. Acesse diretamente [geradorcv.web.app](https://geradorcv.web.app/) ou abra o arquivo [`index.html`](index.html) no seu navegador.
 2. Personalize seus dados pelo formulário dinâmico (com campos para Dados Pessoais, Sobre Mim, Objetivo, Experiências, Educação, Cursos e Habilidades) ou pelo editor JSON.
 3. Alterne entre os 10 modelos com visualização instantânea em folha A4 e clique em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
 
-### Opção 2: Pelo Terminal / Linha de Comando (Python)
-1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize suas informações.
-2. **Execute o gerador:**
+### Opção 2: Executando Localmente no Computador
+1. **Clone o repositório:**
    ```bash
-   python main.py
+   git clone https://github.com/JBSilvaDev/cvs.git
+   cd cvs
    ```
-   *Escolha o modelo desejado pelo menu interativo ou gere todos os 10 modelos de uma só vez.*
+2. **Abra no navegador (opcional):** Basta dar dois cliques no arquivo [`index.html`](index.html) para abrir a aplicação completa no seu navegador sem precisar de servidor.
+3. **Ou utilize via linha de comando (Python):**
+   - Personalize seus dados no arquivo `dados_cv.json`.
+   - Execute o gerador:
+     ```bash
+     python main.py
+     ```
+   - Escolha o modelo desejado pelo menu interativo ou gere todos de uma vez.
 
 ---
 
