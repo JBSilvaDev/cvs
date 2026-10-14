@@ -179,7 +179,7 @@
             WASM Client-Side
           </span>
         </h1>
-        <p class="text-xs text-slate-500">100% no navegador com Python WebAssembly (Zero Backend)</p>
+        <p class="text-xs text-slate-500">100% no navegador, grátis e sem burocracia</p>
       </div>
     </div>
 
@@ -211,7 +211,7 @@
 
       <button id="btn-download-docx" onclick="gerarWordClientSide()" disabled class="flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white bg-indigo-600 hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed rounded-lg shadow-sm transition">
         <i data-lucide="download" class="w-4 h-4"></i>
-        <span>Baixar .docx (Python)</span>
+        <span>Baixar (WORD)</span>
       </button>
     </div>
   </header>
@@ -492,6 +492,25 @@
 
   </main>
 
+  <!-- FOOTER INFORMATIVO & CRÉDITOS -->
+  <footer class="bg-white border-t border-slate-200 px-6 py-2.5 flex flex-wrap items-center justify-between text-xs text-slate-500 flex-shrink-0 no-print gap-2">
+    <div class="flex items-center gap-2">
+      <span class="text-slate-500">Desenvolvido por</span>
+      <a href="https://github.com/JBSilvaDev" target="_blank" rel="noopener noreferrer" class="font-semibold text-indigo-600 hover:text-indigo-800 hover:underline flex items-center gap-1.5 transition">
+        <i data-lucide="github" class="w-3.5 h-3.5 text-slate-700"></i>
+        <span>JBSilvaDev (Juliano Silva)</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-4">
+      <a href="mailto:jbsilva.dev@outlook.com" class="text-slate-600 hover:text-indigo-600 hover:underline flex items-center gap-1.5 transition" title="Enviar e-mail de contato">
+        <i data-lucide="mail" class="w-3.5 h-3.5 text-slate-400"></i>
+        <span>jbsilva.dev@outlook.com</span>
+      </a>
+      <span class="text-slate-300 hidden sm:inline">|</span>
+      <span class="text-[11px] text-slate-400 hidden sm:inline">100% Client-Side • Privacidade & LGPD</span>
+    </div>
+  </footer>
+
   <!-- Módulos Python carregados dinamicamente via Pyodide Virtual FS a partir de src/ -->
 
   <!-- JAVASCRIPT APPLICATION CORE -->
@@ -709,7 +728,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
         statusEl.className = "flex items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold";
         statusEl.innerHTML = `
           <div class="w-2 h-2 rounded-full bg-emerald-500"></div>
-          <span>Python WASM Pronto</span>
+          <span>Python</span>
         `;
         showToast("Módulos Python (src/) prontos no navegador!", "success");
       } catch (err) {
