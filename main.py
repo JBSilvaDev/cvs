@@ -28,10 +28,10 @@ def exibir_menu() -> str:
         print(f"  [{num}] {meta['nome']}")
         print(f"      ↳ Arquivo: {meta['arquivo']}")
 
-    print("\n  [0] 🌟 Gerar TODOS os 5 modelos simultaneamente")
+    print("\n  [0] 🌟 Gerar TODOS os 10 modelos simultaneamente")
     print("  [Q] Sair")
     print("=" * 65)
-    escolha = input("\n👉 Digite sua opção (0-5 ou Q): ").strip()
+    escolha = input("\n👉 Digite sua opção (0-10 ou Q): ").strip()
     return escolha
 
 
@@ -65,13 +65,13 @@ def main():
     parser.add_argument(
         "-m", "--model",
         type=str,
-        help="ID ou nome do modelo a gerar (1-5, classico, executivo, minimalista, sidebar, tech).",
+        help="ID ou nome do modelo a gerar (1-10, classico, executivo, minimalista, sidebar, tech, moderno, portfolio, operacoes, timeline, compacto).",
         default=None
     )
     parser.add_argument(
         "-a", "--all",
         action="store_true",
-        help="Gera todos os 5 modelos de uma vez."
+        help="Gera todos os 10 modelos de uma vez."
     )
     parser.add_argument(
         "-d", "--data",

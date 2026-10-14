@@ -10,6 +10,12 @@ from src.generators.executivo import CurriculoExecutivoGenerator
 from src.generators.minimalista import CurriculoMinimalistaGenerator
 from src.generators.sidebar import CurriculoSidebarGenerator
 from src.generators.tech import CurriculoTechGenerator
+from src.generators.moderno import CurriculoModernoGenerator
+from src.generators.criativo import CurriculoCriativoGenerator
+from src.generators.operacoes import CurriculoOperacoesGenerator
+from src.generators.timeline import CurriculoTimelineGenerator
+from src.generators.compacto import CurriculoCompactoGenerator
+from src.generators.portfolio import CurriculoPortfolioGenerator
 
 
 class CurriculoGeneratorFactory:
@@ -35,6 +41,30 @@ class CurriculoGeneratorFactory:
         "5": CurriculoTechGenerator,
         "tech": CurriculoTechGenerator,
         "modelo_05": CurriculoTechGenerator,
+
+        "6": CurriculoModernoGenerator,
+        "moderno": CurriculoModernoGenerator,
+        "modelo_06": CurriculoModernoGenerator,
+
+        "7": CurriculoPortfolioGenerator,
+        "portfolio": CurriculoPortfolioGenerator,
+        "dev": CurriculoPortfolioGenerator,
+        "midnight": CurriculoPortfolioGenerator,
+        "modelo_07": CurriculoPortfolioGenerator,
+
+        "8": CurriculoOperacoesGenerator,
+        "operacoes": CurriculoOperacoesGenerator,
+        "engenharia": CurriculoOperacoesGenerator,
+        "modelo_08": CurriculoOperacoesGenerator,
+
+        "9": CurriculoTimelineGenerator,
+        "timeline": CurriculoTimelineGenerator,
+        "modelo_09": CurriculoTimelineGenerator,
+
+        "10": CurriculoCompactoGenerator,
+        "compacto": CurriculoCompactoGenerator,
+        "ats": CurriculoCompactoGenerator,
+        "modelo_10": CurriculoCompactoGenerator,
     }
 
     _METADATA: Dict[str, Dict[str, str]] = {
@@ -63,19 +93,50 @@ class CurriculoGeneratorFactory:
             "nome": "Modelo 05 - Tech & Inovação (Índigo & Violeta)",
             "arquivo": "CV_Modelo_05_Tech.docx",
         },
+        "6": {
+            "slug": "moderno",
+            "nome": "Modelo 06 - Moderno Esmeralda (Emerald & Slate)",
+            "arquivo": "CV_Modelo_06_Moderno.docx",
+        },
+        "7": {
+            "slug": "portfolio",
+            "nome": "Modelo 07 - Portfolio Dev (Modern Midnight & Indigo)",
+            "arquivo": "CV_Modelo_07_Portfolio.docx",
+        },
+        "8": {
+            "slug": "operacoes",
+            "nome": "Modelo 08 - Engenharia & Operações (Graphite & High-Vis Orange)",
+            "arquivo": "CV_Modelo_08_Operacoes.docx",
+        },
+        "9": {
+            "slug": "timeline",
+            "nome": "Modelo 09 - Linha do Tempo / Timeline (Teal & Ocean Blue)",
+            "arquivo": "CV_Modelo_09_Timeline.docx",
+        },
+        "10": {
+            "slug": "compacto",
+            "nome": "Modelo 10 - Compacto ATS Friendly (Black & White Monocromático)",
+            "arquivo": "CV_Modelo_10_Compacto.docx",
+        },
     }
 
     @classmethod
     def normalizar_chave(cls, modelo_id: Union[str, int]) -> str:
-        """Converte o ID para uma chave padronizada ('1' a '5')."""
+        """Converte o ID para uma chave padronizada ('1' a '10')."""
         chave = str(modelo_id).strip().lower()
         if chave in cls._METADATA:
             return chave
         for num, meta in cls._METADATA.items():
-            if chave == meta["slug"] or chave == f"modelo_{num.zfill(2)}":
+            if chave == meta["slug"] or chave == f"modelo_{num.zfill(2)}" or chave == f"modelo_{num}":
                 return num
+        if chave in ["dev", "midnight"]:
+            return "7"
+        if chave == "engenharia":
+            return "8"
+        if chave == "ats":
+            return "10"
         raise ValueError(
-            f"❌ Modelo '{modelo_id}' inválido. Escolha de 1 a 5 ou os nomes: classico, executivo, minimalista, sidebar, tech."
+            f"❌ Modelo '{modelo_id}' inválido. Escolha de 1 a 10 ou os nomes: classico, executivo, minimalista, sidebar, tech, moderno, portfolio, operacoes, timeline, compacto."
         )
 
     @classmethod
@@ -95,4 +156,3 @@ class CurriculoGeneratorFactory:
     def listar_modelos(cls) -> Dict[str, Dict[str, str]]:
         """Lista todos os modelos disponíveis com suas descrições."""
         return cls._METADATA
-

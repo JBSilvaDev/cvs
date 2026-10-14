@@ -8,7 +8,7 @@ Solução prática e automatizada para criação e personalização de currícul
 
 ## 🌟 O que este projeto faz?
 
-Este projeto permite que você mantenha suas informações profissionais organizadas em um único lugar (`dados_cv.json`) e gere instantaneamente versões atualizadas do seu currículo em **5 estilos visuais modernos e exclusivos**, tanto em formato Word (`.docx`) quanto em páginas web (`.html`).
+Este projeto permite que você mantenha suas informações profissionais organizadas em um único lugar (`dados_cv.json`) e gere instantaneamente versões atualizadas do seu currículo em **10 estilos visuais modernos e exclusivos**, tanto em formato Word (`.docx`) quanto em páginas web (`.html`).
 
 Agora com suporte completo e interativo para:
 - **Sobre Mim (Opcional):** Espaço para uma introdução profissional personalizada, destacando perfil e diferenciais.
@@ -19,7 +19,7 @@ Agora com suporte completo e interativo para:
 
 ---
 
-## 🎨 5 Modelos Visuais Disponíveis
+## 🎨 10 Modelos Visuais Disponíveis
 
 | Modelo | Estilo / Identidade Visual | Recomendado para |
 |---|---|---|
@@ -28,6 +28,11 @@ Agora com suporte completo e interativo para:
 | **03. Minimalista Clean** | Grafite & Verde Floresta (`#111827` / `#059669`), grade assimétrica e design nórdico limpo. | Perfis analíticos, processos, qualidade e busca por objetividade. |
 | **04. Sidebar Duas Colunas** | Barra lateral escura (`#1E293B`) com destaque em Ciano e coluna principal clara. | Destacar competências visuais, perfil técnico e organização compacta. |
 | **05. Tech & Inovação** | Cartões em Índigo & Roxo Moderno (`#4F46E5` / `#7C3AED`), chips de habilidades e ícones. | Setor de tecnologia, startups, operações modernas e logística 4.0. |
+| **06. Moderno Esmeralda** | Verde Esmeralda & Menta (`#064E3B` / `#10B981`), cabeçalho em destaque e badges suaves. | Negócios sustentáveis, consultoria, finanças e posições estratégicas. |
+| **07. Portfolio Dev** | Midnight & Indigo (`#1A1A2E` / `#6366F1`), header escuro marcante, barra de apoio e tags de skills. | Desenvolvedores de software, engenheiros de dados, RPA e profissionais de tecnologia. |
+| **08. Engenharia & Operações** | Grafite Industrial & Laranja Aço (`#0F172A` / `#EA580C`), marcadores técnicos `[01 // ...]`. | Engenharia, manufatura, logística pesada, infraestrutura e obras. |
+| **09. Linha do Tempo** | Azul Petróleo & Ciano (`#0E7490` / `#0284C7`), linha do tempo cronológica com nós visuais. | Carreiras com forte evolução e trajetória contínua de crescimento. |
+| **10. Compacto ATS Friendly** | Preto & Grafite puro (`#18181B`), leitura linear 100% otimizada para robôs ATS e triagens. | Grandes portais de vagas (Gupy, Workday, Taleo), candidaturas em massa e máxima legibilidade. |
 
 ---
 
@@ -36,7 +41,7 @@ Agora com suporte completo e interativo para:
 ### Opção 1: No Navegador (Online ou Local - Sem Instalar Nada)
 1. Acesse diretamente [geradorcv.web.app](https://geradorcv.web.app/) ou abra o arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/index.html) no seu navegador.
 2. Personalize seus dados pelo formulário dinâmico (com campos para Dados Pessoais, Sobre Mim, Objetivo, Experiências, Educação, Cursos e Habilidades) ou pelo editor JSON.
-3. Alterne entre os 5 modelos com visualização instantânea em folha A4 e clique em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
+3. Alterne entre os 10 modelos com visualização instantânea em folha A4 e clique em **"Baixar .docx"** (o documento é compilado localmente no seu navegador via Python WebAssembly) ou **"Imprimir / PDF"**.
 
 ### Opção 2: Pelo Terminal / Linha de Comando (Python)
 1. **Preencha seus dados:** Abra o arquivo `dados_cv.json` e personalize suas informações.
@@ -44,7 +49,7 @@ Agora com suporte completo e interativo para:
    ```bash
    python main.py
    ```
-   *Escolha o modelo desejado pelo menu interativo ou gere todos os 5 modelos de uma só vez.*
+   *Escolha o modelo desejado pelo menu interativo ou gere todos os 10 modelos de uma só vez.*
 
 ---
 
@@ -54,5 +59,5 @@ Agora com suporte completo e interativo para:
 - **Formulário Completo e Interativo:** Campos limpos com exemplos em *placeholders* para digitação direta e sem necessidade de apagar textos pré-existentes, sincronizando em tempo real com o preview.
 - **Controle dos Seus Dados:** Botão de **Limpar Dados** para resetar os campos e recomeçar a qualquer momento com preview de exemplo.
 - **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
-- **Diversidade de escolha:** 5 identidades visuais exclusivas para cada perfil e vaga.
+- **Diversidade de escolha:** 10 identidades visuais exclusivas para cada perfil e vaga.
 - **Design Profissional:** Tipografia e espaçamentos calibrados para leitura e impressão perfeita.

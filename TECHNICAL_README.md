@@ -9,36 +9,41 @@ Documentação voltada para desenvolvedores sobre a arquitetura modular, padrõe
 O projeto adota uma arquitetura em camadas modular com separação clara de responsabilidades (Single Responsibility Principle):
 
 ```text
-cvs/
-├── README.md                          # Documentação funcional para o usuário final
-├── TECHNICAL_README.md                # Documentação técnica e guia de desenvolvimento
-├── index.html                         # Aplicação Web SPA (Editor, Live Preview e Pyodide WASM)
-├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
-├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
-│
-├── js/                                # Módulos JavaScript da Aplicação Web
-│   └── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
-│
-├── src/                               # Módulos do Core POO (Python)
-│   ├── __init__.py                    # Exportação pública dos componentes do pacote
-│   ├── models.py                      # Entidades de Domínio e Dataclasses
-│   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
-│   ├── factory.py                     # CurriculoGeneratorFactory (Factory Pattern)
-│   ├── manager.py                     # CurriculoManager (Orchestrator / Facade)
-│   └── generators/                    # Estratégias de Renderização (.docx)
-│       ├── __init__.py
-│       ├── base.py                    # AbstractCurriculoGenerator (Template Method)
-│       ├── classico.py                # CurriculoClassicoGenerator (Modelo 01)
-│       ├── executivo.py               # CurriculoExecutivoGenerator (Modelo 02)
-│       ├── minimalista.py             # CurriculoMinimalistaGenerator (Modelo 03)
-│       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
-│       └── tech.py                    # CurriculoTechGenerator (Modelo 05)
-│
-├── modelo_01_classico.html            # Template HTML standalone 01 (Legado/Opcional)
-├── modelo_02_executivo.html           # Template HTML standalone 02 (Legado/Opcional)
-├── modelo_03_minimalista.html         # Template HTML standalone 03 (Legado/Opcional)
-├── modelo_04_sidebar.html             # Template HTML standalone 04 (Legado/Opcional)
-└── modelo_05_tech.html                # Template HTML standalone 05 (Legado/Opcional)
+ cvs/
+ ├── README.md                          # Documentação funcional para o usuário final
+ ├── TECHNICAL_README.md                # Documentação técnica e guia de desenvolvimento
+ ├── index.html                         # Aplicação Web SPA (Editor, Live Preview e Pyodide WASM)
+ ├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
+ ├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
+ │
+ ├── js/                                # Módulos JavaScript da Aplicação Web
+ │   └── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
+ │
+ ├── src/                               # Módulos do Core POO (Python)
+ │   ├── __init__.py                    # Exportação pública dos componentes do pacote
+ │   ├── models.py                      # Entidades de Domínio e Dataclasses
+ │   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
+ │   ├── factory.py                     # CurriculoGeneratorFactory (Factory Pattern)
+ │   ├── manager.py                     # CurriculoManager (Orchestrator / Facade)
+ │   └── generators/                    # Estratégias de Renderização (.docx)
+ │       ├── __init__.py
+ │       ├── base.py                    # AbstractCurriculoGenerator (Template Method)
+ │       ├── classico.py                # CurriculoClassicoGenerator (Modelo 01)
+ │       ├── executivo.py               # CurriculoExecutivoGenerator (Modelo 02)
+ │       ├── minimalista.py             # CurriculoMinimalistaGenerator (Modelo 03)
+ │       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
+ │       ├── tech.py                    # CurriculoTechGenerator (Modelo 05)
+ │       ├── moderno.py                 # CurriculoModernoGenerator (Modelo 06)
+ │       ├── portfolio.py               # CurriculoPortfolioGenerator (Modelo 07)
+ │       ├── operacoes.py               # CurriculoOperacoesGenerator (Modelo 08)
+ │       ├── timeline.py                # CurriculoTimelineGenerator (Modelo 09)
+ │       └── compacto.py                # CurriculoCompactoGenerator (Modelo 10)
+ │
+ ├── modelo_01_classico.html            # Template HTML standalone 01 (Legado/Opcional)
+ ├── modelo_02_executivo.html           # Template HTML standalone 02 (Legado/Opcional)
+ ├── modelo_03_minimalista.html         # Template HTML standalone 03 (Legado/Opcional)
+ ├── modelo_04_sidebar.html             # Template HTML standalone 04 (Legado/Opcional)
+ └── modelo_05_tech.html                # Template HTML standalone 05 (Legado/Opcional)
 ```
 
 ---
@@ -116,10 +121,15 @@ Cada estilo visual é isolado em seu próprio módulo:
 - [`CurriculoExecutivoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/executivo.py): Executivo Elegante (Deep Blue & Amber).
 - [`CurriculoMinimalistaGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/minimalista.py): Minimalista Clean (Charcoal & Forest Green).
 - [`CurriculoSidebarGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/sidebar.py): Duas Colunas com Dark Sidebar via XML Shading.
-- [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech.py): Modern Tech Indigo com cards e emojis.
+- [`CurriculoTechGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/tech.py): Modern Tech Indigo com cards e badges.
+- [`CurriculoModernoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/moderno.py): Moderno Esmeralda (Emerald & Mint) com visual contemporâneo.
+- [`CurriculoPortfolioGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/portfolio.py): Portfolio Dev (Midnight `#1A1A2E`, Indigo `#6366F1` e Sidebar Cinza `#F4F4F5`).
+- [`CurriculoOperacoesGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/operacoes.py): Engenharia & Operações (Graphite & Orange) com marcadores técnicos.
+- [`CurriculoTimelineGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/timeline.py): Linha do Tempo (Teal & Cyan) com nós cronológicos.
+- [`CurriculoCompactoGenerator`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/generators/compacto.py): Compacto ATS Friendly (Black & White) 100% linear.
 
 ### 4. Factory Pattern ([`src/factory.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py))
-A classe [`CurriculoGeneratorFactory`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py) mapeia chaves, números (1 a 5) e slugs para suas respectivas classes e metadados.
+A classe [`CurriculoGeneratorFactory`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/factory.py) mapeia chaves, números (1 a 10) e slugs para suas respectivas classes e metadados.
 
 ### 5. Facade / Orchestrator ([`src/manager.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py))
 A classe [`CurriculoManager`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/manager.py) encapsula todo o fluxo de ingestão de dados e disparo individual ou em lote.
@@ -140,13 +150,14 @@ python main.py
 
 ### 2. Gerar Modelo Específico via Argumento:
 ```bash
-# Pelo número do modelo (1 a 5):
+# Pelo número do modelo (1 a 10):
 python main.py -m 1
-python main.py --model 5
+python main.py --model 10
 
 # Pelo nome/slug:
 python main.py -m tech
-python main.py -m sidebar
+python main.py -m moderno
+python main.py -m portfolio
 ```
 
 ### 3. Gerar Todos os Modelos:

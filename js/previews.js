@@ -462,6 +462,558 @@ const CurriculoPreviews = {
   },
 
   /**
+   * MODELO 06: MODERNO ESMERALDA (Emerald & Slate)
+   */
+  renderModerno(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+
+    return `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #334155; line-height: 1.5; font-size: 13px;">
+        <div style="background-color: #064E3B; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #10B981; margin-bottom: 18px;">
+          <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.5px;">${c.nome || ''}</h1>
+          <p style="font-size: 11.5px; color: #D1FAE5; margin: 0;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
+          </p>
+        </div>
+
+        ${sobreMim ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">❖ Sobre Mim</h2>
+            <div style="background: #F0FDF4; border-left: 3px solid #047857; padding: 8px 12px; font-size: 12px; color: #1E293B;">${sobreMim}</div>
+          </div>
+        ` : ''}
+
+        ${obj ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">❖ Objetivo Profissional</h2>
+            <div style="background: #F8FAFC; border-left: 3px solid #10B981; padding: 8px 12px; font-style: italic; font-size: 12px; color: #334155;">${obj}</div>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Experiência Profissional</h2>
+          ${exp.length ? exp.map(e => `
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-weight: bold; font-size: 13px; color: #1E293B;">${e.cargo}</span>
+                <span style="font-weight: bold; font-size: 11px; color: #047857;">${e.periodo}</span>
+              </div>
+              <div style="font-size: 11.5px; color: #64748B; margin-bottom: 4px;">• ${e.empresa}</div>
+              ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #334155;">${e.descricao}</p>` : ''}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 12px;">▸ ${a}</div>`).join('')}
+            </div>
+          `).join('') : `
+            <div style="background: #F8FAFC; padding: 10px 14px; border-left: 3px solid #047857; font-style: italic; font-size: 12px; color: #64748B;">
+              ${semExpTxt}
+            </div>
+          `}
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Formação & Cursos</h2>
+          ${edu.map(ed => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: bold; color: #1E293B; font-size: 12.5px;">${ed.curso} <span style="color: #047857; font-size: 11px;">(${ed.periodo})</span></div>
+              <div style="font-size: 11.5px; color: #64748B;">${ed.instituicao}</div>
+            </div>
+          `).join('')}
+          ${cert.map(cr => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: bold; color: #1E293B; font-size: 12.5px;">${cr.titulo} <span style="color: #047857; font-size: 11px;">[${cr.periodo}]</span></div>
+              <div style="font-size: 11.5px; color: #64748B;">${cr.instituicao}</div>
+              ${cr.descricao ? `<div style="font-size: 11px; color: #475569; margin-top: 2px;">${cr.descricao}</div>` : ''}
+            </div>
+          `).join('')}
+        </div>
+
+        ${hab.length ? `
+          <div>
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Principais Habilidades</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              ${hab.map(h => `
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; padding: 6px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #065F46;">❖ ${h}</div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  /**
+   * MODELO 07: CRIATIVO CRIMSON (Bordeaux & Rose Gold)
+   */
+  renderCriativo(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+
+    return `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #27272A; line-height: 1.5; font-size: 13px;">
+        <div style="border-top: 5px solid #881337; padding-top: 14px; margin-bottom: 18px; border-bottom: 1px solid #E4E4E7; padding-bottom: 14px;">
+          <h1 style="font-family: Georgia, serif; font-size: 26px; font-weight: bold; color: #881337; margin: 0 0 6px 0;">${c.nome || ''}</h1>
+          <p style="font-size: 12px; color: #71717A; margin: 0;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
+          </p>
+        </div>
+
+        ${sobreMim ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Perfil & Apresentação</h2>
+            <div style="background: #FFF1F2; border-left: 3px solid #BE123C; padding: 8px 12px; font-size: 12px; color: #27272A;">${sobreMim}</div>
+          </div>
+        ` : ''}
+
+        ${obj ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Objetivo de Carreira</h2>
+            <div style="font-style: italic; font-size: 12px; color: #881337; padding: 4px 0;">❝ ${obj} ❞</div>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Trajetória Profissional</h2>
+          ${exp.length ? exp.map(e => `
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-family: Georgia, serif; font-weight: bold; font-size: 13.5px; color: #27272A;">${e.cargo}</span>
+                <span style="font-weight: bold; font-size: 11px; color: #BE123C;">${e.periodo}</span>
+              </div>
+              <div style="font-size: 12px; font-weight: 600; color: #881337; margin-bottom: 4px;">${e.empresa}</div>
+              ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #3F3F46;">${e.descricao}</p>` : ''}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #52525B; margin-left: 12px;">♦ ${a}</div>`).join('')}
+            </div>
+          `).join('') : `
+            <div style="background: #FDF2F8; padding: 10px 14px; border-left: 3px solid #881337; font-style: italic; font-size: 12px; color: #71717A;">
+              ${semExpTxt}
+            </div>
+          `}
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Formação & Qualificações</h2>
+          ${edu.map(ed => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-family: Georgia, serif; font-weight: bold; color: #27272A; font-size: 12.5px;">${ed.curso} <span style="color: #BE123C; font-size: 11px;">• ${ed.periodo}</span></div>
+              <div style="font-size: 11.5px; color: #71717A;">${ed.instituicao}</div>
+            </div>
+          `).join('')}
+          ${cert.map(cr => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-family: Georgia, serif; font-weight: bold; color: #27272A; font-size: 12.5px;">${cr.titulo} <span style="color: #BE123C; font-size: 11px;">[${cr.periodo}]</span></div>
+              <div style="font-size: 11.5px; color: #71717A;">${cr.instituicao}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${hab.length ? `
+          <div>
+            <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Habilidades & Competências</h2>
+            <div style="background: #FAFAFA; border-left: 3px solid #881337; padding: 10px 14px; font-size: 12px; color: #27272A; font-weight: 500;">
+              ${hab.join(' &nbsp; ♦ &nbsp; ')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  /**
+   * MODELO 08: ENGENHARIA & OPERAÇÕES (Graphite & High-Vis Orange)
+   */
+  renderOperacoes(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+
+    return `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1E293B; line-height: 1.5; font-size: 13px;">
+        <div style="background-color: #0F172A; color: white; padding: 20px; border-left: 6px solid #EA580C; margin-bottom: 18px; border-radius: 4px;">
+          <h1 style="font-size: 22px; font-weight: 800; margin: 0 0 4px 0; letter-spacing: 1px;">${(c.nome || '').toUpperCase()}</h1>
+          <p style="font-size: 11.5px; color: #E2E8F0; margin: 0;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;|&nbsp; ')}
+          </p>
+        </div>
+
+        ${sobreMim ? `
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;"><span style="color: #EA580C;">[01]</span> RESUMO OPERACIONAL & PERFIL</div>
+            <div style="background: #F8FAFC; border-left: 3px solid #0F172A; padding: 8px 12px; font-size: 12px; color: #334155;">${sobreMim}</div>
+          </div>
+        ` : ''}
+
+        ${obj ? `
+          <div style="margin-bottom: 16px;">
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;"><span style="color: #EA580C;">[02]</span> OBJETIVO & ÁREA DE ATUAÇÃO</div>
+            <div style="background: #FFF7ED; border-left: 3px solid #EA580C; padding: 8px 12px; font-size: 12px; color: #334155;">${obj}</div>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[03]</span> HISTÓRICO OPERACIONAL & EXPERIÊNCIA</div>
+          ${exp.length ? exp.map(e => `
+            <div style="margin-bottom: 12px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-weight: 800; font-size: 13px; color: #0F172A;">${e.cargo}</span>
+                <span style="font-weight: 800; font-size: 11px; color: #EA580C;">[${e.periodo}]</span>
+              </div>
+              <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 4px;">UNIDADE / EMPRESA: ${(e.empresa || '').toUpperCase()}</div>
+              ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #334155;">${e.descricao}</p>` : ''}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 10px;">■ ${a}</div>`).join('')}
+            </div>
+          `).join('') : `
+            <div style="background: #F8FAFC; padding: 10px 14px; border-left: 3px solid #EA580C; font-style: italic; font-size: 12px; color: #64748B;">
+              ${semExpTxt}
+            </div>
+          `}
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[04]</span> FORMAÇÃO & TREINAMENTOS</div>
+          ${edu.map(ed => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: 700; color: #0F172A; font-size: 12px;">${ed.curso} <span style="color: #EA580C; font-size: 11px;">// ${ed.periodo}</span></div>
+              <div style="font-size: 11px; color: #64748B;">${ed.instituicao}</div>
+            </div>
+          `).join('')}
+          ${cert.map(cr => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: 700; color: #0F172A; font-size: 12px;">${cr.titulo} <span style="color: #EA580C; font-size: 11px;">[${cr.periodo}]</span></div>
+              <div style="font-size: 11px; color: #64748B;">${cr.instituicao}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${hab.length ? `
+          <div>
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[05]</span> COMPETÊNCIAS OPERACIONAIS</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              ${hab.map(h => `
+                <div style="background: #F8FAFC; border: 1px solid #CBD5E1; padding: 6px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #0F172A;">⚙️ ${h}</div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  /**
+   * MODELO 09: LINHA DO TEMPO / TIMELINE (Teal & Ocean Blue)
+   */
+  renderTimeline(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+
+    return `
+      <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #0F172A; line-height: 1.5; font-size: 13px;">
+        <div style="background-color: #083344; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #06B6D4; margin-bottom: 18px;">
+          <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.5px;">${(c.nome || '').toUpperCase()}</h1>
+          <p style="font-size: 11.5px; color: #CFFAFE; margin: 0;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
+          </p>
+        </div>
+
+        ${sobreMim ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">● Perfil Profissional</h2>
+            <div style="background: #ECFEFF; border-left: 3px solid #0E7490; padding: 8px 12px; font-size: 12px; color: #0F172A;">${sobreMim}</div>
+          </div>
+        ` : ''}
+
+        ${obj ? `
+          <div style="margin-bottom: 16px;">
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">● Objetivo de Carreira</h2>
+            <div style="background: #F0F9FF; border-left: 3px solid #0284C7; padding: 8px 12px; font-style: italic; font-size: 12px; color: #0F172A;">${obj}</div>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Linha do Tempo Profissional</h2>
+          ${exp.length ? exp.map(e => `
+            <div style="display: flex; gap: 14px; margin-bottom: 12px; border-left: 2px solid #06B6D4; padding-left: 12px; position: relative;">
+              <div style="min-width: 95px; font-weight: bold; font-size: 11px; color: #0E7490; padding-top: 1px;">
+                ┃ ${e.periodo}
+              </div>
+              <div style="flex: 1;">
+                <div style="font-weight: bold; font-size: 13px; color: #0F172A;">${e.cargo}</div>
+                <div style="font-size: 11.5px; color: #64748B; margin-bottom: 3px;">• ${e.empresa}</div>
+                ${e.descricao ? `<p style="font-size: 11.5px; margin: 0 0 3px 0; color: #334155;">${e.descricao}</p>` : ''}
+                ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #475569;">▸ ${a}</div>`).join('')}
+              </div>
+            </div>
+          `).join('') : `
+            <div style="background: #F8FAFC; padding: 10px 14px; border-left: 3px solid #0E7490; font-style: italic; font-size: 12px; color: #64748B;">
+              ${semExpTxt}
+            </div>
+          `}
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Formação & Certificações</h2>
+          ${edu.map(ed => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: bold; color: #0F172A; font-size: 12px;">${ed.curso} <span style="color: #0E7490; font-size: 11px;">(${ed.periodo})</span></div>
+              <div style="font-size: 11.5px; color: #64748B;">${ed.instituicao}</div>
+            </div>
+          `).join('')}
+          ${cert.map(cr => `
+            <div style="margin-bottom: 8px;">
+              <div style="font-weight: bold; color: #0F172A; font-size: 12px;">${cr.titulo} <span style="color: #0E7490; font-size: 11px;">[${cr.periodo}]</span></div>
+              <div style="font-size: 11.5px; color: #64748B;">${cr.instituicao}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${hab.length ? `
+          <div>
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Habilidades-Chave</h2>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
+              ${hab.map(h => `
+                <div style="background: #ECFEFF; border: 1px solid #A5F3FC; padding: 5px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #0E7490;">● ${h}</div>
+              `).join('')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  /**
+   * MODELO 10: COMPACTO ATS FRIENDLY (Black & White Monocromático)
+   */
+  renderCompacto(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+
+    return `
+      <div style="font-family: Arial, Helvetica, sans-serif; color: #18181B; line-height: 1.45; font-size: 12.5px;">
+        <div style="text-align: left; border-bottom: 2px solid #18181B; padding-bottom: 8px; margin-bottom: 14px;">
+          <h1 style="font-size: 22px; font-weight: bold; margin: 0 0 4px 0; letter-spacing: 0.5px;">${(c.nome || '').toUpperCase()}</h1>
+          <p style="font-size: 11.5px; color: #3F3F46; margin: 0;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' | ')}
+          </p>
+        </div>
+
+        ${sobreMim ? `
+          <div style="margin-bottom: 14px;">
+            <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 6px; text-transform: uppercase;">Resumo Profissional</h2>
+            <p style="font-size: 12px; color: #3F3F46; margin: 0;">${sobreMim}</p>
+          </div>
+        ` : ''}
+
+        ${obj ? `
+          <div style="margin-bottom: 14px;">
+            <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 6px; text-transform: uppercase;">Objetivo</h2>
+            <p style="font-size: 12px; color: #3F3F46; margin: 0;">${obj}</p>
+          </div>
+        ` : ''}
+
+        <div style="margin-bottom: 14px;">
+          <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 8px; text-transform: uppercase;">Experiência Profissional</h2>
+          ${exp.length ? exp.map(e => `
+            <div style="margin-bottom: 10px;">
+              <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                <span style="font-weight: bold; font-size: 12.5px; color: #18181B;">${e.cargo}</span>
+                <span style="font-weight: bold; font-size: 11px; color: #3F3F46;">${e.periodo}</span>
+              </div>
+              <div style="font-size: 11.5px; font-weight: bold; color: #52525B; margin-bottom: 3px;">${e.empresa}</div>
+              ${e.descricao ? `<p style="font-size: 11.5px; margin: 0 0 3px 0; color: #3F3F46;">${e.descricao}</p>` : ''}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #3F3F46; margin-left: 12px;">- ${a}</div>`).join('')}
+            </div>
+          `).join('') : `
+            <div style="font-style: italic; font-size: 11.5px; color: #71717A;">
+              ${semExpTxt}
+            </div>
+          `}
+        </div>
+
+        <div style="margin-bottom: 14px;">
+          <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 8px; text-transform: uppercase;">Formação Acadêmica & Cursos</h2>
+          ${edu.map(ed => `
+            <div style="margin-bottom: 6px;">
+              <div style="font-weight: bold; color: #18181B; font-size: 12px;">${ed.curso} <span style="font-weight: normal; color: #52525B;">| ${ed.periodo}</span></div>
+              <div style="font-size: 11px; color: #71717A;">${ed.instituicao}</div>
+            </div>
+          `).join('')}
+          ${cert.map(cr => `
+            <div style="margin-bottom: 6px;">
+              <div style="font-weight: bold; color: #18181B; font-size: 12px;">${cr.titulo} <span style="font-weight: normal; color: #52525B;">| ${cr.periodo}</span></div>
+              <div style="font-size: 11px; color: #71717A;">${cr.instituicao}</div>
+            </div>
+          `).join('')}
+        </div>
+
+        ${hab.length ? `
+          <div>
+            <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 6px; text-transform: uppercase;">Habilidades & Conhecimentos</h2>
+            <div style="font-size: 11.5px; color: #3F3F46;">
+              ${hab.join(' • ')}
+            </div>
+          </div>
+        ` : ''}
+      </div>
+    `;
+  },
+
+  /**
+   * MODELO 07: PORTFOLIO DEV (Modern Midnight & Indigo)
+   * Inspirado no design moderno de portfólio de desenvolvimento (#1A1A2E / #6366F1)
+   */
+  renderPortfolio(dadosCV) {
+    const c = dadosCV.candidato || {};
+    const exp = (dadosCV.experiencias || []).slice(0, 3);
+    const semExpTxt = dadosCV.sem_experiencia_texto || 'Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender novas funções com agilidade e responsabilidade.';
+    const edu = dadosCV.educacao || [];
+    const cert = dadosCV.cursos_certificados || [];
+    const hab = dadosCV.habilidades || [];
+    const topSkills = hab.slice(0, 3);
+    const obj = dadosCV.objetivo || '';
+    const sobreMim = dadosCV.sobre_mim || '';
+    const qrData = c.telefone ? `https://wa.me/55${c.telefone.replace(/\D/g, '')}` : (c.email ? `mailto:${c.email}` : 'https://github.com/JBSilvaDev');
+
+    return `
+      <div style="font-family: Arial, sans-serif; color: #1E293B; line-height: 1.4; font-size: 11.5px; box-sizing: border-box;">
+        <!-- Header Moderno Escuro -->
+        <div style="background: #1A1A2E; color: #FFFFFF; padding: 16px 20px; text-align: center; border-radius: 6px; margin-bottom: 14px;">
+          <h1 style="margin: 0; font-size: 22px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px;">${c.nome || ''}</h1>
+          ${topSkills.length ? `
+            <div style="font-size: 11px; font-weight: 600; color: #C7D2FE; margin: 5px 0 7px 0; letter-spacing: 0.5px;">
+              ${topSkills.join(' &nbsp;•&nbsp; ')}
+            </div>
+          ` : ''}
+          <div style="font-size: 10px; color: #E2E8F0; letter-spacing: 0.5px;">
+            ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;|&nbsp; ')}
+          </div>
+        </div>
+
+        <!-- Grade de 2 Colunas -->
+        <div style="display: flex; gap: 14px;">
+          <!-- Coluna Principal (Esquerda - 63%) -->
+          <div style="flex: 1.7; min-width: 0;">
+            <!-- Sobre Mim -->
+            ${sobreMim ? `
+              <div style="margin-bottom: 12px;">
+                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">👤 Sobre Mim</h3>
+                <p style="margin: 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${sobreMim}</p>
+              </div>
+            ` : ''}
+
+            <!-- Objetivo Profissional -->
+            ${obj ? `
+              <div style="margin-bottom: 12px;">
+                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">🎯 Objetivo Profissional</h3>
+                <p style="margin: 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${obj}</p>
+              </div>
+            ` : ''}
+
+            <div style="margin-bottom: 14px;">
+              <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 4px; margin-bottom: 8px; font-size: 12px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Experiência Profissional</h3>
+              ${exp.length ? exp.map(e => `
+                <div style="margin-bottom: 10px;">
+                  <div style="display: flex; justify-content: space-between; align-items: baseline;">
+                    <h4 style="margin: 0 0 2px 0; font-size: 12px; font-weight: bold; color: #0F172A;">${e.cargo}</h4>
+                    <span style="font-size: 10px; color: #64748B; font-style: italic;">${e.periodo}</span>
+                  </div>
+                  <div style="font-size: 11px; color: #6366F1; font-weight: 600; margin-bottom: 3px;">${e.empresa}</div>
+                  ${e.descricao ? `<p style="margin: 0 0 3px 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${e.descricao}</p>` : ''}
+                  ${(e.atividades || []).map(a => `
+                    <div style="font-size: 10.5px; color: #334155; margin-left: 10px; line-height: 1.35;">▸ ${a}</div>
+                  `).join('')}
+                </div>
+              `).join('') : `
+                <div style="background: #F8FAFC; padding: 8px 12px; border-left: 3px solid #6366F1; font-style: italic; font-size: 11px; color: #64748B;">
+                  ${semExpTxt}
+                </div>
+              `}
+            </div>
+          </div>
+
+          <!-- Coluna Lateral (Direita - 37%) -->
+          <div style="flex: 1; background: #F4F4F5; padding: 12px; border-radius: 6px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+              ${edu.length ? `
+                <div style="margin-bottom: 12px;">
+                  <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin-bottom: 8px; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Educação</h3>
+                  ${edu.map(ed => `
+                    <div style="margin-bottom: 8px;">
+                      <div style="font-size: 11px; font-weight: bold; color: #0F172A;">${ed.instituicao}</div>
+                      <div style="font-size: 9.5px; color: #64748B; font-style: italic;">${ed.periodo}</div>
+                      <div style="font-size: 10.5px; color: #334155;">${ed.curso}</div>
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${cert.length ? `
+                <div style="margin-bottom: 12px;">
+                  <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin-bottom: 8px; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Certificações</h3>
+                  ${cert.map(ct => `
+                    <div style="margin-bottom: 6px;">
+                      <div style="font-size: 10.5px; font-weight: bold; color: #0F172A;">${ct.titulo}</div>
+                      <div style="font-size: 9.5px; color: #64748B;">${ct.instituicao}${ct.periodo ? ` (${ct.periodo})` : ''}</div>
+                      ${ct.descricao ? `<div style="font-size: 9.5px; color: #475569;">${ct.descricao}</div>` : ''}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
+
+              ${hab.length ? `
+                <div style="margin-bottom: 8px;">
+                  <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin-bottom: 8px; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Habilidades</h3>
+                  <div style="display: flex; flex-wrap: wrap; gap: 4px;">
+                    ${hab.map(h => `
+                      <span style="display: inline-block; background: #6366F1; color: #FFFFFF; padding: 2.5px 6px; border-radius: 4px; font-size: 9.5px; font-weight: bold; letter-spacing: 0.3px;">${h}</span>
+                    `).join('')}
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <!-- QR Code de Contato Rápido -->
+            <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #CBD5E1; text-align: center;">
+              <div style="font-size: 9px; font-weight: bold; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;">📱 Contato / QR Code</div>
+              <div style="display: inline-block; background: #FFFFFF; padding: 4px; border: 1px solid #E2E8F0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(qrData)}" alt="QR Code Contato" style="width: 68px; height: 68px; display: block;" />
+              </div>
+              <div style="font-size: 8px; color: #94A3B8; margin-top: 3px;">Aponte para contato</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  },
+
+  /**
    * Ponto de entrada para renderizar qualquer modelo pelo ID
    */
   render(modeloId, dadosCV) {
@@ -483,6 +1035,26 @@ const CurriculoPreviews = {
       case '5':
       case 'tech':
         return this.renderTech(dadosCV);
+      case '6':
+      case 'moderno':
+        return this.renderModerno(dadosCV);
+      case '7':
+      case 'portfolio':
+      case 'dev':
+      case 'midnight':
+      case 'criativo':
+        return this.renderPortfolio(dadosCV);
+      case '8':
+      case 'operacoes':
+      case 'engenharia':
+        return this.renderOperacoes(dadosCV);
+      case '9':
+      case 'timeline':
+        return this.renderTimeline(dadosCV);
+      case '10':
+      case 'compacto':
+      case 'ats':
+        return this.renderCompacto(dadosCV);
       default:
         return this.renderClassico(dadosCV);
     }
@@ -496,4 +1068,5 @@ if (typeof window !== 'undefined') {
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = CurriculoPreviews;
 }
+
 
