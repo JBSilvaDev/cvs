@@ -254,6 +254,13 @@
 
     <!-- STATUS PYODIDE E AÇÕES -->
     <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+      <!-- Botão Configurar IA (Gemini) -->
+      <button id="btn-config-ia" onclick="abrirModalIA()" class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm" title="Configurar e Ativar Melhoria com IA (Google Gemini)">
+        <div id="ia-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></div>
+        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-indigo-600"></i>
+        <span class="hidden sm:inline" id="ia-status-text">Gemini IA</span>
+      </button>
+
       <!-- Botão Termos / Privacidade -->
       <button onclick="abrirModalTermos()" class="flex items-center gap-1 px-2.5 sm:px-3 py-1.5 sm:py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition shadow-sm" title="Termos de Uso, Privacidade e LGPD">
         <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
@@ -513,11 +520,23 @@
               </div>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Sobre Mim</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Sobre Mim</label>
+                <button type="button" onclick="melhorarCampoComIA('sobre_mim')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-indigo-50" title="Melhorar texto com IA (Google Gemini)">
+                  <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                  <span>Aprimorar com IA</span>
+                </button>
+              </div>
               <textarea id="form-sobre-mim" rows="2" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Profissional proativo e pontual, focado em manter a qualidade, organização e segurança do ambiente de trabalho..."></textarea>
             </div>
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Objetivo Profissional</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Objetivo Profissional</label>
+                <button type="button" onclick="melhorarCampoComIA('objetivo')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-indigo-50" title="Melhorar texto com IA (Google Gemini)">
+                  <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                  <span>Aprimorar com IA</span>
+                </button>
+              </div>
               <textarea id="form-objetivo" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Posição como Auxiliar de Produção, aplicando habilidades de organização e trabalho em equipe..."></textarea>
             </div>
 
@@ -540,7 +559,13 @@
 
               <!-- Container de Sem Experiência -->
               <div id="container-sem-exp" class="hidden mb-3">
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Texto de Apresentação (1ª Oportunidade)</label>
+                <div class="flex items-center justify-between mb-1">
+                  <label class="block text-[11px] font-semibold text-slate-700">Texto de Apresentação (1ª Oportunidade)</label>
+                  <button type="button" onclick="melhorarCampoComIA('sem_experiencia')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-indigo-50" title="Melhorar texto com IA (Google Gemini)">
+                    <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                    <span>Aprimorar com IA</span>
+                  </button>
+                </div>
                 <textarea id="form-sem-experiencia-texto" rows="3" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Em busca da primeira oportunidade profissional para aplicar conhecimentos, demonstrar dedicação e aprender com agilidade..."></textarea>
               </div>
 
@@ -586,7 +611,13 @@
             </div>
 
             <div class="pt-2 border-t border-slate-200">
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Habilidades (separadas por vírgula)</label>
+              <div class="flex items-center justify-between mb-1">
+                <label class="block text-xs font-semibold text-slate-700">Habilidades (separadas por vírgula)</label>
+                <button type="button" onclick="melhorarCampoComIA('habilidades')" class="text-[11px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1.5 py-0.5 rounded hover:bg-indigo-50" title="Aprimorar e sugerir novas habilidades com IA">
+                  <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                  <span>Aprimorar com IA</span>
+                </button>
+              </div>
               <input type="text" id="form-habilidades" class="w-full text-xs p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none" placeholder="Ex: Trabalho em equipe, Atenção aos detalhes, Proatividade, Organização">
             </div>
           </div>
@@ -842,7 +873,8 @@
           'src/generators/operacoes.py',
           'src/generators/timeline.py',
           'src/generators/compacto.py',
-          'src/generators/tech_midnight.py'
+          'src/generators/tech_midnight.py',
+          'src/ai_enhancer.py'
         ];
 
         // Cria a árvore de pastas no Pyodide FS
@@ -1307,12 +1339,24 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             <input type="text" value="${exp.empresa || ''}" oninput="atualizarItemExperiencia(${idx}, 'empresa', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Indústria Alfa Ltda. | São Paulo - SP">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Resumo das Atividades</label>
-            <input type="text" value="${exp.descricao || ''}" oninput="atualizarItemExperiencia(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Atividades operacionais e apoio à linha de produção">
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="block text-[11px] font-semibold text-slate-600">Resumo das Atividades</label>
+              <button type="button" onclick="melhorarCampoComIA('resumo_experiencia', { index: ${idx} })" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1 py-0.5 rounded hover:bg-indigo-50" title="Melhorar resumo da experiência com IA">
+                <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                <span>Aprimorar</span>
+              </button>
+            </div>
+            <input type="text" id="exp-resumo-${idx}" value="${exp.descricao || ''}" oninput="atualizarItemExperiencia(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Ex: Atividades operacionais e apoio à linha de produção">
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Atividades / Conquistas (1 por linha)</label>
-            <textarea rows="2" oninput="atualizarItemExperiencia(${idx}, 'atividades', this.value.split('\\n').filter(Boolean))" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Embalagem e organização de pallets&#10;Controle de qualidade visual">${(exp.atividades || []).join('\n')}</textarea>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="block text-[11px] font-semibold text-slate-600">Atividades / Conquistas (1 por linha)</label>
+              <button type="button" onclick="melhorarCampoComIA('atividades_experiencia', { index: ${idx} })" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1 py-0.5 rounded hover:bg-indigo-50" title="Aprimorar lista de atividades com IA">
+                <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                <span>Aprimorar</span>
+              </button>
+            </div>
+            <textarea id="exp-atividades-${idx}" rows="2" oninput="atualizarItemExperiencia(${idx}, 'atividades', this.value.split('\\n').filter(Boolean))" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Embalagem e organização de pallets&#10;Controle de qualidade visual">${(exp.atividades || []).join('\n')}</textarea>
           </div>
         `;
         lista.appendChild(card);
@@ -1479,8 +1523,14 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
             </div>
           </div>
           <div>
-            <label class="block text-[11px] font-semibold text-slate-600 mb-0.5">Descrição / Habilidades Desenvolvidas (Opcional)</label>
-            <textarea rows="2" oninput="atualizarItemCurso(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Resumo do que foi aprendido e praticado...">${cr.descricao || ''}</textarea>
+            <div class="flex items-center justify-between mb-0.5">
+              <label class="block text-[11px] font-semibold text-slate-600">Descrição / Habilidades Desenvolvidas (Opcional)</label>
+              <button type="button" onclick="melhorarCampoComIA('curso_descricao', { index: ${idx} })" class="text-[10px] font-semibold text-indigo-600 hover:text-indigo-800 flex items-center gap-1 transition px-1 py-0.5 rounded hover:bg-indigo-50" title="Melhorar descrição do curso com IA">
+                <i data-lucide="sparkles" class="w-3 h-3 text-indigo-500"></i>
+                <span>Aprimorar</span>
+              </button>
+            </div>
+            <textarea id="curso-descricao-${idx}" rows="2" oninput="atualizarItemCurso(${idx}, 'descricao', this.value)" class="w-full text-xs p-2 rounded border border-slate-300 focus:ring-1 focus:ring-indigo-500 outline-none" placeholder="Resumo do que foi aprendido e praticado...">${cr.descricao || ''}</textarea>
           </div>
         `;
         lista.appendChild(card);
@@ -1870,7 +1920,7 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       showToast("Termos aceitos! Acesso liberado ao gerador de currículos.", "success");
     }
 
-    // RESTAURAR / LIMPAR DADOS DO FORMULÁRIO
+    // RESTAURAR / LIMPAR DADOS DO FORMULÁRIO (PRESERVANDO API KEY DA IA)
     function restaurarDadosExemplo() {
       dadosCV = JSON.parse(JSON.stringify(DADOS_VAZIOS));
       try {
@@ -1881,6 +1931,312 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       renderizarPreview();
       showToast("Dados limpos! Campos prontos para digitação direta.", "info");
     }
+
+    // ==========================================
+    // INTEGRAÇÃO INTELIGENTE: GOOGLE GEMINI IA
+    // ==========================================
+    function obterChaveGemini() {
+      try {
+        return localStorage.getItem('cv_gemini_api_key') || '';
+      } catch (e) {
+        return '';
+      }
+    }
+
+    function atualizarStatusIA() {
+      const dot = document.getElementById('ia-status-dot');
+      const txt = document.getElementById('ia-status-text');
+      const chave = obterChaveGemini();
+
+      if (chave && chave.trim().length > 10) {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.8)]";
+        if (txt) txt.textContent = "IA Ativa";
+      } else {
+        if (dot) dot.className = "w-2 h-2 rounded-full bg-slate-400";
+        if (txt) txt.textContent = "Gemini IA";
+      }
+    }
+
+    function abrirModalIA() {
+      const modal = document.getElementById('modal-gemini-ia');
+      const input = document.getElementById('gemini-api-key-input');
+      const statusBox = document.getElementById('gemini-test-status');
+      if (input) input.value = obterChaveGemini();
+      if (statusBox) statusBox.classList.add('hidden');
+      if (modal) {
+        modal.classList.remove('hidden');
+        lucide.createIcons();
+      }
+    }
+
+    function fecharModalIA() {
+      const modal = document.getElementById('modal-gemini-ia');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function testarESalvarChaveIA() {
+      const input = document.getElementById('gemini-api-key-input');
+      const btn = document.getElementById('btn-testar-salvar-ia');
+      const statusBox = document.getElementById('gemini-test-status');
+      const key = (input ? input.value : '').trim();
+
+      if (!key) {
+        showToast("Digite uma chave de API do Gemini válida.", "warning");
+        return;
+      }
+
+      const oldText = btn.innerHTML;
+      btn.disabled = true;
+      btn.innerHTML = `<i data-lucide="loader-2" class="w-4 h-4 animate-spin"></i> <span>Validando Chave...</span>`;
+      lucide.createIcons();
+
+      try {
+        // Validação direta via Endpoint da API Gemini (Modelos Gemini 3.x/2.x sem temperature)
+        const modelsToTry = [
+          'gemini-3.6-flash',
+          'gemini-3.5-flash-lite',
+          'gemini-3.1-flash-lite',
+          'gemini-3.1-pro-preview',
+          'gemini-3-flash-preview'
+        ];
+        let validated = false;
+        let lastErrMsg = '';
+
+        for (const model of modelsToTry) {
+          try {
+            const testUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(testUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: "Responda apenas 'OK'." }] }]
+              })
+            });
+
+            if (resp.ok) {
+              validated = true;
+              break;
+            } else {
+              const errData = await resp.json().catch(() => ({}));
+              lastErrMsg = errData.error?.message || `Erro HTTP ${resp.status}`;
+            }
+          } catch (err) {
+            lastErrMsg = err.message;
+          }
+        }
+
+        if (!validated) {
+          throw new Error(lastErrMsg || "Não foi possível validar a chave de API.");
+        }
+
+        // Salva com segurança no LocalStorage
+        try {
+          localStorage.setItem('cv_gemini_api_key', key);
+        } catch (e) {}
+
+        atualizarStatusIA();
+        if (statusBox) {
+          statusBox.className = "p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2";
+          statusBox.innerHTML = `<i data-lucide="check-circle-2" class="w-4 h-4 text-emerald-600 shrink-0"></i> <span>Chave validada e salva com sucesso! Os recursos de IA estão liberados.</span>`;
+          statusBox.classList.remove('hidden');
+        }
+        showToast("Chave Gemini API conectada com sucesso!", "success");
+        lucide.createIcons();
+
+        setTimeout(() => {
+          fecharModalIA();
+        }, 1200);
+
+      } catch (err) {
+        if (statusBox) {
+          statusBox.className = "p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2";
+          statusBox.innerHTML = `<i data-lucide="alert-circle" class="w-4 h-4 text-rose-600 shrink-0"></i> <span>Falha na validação: ${err.message}</span>`;
+          statusBox.classList.remove('hidden');
+        }
+        showToast("Chave inválida ou não autorizada: " + err.message, "error");
+        lucide.createIcons();
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = oldText;
+        lucide.createIcons();
+      }
+    }
+
+    // DISPATCHER DE MELHORIA COM IA NOS CAMPOS DO FORMULÁRIO
+    async function melhorarCampoComIA(tipo, params = {}) {
+      const key = obterChaveGemini();
+      if (!key) {
+        showToast("Configure sua Chave do Gemini primeiro.", "warning");
+        abrirModalIA();
+        return;
+      }
+
+      let textoOriginal = "";
+      let contextoAdicional = "";
+      let elementoAlvo = null;
+
+      if (tipo === 'sobre_mim') {
+        elementoAlvo = document.getElementById('form-sobre-mim');
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        contextoAdicional = document.getElementById('form-objetivo')?.value || '';
+      } else if (tipo === 'objetivo') {
+        elementoAlvo = document.getElementById('form-objetivo');
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        contextoAdicional = document.getElementById('form-nome')?.value || '';
+      } else if (tipo === 'sem_experiencia') {
+        elementoAlvo = document.getElementById('form-sem-experiencia-texto');
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        contextoAdicional = document.getElementById('form-objetivo')?.value || '';
+      } else if (tipo === 'resumo_experiencia') {
+        const idx = params.index;
+        elementoAlvo = document.getElementById(`exp-resumo-${idx}`);
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
+          contextoAdicional = `Cargo: ${dadosCV.experiencias[idx].cargo || ''}, Empresa: ${dadosCV.experiencias[idx].empresa || ''}`;
+        }
+      } else if (tipo === 'atividades_experiencia') {
+        const idx = params.index;
+        elementoAlvo = document.getElementById(`exp-atividades-${idx}`);
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
+          contextoAdicional = `Cargo: ${dadosCV.experiencias[idx].cargo || ''}, Empresa: ${dadosCV.experiencias[idx].empresa || ''}`;
+        }
+      } else if (tipo === 'curso_descricao') {
+        const idx = params.index;
+        elementoAlvo = document.getElementById(`curso-descricao-${idx}`);
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        if (dadosCV.cursos_certificados && dadosCV.cursos_certificados[idx]) {
+          contextoAdicional = `Curso: ${dadosCV.cursos_certificados[idx].titulo || ''}, Instituição: ${dadosCV.cursos_certificados[idx].instituicao || ''}`;
+        }
+      } else if (tipo === 'habilidades') {
+        elementoAlvo = document.getElementById('form-habilidades');
+        textoOriginal = elementoAlvo ? elementoAlvo.value : '';
+        contextoAdicional = `Objetivo: ${document.getElementById('form-objetivo')?.value || ''}`;
+      }
+
+      showToast("Solicitando aprimoramento ao Gemini IA...", "info");
+
+      try {
+        let resultadoTexto = "";
+        let systemPrompt = "Você é um especialista em recrutamento, RH e otimização de currículos para sistemas ATS e recrutadores humanos. Retorne APENAS o texto aprimorado final, sem saudações ou explicações.";
+        let userPrompt = "";
+
+        if (tipo === 'sobre_mim') {
+          userPrompt = `Reescreva e aprimore o resumo profissional 'Sobre Mim'. Destaque postura profissional, responsabilidade e competências essenciais. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 a 2 parágrafos objetivos.`;
+        } else if (tipo === 'objetivo') {
+          userPrompt = `Reescreva e otimize o 'Objetivo Profissional' de forma direta e atrativa para vagas. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 parágrafo fluido de 2 a 3 frases.`;
+        } else if (tipo === 'sem_experiencia') {
+          userPrompt = `Aprimore o texto de apresentação para candidato sem experiência prévia buscando 1ª oportunidade. Texto original: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne 1 parágrafo profissional.`;
+        } else if (tipo === 'resumo_experiencia') {
+          userPrompt = `Aprimore a síntese/resumo de uma experiência profissional (${contextoAdicional}). Texto original: "${textoOriginal}". Retorne 1 frase objetiva.`;
+        } else if (tipo === 'atividades_experiencia') {
+          userPrompt = `Transforme as seguintes atividades/conquistas da experiência (${contextoAdicional}) em bullets profissionais usando verbos de ação no infinitivo ou pretérito. Texto original:\n${textoOriginal}\nRetorne cada item em uma nova linha, sem marcadores ou hífens.`;
+        } else if (tipo === 'curso_descricao') {
+          userPrompt = `Aprimore a descrição dos aprendizados e competências desenvolvidas no curso (${contextoAdicional}). Texto original: "${textoOriginal}". Retorne 1 a 2 frases profissionais.`;
+        } else if (tipo === 'habilidades') {
+          userPrompt = `Otimize e sugira uma lista de habilidades técnicas e comportamentais relevantes para o perfil. Habilidades atuais: "${textoOriginal}". Contexto: "${contextoAdicional}". Retorne apenas as habilidades separadas por vírgula.`;
+        }
+
+        const promptCompleto = `${systemPrompt}\n\n${userPrompt}`;
+        const models = [
+          'gemini-3.6-flash',
+          'gemini-3.5-flash-lite',
+          'gemini-3.1-flash-lite',
+          'gemini-3.1-pro-preview',
+          'gemini-3-flash-preview'
+        ];
+        let success = false;
+        let lastErr = null;
+
+        for (const model of models) {
+          try {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(key)}`;
+            const resp = await fetch(apiUrl, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                contents: [{ parts: [{ text: promptCompleto }] }]
+              })
+            });
+
+            if (resp.ok) {
+              const resData = await resp.json();
+              resultadoTexto = resData.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+              if (resultadoTexto) {
+                success = true;
+                break;
+              }
+            } else {
+              const errData = await resp.json().catch(() => ({}));
+              lastErr = new Error(errData.error?.message || `HTTP ${resp.status}`);
+            }
+          } catch (e) {
+            lastErr = e;
+          }
+        }
+
+        if (!success && lastErr) {
+          throw lastErr;
+        }
+
+        // Limpeza básica de markdown quotes
+        if (resultadoTexto.startsWith('```') && resultadoTexto.endsWith('```')) {
+          resultadoTexto = resultadoTexto.replace(/^```[a-z]*\n?/i, '').replace(/\n?```$/i, '').trim();
+        }
+
+        if (!resultadoTexto) {
+          throw new Error("A IA retornou uma resposta vazia.");
+        }
+
+        // Aplica o texto no formulário e no estado
+        if (tipo === 'sobre_mim') {
+          dadosCV.sobre_mim = resultadoTexto;
+          if (elementoAlvo) elementoAlvo.value = resultadoTexto;
+        } else if (tipo === 'objetivo') {
+          dadosCV.objetivo = resultadoTexto;
+          if (elementoAlvo) elementoAlvo.value = resultadoTexto;
+        } else if (tipo === 'sem_experiencia') {
+          dadosCV.sem_experiencia_texto = resultadoTexto;
+          if (elementoAlvo) elementoAlvo.value = resultadoTexto;
+        } else if (tipo === 'resumo_experiencia') {
+          const idx = params.index;
+          if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
+            dadosCV.experiencias[idx].descricao = resultadoTexto;
+            if (elementoAlvo) elementoAlvo.value = resultadoTexto;
+          }
+        } else if (tipo === 'atividades_experiencia') {
+          const idx = params.index;
+          const items = resultadoTexto.split('\n').map(s => s.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+          if (dadosCV.experiencias && dadosCV.experiencias[idx]) {
+            dadosCV.experiencias[idx].atividades = items;
+            if (elementoAlvo) elementoAlvo.value = items.join('\n');
+          }
+        } else if (tipo === 'curso_descricao') {
+          const idx = params.index;
+          if (dadosCV.cursos_certificados && dadosCV.cursos_certificados[idx]) {
+            dadosCV.cursos_certificados[idx].descricao = resultadoTexto;
+            if (elementoAlvo) elementoAlvo.value = resultadoTexto;
+          }
+        } else if (tipo === 'habilidades') {
+          const habs = resultadoTexto.split(',').map(s => s.replace(/^[•\-\*]\s*/, '').trim()).filter(Boolean);
+          dadosCV.habilidades = habs;
+          if (elementoAlvo) elementoAlvo.value = habs.join(', ');
+        }
+
+        atualizarEditorJson();
+        renderizarPreview();
+        showToast("Texto aprimorado com sucesso!", "success");
+
+      } catch (err) {
+        console.error("Erro ao aprimorar com IA:", err);
+        showToast("Erro ao chamar IA: " + err.message, "error");
+      }
+    }
+
+    // Inicializa status da IA ao carregar a página
+    window.addEventListener('DOMContentLoaded', () => {
+      atualizarStatusIA();
+    });
 
     // TOAST HELPER
     function showToast(msg, type = 'info') {
@@ -1908,6 +2264,65 @@ def python_gerar_docx(json_str: str, modelo_id: str) -> bytes:
       }, 3500);
     }
   </script>
+
+  <!-- MODAL: CONFIGURAÇÃO IA GEMINI -->
+  <div id="modal-gemini-ia" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-lg w-full border border-slate-100 flex flex-col overflow-hidden">
+      <!-- Header -->
+      <div class="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-indigo-50 border border-indigo-100 flex items-center justify-center text-indigo-600">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-800">Conectar Google Gemini IA</h3>
+            <p class="text-xs text-slate-500">Aprimore textos, objetivos e habilidades com IA</p>
+          </div>
+        </div>
+        <button onclick="fecharModalIA()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Conteúdo do Modal -->
+      <div class="p-6 space-y-4">
+        <div class="p-3.5 rounded-xl bg-indigo-50/70 border border-indigo-100 text-xs text-indigo-900 space-y-1.5">
+          <p class="font-semibold flex items-center gap-1.5">
+            <i data-lucide="key" class="w-3.5 h-3.5 text-indigo-600"></i>
+            Chave de API Pessoal (Google AI Studio)
+          </p>
+          <p class="text-[11px] text-indigo-800 leading-relaxed">
+            Sua chave é armazenada com segurança apenas no seu navegador (<code class="bg-white/80 px-1 py-0.5 rounded text-indigo-900 font-mono">localStorage</code>) e <strong>não é apagada ao limpar os dados do currículo</strong>.
+          </p>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Insira sua Gemini API Key</label>
+          <input type="password" id="gemini-api-key-input" placeholder="AQ... ou AIzaSy..." class="w-full text-xs font-mono p-2.5 rounded-lg border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-none">
+          <div class="flex justify-between items-center mt-1.5">
+            <a href="https://aistudio.google.com/app/apikey" target="_blank" rel="noopener noreferrer" class="text-[11px] text-indigo-600 hover:underline flex items-center gap-1 font-medium">
+              <span>Obter chave gratuita no Google AI Studio</span>
+              <i data-lucide="external-link" class="w-3 h-3"></i>
+            </a>
+          </div>
+        </div>
+
+        <!-- Box de Status do Teste -->
+        <div id="gemini-test-status" class="hidden"></div>
+      </div>
+
+      <!-- Rodapé com Botões -->
+      <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button onclick="fecharModalIA()" class="px-4 py-2 text-xs font-semibold text-slate-600 hover:text-slate-800 bg-white border border-slate-200 rounded-lg hover:bg-slate-50 transition">
+          Cancelar
+        </button>
+        <button id="btn-testar-salvar-ia" onclick="testarESalvarChaveIA()" class="px-4 py-2 text-xs font-semibold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg shadow-sm transition flex items-center gap-1.5">
+          <i data-lucide="check" class="w-3.5 h-3.5"></i>
+          <span>Testar & Salvar</span>
+        </button>
+      </div>
+    </div>
+  </div>
 
   <!-- MODAL: TERMOS DE USO & LGPD -->
   <div id="modal-termos" class="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-md flex items-center justify-center p-4 hidden">

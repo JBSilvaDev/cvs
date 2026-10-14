@@ -7,6 +7,7 @@ from src.helpers import DocxStyleHelper
 from src.generators.base import AbstractCurriculoGenerator
 from src.factory import CurriculoGeneratorFactory
 from src.manager import CurriculoManager
+from src.ai_enhancer import AIEnhancer
 
 __all__ = [
     "Candidato",
@@ -18,5 +19,6 @@ __all__ = [
     "AbstractCurriculoGenerator",
     "CurriculoGeneratorFactory",
     "CurriculoManager",
+    "AIEnhancer",
 ]
 

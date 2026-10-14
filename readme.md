@@ -11,6 +11,7 @@ Solução prática e automatizada para criação e personalização de currícul
 Este projeto permite que você mantenha suas informações profissionais organizadas e gere instantaneamente versões atualizadas do seu currículo em **10 estilos visuais modernos e exclusivos**, com pré-visualização interativa em folha A4, impressão direta/salvamento em PDF e exportação para Word (`.docx`).
 
 Agora com suporte completo e interativo para:
+- **Aprimoramento Inteligente com IA (Google Gemini):** Botões dedicados para reescrever e otimizar com um clique textos de Sobre Mim, Objetivo Profissional, Resumo e Conquistas de Experiências, Descrições de Cursos e Habilidades.
 - **Sobre Mim (Opcional):** Espaço para uma introdução profissional personalizada, destacando perfil e diferenciais.
 - **1 a 3 experiências profissionais:** Adicione, edite ou remova experiências de forma dinâmica.
 - **Primeira Oportunidade / Sem Experiência:** Caso não possua experiências anteriores, o sistema permite incluir uma mensagem de apresentação personalizada (ex: *"Em busca da primeira oportunidade profissional..."*), mantendo a harmonia visual e o design do currículo.
@@ -56,8 +57,9 @@ Agora com suporte completo e interativo para:
 ## 🎯 Vantagens
 
 - **Privacidade & LGPD Total:** Nenhum dado é enviado para a nuvem ou banco de dados externo. Tudo fica armazenado apenas no seu próprio navegador (`localStorage`).
+- **Otimização Assistida por IA:** Integração direta com a API do Google Gemini para transformar descrições simples em textos de alto impacto para recrutadores e sistemas ATS.
 - **Formulário Completo e Interativo:** Campos limpos com exemplos em *placeholders* para digitação direta e sem necessidade de apagar textos pré-existentes, sincronizando em tempo real com o preview.
-- **Controle dos Seus Dados:** Botão de **Limpar Dados** para resetar os campos e recomeçar a qualquer momento com preview de exemplo.
+- **Controle dos Seus Dados:** Botão de **Limpar Dados** para resetar os campos e recomeçar a qualquer momento com preview de exemplo, mantendo sua chave de IA salva com segurança.
 - **Sem retrabalho:** Uma única fonte de dados atualiza todos os modelos de uma só vez.
 - **Diversidade de escolha:** 10 identidades visuais exclusivas para cada perfil e vaga.
 - **Design Profissional:** Tipografia e espaçamentos calibrados para leitura e impressão perfeita.

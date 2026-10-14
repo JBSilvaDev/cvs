@@ -25,6 +25,7 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  │   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
  │   ├── factory.py                     # CurriculoGeneratorFactory (Factory Pattern)
  │   ├── manager.py                     # CurriculoManager (Orchestrator / Facade)
+ │   ├── ai_enhancer.py                 # AIEnhancer (Integração e Prompts com Google Gemini API)
  │   └── generators/                    # Estratégias de Renderização (.docx)
  │       ├── __init__.py
  │       ├── base.py                    # AbstractCurriculoGenerator (Template Method)
@@ -131,6 +132,22 @@ A classe [`CurriculoManager`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%2
 ### 6. XML Style Helper ([`src/helpers.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py))
 A classe [`DocxStyleHelper`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/helpers.py) provê utilitários estáticos para manipulação da árvore OpenXML (`w:shd`, `w:tcBorders`, `w:pBdr`, `w:tcMar`).
 
+### 7. AI Enhancer Module ([`src/ai_enhancer.py`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/ai_enhancer.py))
+A classe [`AIEnhancer`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20A/Area%20Dev/GitHub/cvs/src/ai_enhancer.py) implementa a integração direta via biblioteca oficial `google-genai` (`client = genai.Client(api_key=key)`), suportando o novo esquema de chaves de API (`AQ.***`) e roteamento exclusivo pelos modelos da série Gemini 3.x:
+- `gemini-3.6-flash`
+- `gemini-3.5-flash-lite`
+- `gemini-3.1-flash-lite`
+- `gemini-3.1-pro-preview`
+- `gemini-3-flash-preview`
+
+Otimizações contextuais suportadas:
+- `sobre_mim`: Síntese de perfil com foco em maturidade e postura profissional.
+- `objetivo`: Objetivos alinhados a vagas com concisão.
+- `sem_experiencia`: Apresentação focada em potencial e primeira oportunidade.
+- `resumo_experiencia` e `atividades_experiencia`: Verbos de ação e impacto para conquistas.
+- `curso_descricao`: Resumos técnicos de aprendizado e competências desenvolvidas.
+- `habilidades`: Otimização e expansão de competências comportamentais e técnicas.
+
 ---
 
 ## 🚀 Opções de Execução da CLI (`main.py`)
@@ -178,11 +195,12 @@ O arquivo [`index.html`](file:///c:/Users/julianobs/OneDrive%20-%20Suzano%20S%20
 
 A aplicação adota o princípio de **Privacy by Design** e **Zero-Backend Architecture**:
 
-- **Armazenamento de Dados:** Os dados digitados pelo usuário persistem exclusivamente na chave `cv_dados_usuario` do `localStorage` do navegador do cliente. O modelo selecionado é persistido em `cv_modelo_selecionado` e o aceite dos termos em `cv_termo_aceito`.
-- **Isolamento Total:** Nenhuma requisição HTTP envia dados de formulário, currículo ou telemetria para servidores terceiros.
+- **Armazenamento de Dados & API Keys:** Os dados digitados pelo usuário persistem exclusivamente na chave `cv_dados_usuario` do `localStorage` do navegador do cliente. O modelo selecionado é persistido em `cv_modelo_selecionado`, o aceite dos termos em `cv_termo_aceito` e a chave de API do Gemini em `cv_gemini_api_key`.
+- **Persistência de Credenciais de IA:** Ao acionar a limpeza dos dados do formulário (`restaurarDadosExemplo`), a chave `cv_gemini_api_key` é propositalmente preservada no `localStorage`, evitando que o usuário precise digitá-la novamente.
+- **Isolamento Total:** Nenhuma requisição HTTP envia dados de formulário, currículo ou telemetria para servidores terceiros (exceto chamadas diretas client-side do navegador para a API do Google Gemini quando o recurso de IA é explicitamente acionado pelo usuário).
 - **Gerenciamento de Estado e Reset:**
-  - `confirmarRestaurarExemplo()`: restaura o JSON padrão de demonstração (`DADOS_DEFAULT`).
-  - `confirmarLimparTudo()`: reinicia o estado para campos limpos em branco (`DADOS_VAZIOS`).
+  - `restaurarDadosExemplo()`: reinicia o formulário para campos limpos em branco (`DADOS_VAZIOS`), mantendo a chave da IA intacta.
+  - `carregarExemploJson()`: carrega os dados completos de demonstração (`DADOS_DEFAULT`).
 - **Modal de Conformidade LGPD (Gate Obrigatório):** Exibido automaticamente como barreira inicial no primeiro acesso (`obrigatorio = true`). O acesso à interface de edição e geração de currículos é condicionado ao aceite explícito dos termos pelo usuário. Em caso de recusa, uma tela de bloqueio orientativa é apresentada até que os termos sejam revisados e aceitos.
 
 ---
