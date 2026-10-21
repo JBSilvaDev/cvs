@@ -387,8 +387,12 @@ const CurriculoPreviews = {
       <div style="font-family: 'Inter', system-ui, sans-serif; color: #0F172A; line-height: 1.5; font-size: 12.5px;">
         <div style="background: linear-gradient(135deg, #4F46E5, #7C3AED); color: white; padding: 22px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
           <h1 style="font-size: 24px; font-weight: 800; margin: 0 0 4px 0; letter-spacing: -0.5px;">${c.nome || ''}</h1>
-          <div style="font-size: 11px; font-weight: 600; color: #E0E7FF; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">AUXILIAR DE PRODUÇÃO • OPERAÇÕES & LOGÍSTICA</div>
-          <div style="font-size: 11px; color: white; font-weight: 500;">
+          ${hab.length ? `
+            <div style="font-size: 11px; font-weight: 600; color: #C7D2FE; margin: 4px 0 6px 0; letter-spacing: 0.5px;">
+              ${hab.slice(0, 2).join(' &nbsp;•&nbsp; ')}
+            </div>
+          ` : ''}
+          <div style="font-size: 11px; color: white; font-weight: 500; margin-top: 6px;">
             ${[c.email ? '📧 ' + c.email : null, c.telefone ? '📱 ' + c.telefone : null, c.localidade ? '📍 ' + c.localidade : null, c.nacionalidade ? '🌐 ' + c.nacionalidade : null].filter(Boolean).join(' &nbsp;&nbsp; ')}
           </div>
         </div>

@@ -56,9 +56,17 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         hr.font.bold = True
         hr.font.color.rgb = self.c_white
 
-        p_tag = c.add_paragraph("AUXILIAR DE PRODUÇÃO • OPERAÇÕES INDUSTRIAIS & LOGÍSTICA")
-        p_tag.runs[0].font.size = Pt(10)
-        p_tag.runs[0].font.color.rgb = RGBColor(224, 231, 255)
+        # 2 Primeiras Habilidades em Destaque logo abaixo do Nome (separadas por •)
+        top_skills = self.curriculo.habilidades[:2] if self.curriculo.habilidades else []
+        if top_skills:
+            p_skills = c.add_paragraph()
+            p_skills.paragraph_format.space_before = Pt(2)
+            p_skills.paragraph_format.space_after = Pt(4)
+            skills_txt = "  •  ".join(top_skills)
+            r_skills = p_skills.add_run(skills_txt)
+            r_skills.font.size = Pt(8.5)
+            r_skills.font.bold = True
+            r_skills.font.color.rgb = RGBColor(199, 210, 254)  # Indigo 200
 
         cand = self.curriculo.candidato
         info = [
