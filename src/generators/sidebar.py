@@ -130,7 +130,9 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         r_name.font.bold = True
         r_name.font.color.rgb = self.c_dark
 
-        p_sub = cell.add_paragraph("OPERAÇÕES INDUSTRIAIS & SEGURANÇA")
+        top_skills = self.curriculo.habilidades[:2] if self.curriculo.habilidades else []
+        sub_text = " & ".join(top_skills).upper() if top_skills else "OPERAÇÕES INDUSTRIAIS & SEGURANÇA"
+        p_sub = cell.add_paragraph(sub_text)
         p_sub.runs[0].font.size = Pt(9.5)
         p_sub.runs[0].font.bold = True
         p_sub.runs[0].font.color.rgb = self.c_blue

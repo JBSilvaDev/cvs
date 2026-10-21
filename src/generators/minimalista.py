@@ -56,7 +56,9 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
         r_name.font.bold = True
         r_name.font.color.rgb = self.c_black
 
-        p_tag = self.doc.add_paragraph("AUXILIAR DE PRODUÇÃO & OPERAÇÕES")
+        top_skills = self.curriculo.habilidades[:2] if self.curriculo.habilidades else []
+        tag_text = " & ".join(top_skills).upper() if top_skills else "AUXILIAR DE PRODUÇÃO & OPERAÇÕES"
+        p_tag = self.doc.add_paragraph(tag_text)
         p_tag.runs[0].font.size = Pt(10)
         p_tag.runs[0].font.bold = True
         p_tag.runs[0].font.color.rgb = self.c_green

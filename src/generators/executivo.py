@@ -54,7 +54,10 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         r_name.font.bold = True
         r_name.font.color.rgb = self.c_blue
 
-        p_sub = self.doc.add_paragraph("PROFISSIONAL DE OPERAÇÕES & SEGURANÇA")
+        # 2 Primeiras Habilidades em Destaque logo abaixo do Nome (separadas por &)
+        top_skills = self.curriculo.habilidades[:2] if self.curriculo.habilidades else []
+        sub_text = " & ".join(top_skills) if top_skills else "PROFISSIONAL DE OPERAÇÕES & SEGURANÇA"
+        p_sub = self.doc.add_paragraph(sub_text.upper())
         p_sub.paragraph_format.space_after = Pt(6)
         p_sub.runs[0].font.size = Pt(10)
         p_sub.runs[0].font.bold = True

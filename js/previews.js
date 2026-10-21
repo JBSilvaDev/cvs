@@ -107,7 +107,7 @@ const CurriculoPreviews = {
       <div style="font-family: Georgia, serif; color: #2D3748; line-height: 1.5; font-size: 13px;">
         <div style="border-top: 5px solid #1A365D; padding-top: 10px; margin-bottom: 18px;">
           <h1 style="font-size: 26px; font-weight: bold; color: #1A365D; margin: 0 0 2px 0; letter-spacing: 0.5px;">${c.nome || ''}</h1>
-          <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; color: #C05621; margin-bottom: 8px; letter-spacing: 1px;">PROFISSIONAL DE OPERAÇÕES & PRODUÇÃO</div>
+          <div style="font-family: 'Segoe UI', sans-serif; font-size: 11px; font-weight: bold; color: #C05621; margin-bottom: 8px; letter-spacing: 1px;">${hab.length ? hab.slice(0, 2).join(' & ').toUpperCase() : 'PROFISSIONAL DE OPERAÇÕES & PRODUÇÃO'}</div>
           <div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #718096; border-bottom: 1px dashed #CBD5E0; padding-bottom: 8px;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
           </div>
@@ -195,7 +195,7 @@ const CurriculoPreviews = {
       <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: #111827; line-height: 1.5; font-size: 12.5px;">
         <div style="border-bottom: 1px solid #E5E7EB; padding-bottom: 14px; margin-bottom: 18px;">
           <h1 style="font-size: 26px; font-weight: 800; color: #111827; margin: 0 0 2px 0;">${c.nome || ''}</h1>
-          <div style="font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase; margin-bottom: 6px;">Auxiliar de Produção & Operações</div>
+          <div style="font-size: 11px; font-weight: 700; color: #059669; text-transform: uppercase; margin-bottom: 6px;">${hab.length ? hab.slice(0, 2).join(' & ').toUpperCase() : 'Auxiliar de Produção & Operações'}</div>
           <div style="font-size: 11.5px; color: #6B7280;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;/&nbsp; ')}
           </div>
@@ -317,7 +317,7 @@ const CurriculoPreviews = {
         <div style="width: 65%; background: white; padding: 26px 26px; color: #0F172A;">
           <div style="border-bottom: 2px solid #E2E8F0; padding-bottom: 12px; margin-bottom: 16px;">
             <h1 style="font-size: 22px; font-weight: bold; color: #0F172A; margin: 0 0 4px 0;">${c.nome || ''}</h1>
-            <div style="font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase;">Operações Industriais & Produção</div>
+            <div style="font-size: 11px; font-weight: 700; color: #0284C7; text-transform: uppercase;">${hab.length ? hab.slice(0, 2).join(' & ').toUpperCase() : 'Operações Industriais & Produção'}</div>
           </div>
 
           ${sobreMim ? `
