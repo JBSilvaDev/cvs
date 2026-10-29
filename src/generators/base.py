@@ -54,10 +54,12 @@ class AbstractCurriculoGenerator(ABC):
         """Renderiza as experiências profissionais."""
         pass
 
-    @abstractmethod
     def _build_educacao_certificados(self) -> None:
-        """Renderiza educação e certificados."""
-        pass
+        """Renderiza educação e certificados (chama _build_educacao e _build_cursos caso implementados separadamente)."""
+        if hasattr(self, "_build_educacao") and self.curriculo.educacao:
+            self._build_educacao()
+        if hasattr(self, "_build_cursos") and self.curriculo.cursos_certificados:
+            self._build_cursos()
 
     @abstractmethod
     def _build_habilidades(self) -> None:

@@ -12,20 +12,26 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  cvs/
  ├── README.md                          # Documentação funcional para o usuário final
  ├── TECHNICAL_README.md                # Documentação técnica e guia de desenvolvimento
- ├── index.html                         # Aplicação Web SPA (Editor, Live Preview e Pyodide WASM)
+ ├── index.html                         # Aplicação Web SPA (Editor, Live Preview e Modais)
  ├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
  ├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
  │
  ├── js/                                # Módulos JavaScript da Aplicação Web
- │   └── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
+ │   ├── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
+ │   ├── state.js                       # Estado global, DADOS_DEFAULT, DADOS_VAZIOS e inicialização segura
+ │   ├── app.pyodide.js                 # Gerenciamento do Pyodide WebAssembly e compilação Word (.docx)
+ │   └── ui.controller.js               # Controladores de formulário, sincronização de estado e eventos de UI
+ │
+ ├── tests/                             # Suíte de Testes Automatizados de Regressão
+ │   └── test_generators_regression.py  # Testes de contrato e instanciação de todos os geradores Word
  │
  ├── src/                               # Módulos do Core POO (Python)
  │   ├── __init__.py                    # Exportação pública dos componentes do pacote
- │   ├── models.py                      # Entidades de Domínio e Dataclasses
+ │   ├── models.py                      # Entidades de Domínio, Dataclasses e CurriculoLoadError
  │   ├── helpers.py                     # DocxStyleHelper (Manipulação de OpenXML)
  │   ├── factory.py                     # CurriculoGeneratorFactory (Factory Pattern)
  │   ├── manager.py                     # CurriculoManager (Orchestrator / Facade)
- │   ├── ai_enhancer.py                 # AIEnhancer (Integração e Prompts com Google Gemini API)
+ │   ├── ai_enhancer.py                 # AIEnhancer (Integração Google Gemini API com Structured Outputs)
  │   └── generators/                    # Estratégias de Renderização (.docx)
  │       ├── __init__.py
  │       ├── base.py                    # AbstractCurriculoGenerator (Template Method)
@@ -35,7 +41,7 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  │       ├── sidebar.py                 # CurriculoSidebarGenerator (Modelo 04)
  │       ├── tech.py                    # CurriculoTechGenerator (Modelo 05)
  │       ├── moderno.py                 # CurriculoModernoGenerator (Modelo 06)
- │       ├── tech_midnight.py           # CurriculoTechMidnightGenerator (Modelo 07)
+ │       ├── tech_midnight.py           # CurriculoTechMidnightGenerator (Modelo 07 com QR Code local via Segno)
  │       ├── operacoes.py               # CurriculoOperacoesGenerator (Modelo 08)
  │       ├── timeline.py                # CurriculoTimelineGenerator (Modelo 09)
  │       └── compacto.py                # CurriculoCompactoGenerator (Modelo 10)
@@ -52,8 +58,9 @@ O projeto adota versionamento estrito (pinning) para todas as dependências de r
 | Componente / Pacote | Versão Setada | Ambiente de Uso | Localização do Controle |
 |---|---|---|---|
 | **Pyodide (CPython WASM)** | `v0.26.2` | Navegador (WebAssembly) | [`index.html`](index.html#L26) (`<script src=".../v0.26.2/full/pyodide.js">`) |
-| **python-docx** | `1.1.2` | WebAssembly & Backend/CLI | [`index.html`](index.html#L888) (`micropip.install`) e [`requirements.txt`](requirements.txt) |
-| **google-genai** | `0.1.1` | Backend / CLI / Scripts Python | [`requirements.txt`](requirements.txt) |
+| **python-docx** | `1.1.2` | WebAssembly & Backend/CLI | [`js/app.pyodide.js`](js/app.pyodide.js) (`micropip.install`) e [`requirements.txt`](requirements.txt) |
+| **google-genai** | `>=1.0.0` | Backend / CLI / Scripts Python | [`requirements.txt`](requirements.txt) e [`src/ai_enhancer.py`](src/ai_enhancer.py) |
+| **segno** | `>=1.6.0` | Backend / CLI (QR Code Local) | [`requirements.txt`](requirements.txt) e [`src/generators/tech_midnight.py`](src/generators/tech_midnight.py) |
 
 ---
 
@@ -189,6 +196,19 @@ source .venv/bin/activate
 # 3. Instalar dependências locais
 pip install -r requirements.txt
 ```
+
+---
+
+## 🧪 Testes Automatizados de Regressão (`tests/`)
+
+O projeto conta com suíte de testes unitários e de regressão armazenada no diretório dedicado `tests/`:
+
+- **Arquivo:** [`tests/test_generators_regression.py`](tests/test_generators_regression.py)
+- **Objetivo:** Valida que todas as 10 classes concretas de geradores instanciam perfeitamente a partir da `CurriculoGeneratorFactory` e cumprem todos os métodos exigidos pela classe base abstrata `AbstractCurriculoGenerator` (evitando falhas de `TypeError` em runtime WebAssembly ou CLI).
+- **Como executar localmente:**
+  ```bash
+  python -m unittest tests/test_generators_regression.py
+  ```
 
 ---
 

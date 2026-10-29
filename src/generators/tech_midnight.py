@@ -5,8 +5,6 @@ layout em duas colunas, barra lateral de apoio clara (#f4f4f5) e destaques em In
 """
 
 import io
-import urllib.parse
-import urllib.request
 from docx.shared import Inches, Pt, RGBColor
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.enum.table import WD_TABLE_ALIGNMENT
@@ -284,14 +282,15 @@ class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
                 except Exception:
                     pass
 
-        # 2. Se não encontrou localmente, tenta baixar via urllib (CLI / ambiente com rede)
+        # 2. Gera QR Code localmente com segno (sem chamada HTTP externa)
         if not qr_img_stream:
             try:
-                url = f"https://api.qrserver.com/v1/create-qr-code/?size=150x150&data={urllib.parse.quote(qr_data)}"
-                req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
-                with urllib.request.urlopen(req, timeout=3.0) as resp:
-                    if resp.status == 200:
-                        qr_img_stream = io.BytesIO(resp.read())
+                import segno
+                qr = segno.make_qr(qr_data)
+                qr_buffer = io.BytesIO()
+                qr.save(qr_buffer, kind="png", scale=5)
+                qr_buffer.seek(0)
+                qr_img_stream = qr_buffer
             except Exception:
                 qr_img_stream = None
 

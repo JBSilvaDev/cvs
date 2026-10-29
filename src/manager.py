@@ -5,7 +5,7 @@ Gerenciador / Orquestrador (Facade Pattern) para geração de currículos.
 import os
 from typing import List, Union
 
-from src.models import Curriculo
+from src.models import Curriculo, CurriculoLoadError
 from src.factory import CurriculoGeneratorFactory
 
 
@@ -15,7 +15,10 @@ class CurriculoManager:
     def __init__(self, caminho_json: str, diretorio_saida: str):
         self.caminho_json = caminho_json
         self.diretorio_saida = diretorio_saida
-        self.curriculo = Curriculo.from_json(caminho_json)
+        try:
+            self.curriculo = Curriculo.from_json(caminho_json)
+        except CurriculoLoadError as e:
+            raise CurriculoLoadError(str(e)) from e
 
     def gerar_modelo(self, modelo_id: Union[str, int]) -> str:
         """Gera um modelo específico de currículo."""

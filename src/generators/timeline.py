@@ -213,6 +213,14 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
                 p_desc.runs[0].font.size = Pt(8.5)
                 p_desc.runs[0].font.color.rgb = self.c_dark
 
+
+    def _build_educacao_certificados(self) -> None:
+        """Renderiza educacao e cursos certificados integrados."""
+        if self.curriculo.educacao:
+            self._build_educacao()
+        if self.curriculo.cursos_certificados:
+            self._build_cursos()
+
     def _build_habilidades(self) -> None:
         if not self.curriculo.habilidades:
             return

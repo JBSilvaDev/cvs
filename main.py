@@ -10,7 +10,7 @@ import sys
 # Adiciona o diretório raiz ao path caso executado diretamente
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from src.models import Curriculo
+from src.models import Curriculo, CurriculoLoadError
 from src.factory import CurriculoGeneratorFactory
 from src.manager import CurriculoManager
 
@@ -96,10 +96,14 @@ def main():
         print(f"❌ Erro: Arquivo de dados não encontrado em '{caminho_json}'")
         sys.exit(1)
 
-    manager = CurriculoManager(
-        caminho_json=caminho_json,
-        diretorio_saida=diretorio_saida
-    )
+    try:
+        manager = CurriculoManager(
+            caminho_json=caminho_json,
+            diretorio_saida=diretorio_saida
+        )
+    except CurriculoLoadError as e:
+        print(f"❌ {e}")
+        sys.exit(1)
 
     if args.all:
         manager.gerar_todos()

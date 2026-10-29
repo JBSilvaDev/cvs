@@ -4,8 +4,12 @@ Modelos de domínio (Dataclasses) para estruturação dos dados de currículo.
 
 from dataclasses import dataclass, field
 import json
-import sys
 from typing import List
+
+
+class CurriculoLoadError(Exception):
+    """Exceção lançada quando os dados do currículo não podem ser carregados."""
+    pass
 
 
 @dataclass
@@ -124,10 +128,12 @@ class Curriculo:
             with open(caminho_json, "r", encoding="utf-8") as f:
                 data = json.load(f)
             return cls.from_dict(data)
-        except FileNotFoundError:
-            print(f"❌ Erro: Arquivo JSON não encontrado em '{caminho_json}'")
-            sys.exit(1)
-        except json.JSONDecodeError as e:
-            print(f"❌ Erro ao decodificar JSON: {e}")
-            sys.exit(1)
+        except FileNotFoundError as exc:
+            raise CurriculoLoadError(
+                f"Arquivo JSON não encontrado em '{caminho_json}'"
+            ) from exc
+        except json.JSONDecodeError as exc:
+            raise CurriculoLoadError(
+                f"Erro ao decodificar JSON '{caminho_json}': {exc}"
+            ) from exc
 
