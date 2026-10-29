@@ -16,11 +16,15 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  ├── dados_cv.json                      # Fonte de dados centralizada do currículo (JSON Schema)
  ├── main.py                            # Ponto de entrada CLI (Interativo e via Argumentos)
  │
+ ├── css/                               # Estilos CSS da Aplicação
+ │   └── app.css                        # Folhas A4, tipografia, regras de impressão (@media print) e layout
+ │
  ├── js/                                # Módulos JavaScript da Aplicação Web
  │   ├── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
  │   ├── state.js                       # Estado global, DADOS_DEFAULT, DADOS_VAZIOS e inicialização segura
  │   ├── app.pyodide.js                 # Gerenciamento do Pyodide WebAssembly e compilação Word (.docx)
- │   └── ui.controller.js               # Controladores de formulário, sincronização de estado e eventos de UI
+ │   ├── ui.controller.js               # Controladores de formulário, debounce no preview e eventos de UI
+ │   └── gemini.client.js               # Cliente Gemini IA, autenticação, modais, overlay e logs em etapas
  │
  ├── tests/                             # Suíte de Testes Automatizados de Regressão
  │   └── test_generators_regression.py  # Testes de contrato e instanciação de todos os geradores Word

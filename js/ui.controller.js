@@ -4,7 +4,22 @@
 //   dadosCV, modeloSelecionado, DADOS_DEFAULT, DADOS_VAZIOS
 // ==========================================================
 
-    function obterDadosRenderizacao() {
+    
+// FUNÇÃO UTILITÁRIA DE DEBOUNCE PARA ALTA PERFORMANCE NA DIGITAÇÃO
+function debounce(func, wait = 200) {
+  let timeout;
+  return function(...args) {
+    clearTimeout(timeout);
+    timeout = setTimeout(() => func.apply(this, args), wait);
+  };
+}
+
+const renderizarPreviewDebounced = debounce(() => {
+  renderizarPreview();
+}, 200);
+
+
+function obterDadosRenderizacao() {
       const def = window.DADOS_DEFAULT || (typeof DADOS_DEFAULT !== 'undefined' ? DADOS_DEFAULT : {});
       const d = window.dadosCV || (typeof dadosCV !== 'undefined' ? dadosCV : {}) || {};
       const c = d.candidato || {};
@@ -217,7 +232,7 @@ function atualizarCamposFormulario() {
   sobreMimEl.oninput = () => {
     dadosCV.sobre_mim = sobreMimEl.value;
     atualizarEditorJson();
-    renderizarPreview();
+    renderizarPreviewDebounced();
   };
 
   const semExpCheck = document.getElementById('form-sem-exp-checkbox');
@@ -259,7 +274,7 @@ function atualizarCamposFormulario() {
   textareaSemExp.oninput = () => {
     dadosCV.sem_experiencia_texto = textareaSemExp.value;
     atualizarEditorJson();
-    renderizarPreview();
+    renderizarPreviewDebounced();
   };
 
   // Listeners para auto-atualizar campos básicos
@@ -561,20 +576,67 @@ function salvarDadosLocalStorage() {
 
 // ATUALIZAR EDITOR JSON
 function atualizarEditorJson() {
+  const jsonEditorEl = document.getElementById('json-editor');
+  if (jsonEditorEl && !jsonEditorEl._hasInputListener) {
+    jsonEditorEl._hasInputListener = true;
+    jsonEditorEl.oninput = () => validarJsonDebounced(jsonEditorEl.value);
+  }
   document.getElementById('json-editor').value = JSON.stringify(dadosCV, null, 2);
   salvarDadosLocalStorage();
 }
 
-function sincronizarDados() {
+
+function validarESincronizarJsonEmTempoReal(valor) {
+  const statusEl = document.getElementById('json-syntax-status');
+  const editorEl = document.getElementById('json-editor');
+  
   try {
-    const val = document.getElementById('json-editor').value;
-    dadosCV = JSON.parse(val);
-    atualizarCamposFormulario();
+    const dados = JSON.parse(valor);
+    dadosCV = dados;
     salvarDadosLocalStorage();
-    renderizarPreview();
+    renderizarPreviewDebounced();
+    atualizarCamposFormulario();
+
+    if (editorEl) {
+      editorEl.classList.remove('border-rose-400', 'bg-rose-50/10');
+      editorEl.classList.add('border-slate-300');
+    }
+    if (statusEl) {
+      statusEl.className = "mt-2 text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-emerald-200 bg-emerald-50 text-emerald-800";
+      statusEl.innerHTML = `<i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-600"></i><span>JSON válido e sincronizado em tempo real</span>`;
+      statusEl.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+      setTimeout(() => {
+        if (statusEl) statusEl.classList.add('hidden');
+      }, 2500);
+    }
+    return true;
+  } catch (err) {
+    if (editorEl) {
+      editorEl.classList.add('border-rose-400', 'bg-rose-50/10');
+      editorEl.classList.remove('border-slate-300');
+    }
+    if (statusEl) {
+      statusEl.className = "mt-2 text-xs flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 text-rose-800";
+      statusEl.innerHTML = `<i data-lucide="alert-triangle" class="w-3.5 h-3.5 text-rose-600 shrink-0"></i><span>Sintaxe JSON inválida: ${err.message}</span>`;
+      statusEl.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
+    }
+    return false;
+  }
+}
+
+const validarJsonDebounced = debounce((val) => {
+  validarESincronizarJsonEmTempoReal(val);
+}, 300);
+
+function sincronizarDados() {
+  const val = document.getElementById('json-editor').value;
+  const ok = validarESincronizarJsonEmTempoReal(val);
+  if (ok) {
     showToast("Dados sincronizados e preview atualizado!", "success");
-  } catch (e) {
-    showToast("JSON inválido: verifique a sintaxe", "error");
+  } else {
+    showToast("JSON inválido: corrija os erros de sintaxe apontados", "error");
   }
 }
 
