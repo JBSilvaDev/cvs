@@ -4,6 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Gerador de Currículos • PDF | Word</title>
+  <link rel="icon" type="image/svg+xml" href="image/icon/favicon.svg"/>
   <!-- Silencia aviso de dev do CDN Tailwind -->
   <script>
     (function() {
@@ -36,6 +37,26 @@
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body class="bg-slate-100 text-slate-800 h-screen flex flex-col overflow-hidden">
+
+  <!-- OVERLAY DE CARREGAMENTO INICIAL DO SITE -->
+  <div id="site-loading-overlay" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-500 select-none">
+    <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-2xl border border-indigo-100 max-w-sm w-full flex flex-col items-center text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
+      <div class="relative flex items-center justify-center">
+        <img src="image/load_icon.svg" alt="Carregando Gerador de Currículos..." width="80" height="80" class="w-20 h-20 drop-shadow-sm select-none" />
+      </div>
+      <div class="space-y-1">
+        <h3 class="text-base font-bold text-slate-800">Gerador de Currículos</h3>
+        <p class="text-xs text-slate-500">Inicializando ambiente e modelos...</p>
+      </div>
+      <div class="w-full bg-slate-100 h-1.5 rounded-full overflow-hidden">
+        <div class="bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-600 h-full w-full rounded-full animate-pulse"></div>
+      </div>
+      <div class="flex items-center gap-2 text-[11px] font-medium text-indigo-600 bg-indigo-50/80 px-3 py-1.5 rounded-lg border border-indigo-100">
+        <i data-lucide="loader-2" class="w-3.5 h-3.5 animate-spin"></i>
+        <span>Carregando aplicação...</span>
+      </div>
+    </div>
+  </div>
 
   <!-- TOAST NOTIFICATIONS -->
   <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
@@ -562,6 +583,16 @@
       } catch (e) {}
 
       const bootMs = Math.round(performance.now() - tBootStart);
+      const esconderLoadingSite = () => {
+        const siteLoader = document.getElementById('site-loading-overlay');
+        if (siteLoader && !siteLoader.classList.contains('opacity-0')) {
+          siteLoader.classList.add('opacity-0', 'pointer-events-none');
+          setTimeout(() => {
+            siteLoader.classList.add('hidden');
+          }, 500);
+        }
+      };
+      esconderLoadingSite();
       console.log(`%c✨ [App] 5/5 - Interface pronta e interativa em ${bootMs}ms!`, 'color: #10b981; font-weight: bold;');
 
       // Dispara o carregamento do Pyodide CPython em segundo plano
@@ -572,6 +603,22 @@
       }
     });
 
+    // Fallbacks de segurança para garantir a ocultação do preloader inicial do site
+    window.addEventListener('load', () => {
+      const siteLoader = document.getElementById('site-loading-overlay');
+      if (siteLoader && !siteLoader.classList.contains('opacity-0')) {
+        siteLoader.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => { siteLoader.classList.add('hidden'); }, 500);
+      }
+    });
+    setTimeout(() => {
+      const siteLoader = document.getElementById('site-loading-overlay');
+      if (siteLoader && !siteLoader.classList.contains('opacity-0')) {
+        siteLoader.classList.add('opacity-0', 'pointer-events-none');
+        setTimeout(() => { siteLoader.classList.add('hidden'); }, 500);
+      }
+    }, 3500);
+
 
   </script>
 
@@ -579,8 +626,9 @@
   <!-- OVERLAY DE CARREGAMENTO IA GEMINI -->
   <div id="ia-loading-overlay" class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-4 hidden transition-all duration-300">
     <div class="bg-white rounded-2xl p-6 shadow-2xl border border-indigo-100 max-w-sm w-full flex flex-col items-center text-center space-y-4 animate-in fade-in zoom-in-95 duration-200">
-      <div class="w-14 h-14 rounded-2xl bg-indigo-50 border border-indigo-100 text-indigo-600 flex items-center justify-center relative shadow-sm">
-        <i data-lucide="sparkles" class="w-7 h-7 text-indigo-600 animate-pulse"></i>
+      <div class="relative flex items-center justify-center">
+        <img src="image/load_icon.svg" alt="Processando com IA" width="80" height="80" class="w-20 h-20 drop-shadow-sm select-none" />
+
         <div class="absolute -top-1 -right-1 w-3.5 h-3.5 rounded-full bg-emerald-500 border-2 border-white animate-ping"></div>
       </div>
       <div class="space-y-1">

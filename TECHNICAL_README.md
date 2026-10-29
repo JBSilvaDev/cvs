@@ -19,6 +19,10 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  ├── css/                               # Estilos CSS da Aplicação
  │   └── app.css                        # Folhas A4, tipografia, regras de impressão (@media print) e layout
  │
+ ├── image/                             # Assets Visuais e Ícones
+ │   ├── icon/                          # Favicons e ícones da aplicação
+ │   └── load_icon.svg                  # Ícone animado vetorial para overlays de loading (Site & IA)
+ │
  ├── js/                                # Módulos JavaScript da Aplicação Web
  │   ├── previews.js                    # CurriculoPreviews (Renderizadores visuais A4 em HTML/CSS)
  │   ├── state.js                       # Estado global, DADOS_DEFAULT, DADOS_VAZIOS e inicialização segura
@@ -27,7 +31,8 @@ O projeto adota uma arquitetura em camadas modular com separação clara de resp
  │   └── gemini.client.js               # Cliente Gemini IA, autenticação, modais, overlay e logs em etapas
  │
  ├── tests/                             # Suíte de Testes Automatizados de Regressão
- │   └── test_generators_regression.py  # Testes de contrato e instanciação de todos os geradores Word
+ │   ├── test_generators_regression.py  # Testes de contrato e instanciação de todos os geradores Word
+ │   └── test_loading_overlay_regression.py # Testes de integridade dos componentes de loading (Site & IA)
  │
  ├── src/                               # Módulos do Core POO (Python)
  │   ├── __init__.py                    # Exportação pública dos componentes do pacote
@@ -212,6 +217,13 @@ O projeto conta com suíte de testes unitários e de regressão armazenada no di
 - **Como executar localmente:**
   ```bash
   python -m unittest tests/test_generators_regression.py
+  ```
+
+- **Arquivo:** [`tests/test_loading_overlay_regression.py`](tests/test_loading_overlay_regression.py)
+- **Objetivo:** Valida a integridade dos recursos vetoriais de loading (`image/load_icon.svg`), classes de animação CSS e os elementos de overlay do site (`#site-loading-overlay`) e de IA (`#ia-loading-overlay`) em [`index.html`](index.html).
+- **Como executar localmente:**
+  ```bash
+  python -m unittest tests/test_loading_overlay_regression.py
   ```
 
 ---

@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="80" height="80" role="status" aria-label="Gerando currículo...">
+  <defs>
+    <linearGradient id="cvGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+    <linearGradient id="spinnerGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563EB" stop-opacity="0" />
+      <stop offset="50%" stop-color="#2563EB" stop-opacity="0.5" />
+      <stop offset="100%" stop-color="#1D4ED8" stop-opacity="1" />
+    </linearGradient>
+  </defs>
+
+  <style>
+    /* Rotação circular externa */
+    .loader-ring {
+      transform-origin: 50px 50px;
+      animation: spin 1.2s cubic-bezier(0.5, 0.1, 0.4, 0.9) infinite;
+    }
+
+    /* Pulso suave no documento central */
+    .doc-pulse {
+      transform-origin: 50px 50px;
+      animation: pulse 1.8s ease-in-out infinite;
+    }
+
+    /* Feixe de escaneamento simulando geração do arquivo */
+    .scan-line {
+      animation: scan 1.5s ease-in-out infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 0.95; }
+      50% { transform: scale(0.94); opacity: 0.75; }
+    }
+
+    @keyframes scan {
+      0% { y: 32px; opacity: 0; }
+      20% { opacity: 1; }
+      80% { opacity: 1; }
+      100% { y: 64px; opacity: 0; }
+    }
+  </style>
+
+  <!-- Anel de fundo estático -->
+  <circle cx="50" cy="50" r="42" fill="none" stroke="#E2E8F0" stroke-width="4" />
+
+  <!-- Anel animado com gradiente -->
+  <circle class="loader-ring" cx="50" cy="50" r="42" fill="none" stroke="url(#spinnerGradient)" stroke-width="4" stroke-dasharray="190" stroke-dashoffset="60" stroke-linecap="round" />
+
+  <!-- Grupo central do currículo -->
+  <g class="doc-pulse">
+    <!-- Prancheta/Documento -->
+    <rect x="32" y="24" width="36" height="48" rx="6" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="2" />
+    
+    <!-- Header do CV (Foto + Nome) -->
+    <circle cx="41" cy="34" r="4" fill="#3B82F6" />
+    <rect x="48" y="32" width="14" height="2.5" rx="1.25" fill="#94A3B8" />
+    <rect x="48" y="36" width="10" height="2" rx="1" fill="#CBD5E1" />
+
+    <!-- Linhas de texto do CV -->
+    <rect x="37" y="44" width="26" height="2.5" rx="1.25" fill="#64748B" />
+    <rect x="37" y="50" width="22" height="2" rx="1" fill="#94A3B8" />
+    <rect x="37" y="55" width="24" height="2" rx="1" fill="#CBD5E1" />
+    <rect x="37" y="60" width="16" height="2" rx="1" fill="#E2E8F0" />
+
+    <!-- Barra de Scanner de Geração -->
+    <rect class="scan-line" x="34" y="32" width="32" height="2" rx="1" fill="#2563EB" opacity="0.8" />
+  </g>
+</svg>
