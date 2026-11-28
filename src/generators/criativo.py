@@ -85,13 +85,15 @@ class CurriculoCriativoGenerator(AbstractCurriculoGenerator):
         self._add_section_title("Objetivo de Carreira")
         p = self.doc.add_paragraph()
         p.paragraph_format.space_after = Pt(4)
-        r = p.add_run(f"❝ {self.curriculo.objetivo} ❞")
+        # ATS: removidas aspas decorativas "❝ ❞"
+        r = p.add_run(self.curriculo.objetivo)
         r.font.size = Pt(9.5)
         r.font.italic = True
         r.font.color.rgb = self.c_crimson
 
     def _build_experiencias(self) -> None:
-        self._add_section_title("Trajetória Profissional")
+        # ATS: título padronizado "Experiência Profissional"
+        self._add_section_title("Experiência Profissional")
         if not self.curriculo.experiencias:
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -146,14 +148,12 @@ class CurriculoCriativoGenerator(AbstractCurriculoGenerator):
                 p_desc.runs[0].font.size = Pt(9)
                 p_desc.runs[0].font.color.rgb = self.c_dark
 
+            # ATS: bullet simples "-" em vez de "♦" especial
             for atv in exp.atividades:
                 p_atv = self.doc.add_paragraph()
                 p_atv.paragraph_format.space_after = Pt(2)
                 p_atv.paragraph_format.left_indent = Inches(0.2)
-                r_bullet = p_atv.add_run("♦  ")
-                r_bullet.font.size = Pt(7.5)
-                r_bullet.font.color.rgb = self.c_rose
-                r_txt = p_atv.add_run(atv)
+                r_txt = p_atv.add_run(f"-  {atv}")
                 r_txt.font.size = Pt(9)
                 r_txt.font.color.rgb = self.c_dark
 
@@ -228,9 +228,9 @@ class CurriculoCriativoGenerator(AbstractCurriculoGenerator):
         DocxStyleHelper.set_cell_background(c, "FAFAFA")
         DocxStyleHelper.set_cell_margins(c, top=80, bottom=80, left=120, right=120)
         DocxStyleHelper.set_cell_borders(c, left={"val": "single", "sz": "12", "color": "881337"})
-        
+
         p = c.paragraphs[0]
-        skills_str = "   ♦   ".join(self.curriculo.habilidades)
+        skills_str = "   |   ".join(self.curriculo.habilidades)
         r = p.add_run(skills_str)
         r.font.size = Pt(9)
         r.font.color.rgb = self.c_dark

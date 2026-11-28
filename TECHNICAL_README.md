@@ -295,4 +295,16 @@ O projeto está configurado para deploy contínuo em hospedagem estática via Fi
   firebase deploy --only hosting
   ```
 
+---
+
+## 🤖 Padronização ATS nos Geradores Word (`.docx`) e Previews HTML
+
+Todos os geradores em `src/generators/` e os renderizadores de preview/PDF em [`js/previews.js`](js/previews.js) seguem diretrizes de compatibilidade com **Applicant Tracking Systems (ATS)**:
+
+- **Remoção de Emojis e Símbolos Decorativos:** Eliminados emojis (`📧`, `📱`, `📍`, `👤`, `🎯`, `💼`, `⚡`, etc.) e caracteres especiais (`❖`, `▸`, `♦`, `●`, `■`, `✓`, `❝`, `❞`, `┃`) em títulos de seção, contatos, habilidades e marcadores de lista, substituídos por texto plano e marcadores padrão (`-`).
+- **Títulos de Seção Padronizados:** Seções nomeadas com termos reconhecidos por parsers ATS (ex.: *Experiência Profissional* em vez de *Trajetória Profissional* ou prefixos numéricos `[01]`).
+- **Formatação Visual Preservada em Habilidades:** Mantido o layout visual de chips, grades de 2 colunas ou lista inline separada por `|` conforme a identidade de cada modelo, porém sem emojis ou símbolos decorativos que prejudicam parsers ATS.
+- **Tipografia Legível:** Fontes padrão (`Arial`, `Segoe UI`, `Georgia`) com tamanho mínimo ajustado para leitura consistente sem texto oculto.
+
+
 

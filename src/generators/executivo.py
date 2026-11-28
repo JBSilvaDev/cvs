@@ -63,12 +63,13 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
         p_sub.runs[0].font.bold = True
         p_sub.runs[0].font.color.rgb = self.c_amber
 
+        # ATS: removidos emojis de contato (✉ ☎ 📍 🏳)
         cand = self.curriculo.candidato
         info = [
-            f"✉ {cand.email}" if cand.email else None,
-            f"☎ {cand.telefone}" if cand.telefone else None,
-            f"📍 {cand.localidade}" if cand.localidade else None,
-            f"🏳 {cand.nacionalidade}" if cand.nacionalidade else None,
+            f"E-mail: {cand.email}" if cand.email else None,
+            f"Tel: {cand.telefone}" if cand.telefone else None,
+            f"Local: {cand.localidade}" if cand.localidade else None,
+            f"Nacionalidade: {cand.nacionalidade}" if cand.nacionalidade else None,
         ]
         p_ct = self.doc.add_paragraph("   ".join(filter(None, info)))
         p_ct.paragraph_format.space_after = Pt(10)
@@ -121,7 +122,8 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
             p = self.doc.add_paragraph()
             p.paragraph_format.space_before = Pt(8)
             p.paragraph_format.space_after = Pt(1)
-            rc = p.add_run(f"●  {exp.cargo}")
+            # ATS: removido bullet "●" decorativo
+            rc = p.add_run(exp.cargo)
             rc.font.bold = True
             rc.font.size = Pt(11)
             rc.font.color.rgb = self.c_blue
@@ -146,8 +148,9 @@ class CurriculoExecutivoGenerator(AbstractCurriculoGenerator):
                 pd.paragraph_format.left_indent = Inches(0.2)
                 pd.runs[0].font.size = Pt(9.5)
 
+            # ATS: bullet simples "-" em vez de "■" especial
             for act in exp.atividades:
-                pa = self.doc.add_paragraph(f"■  {act}")
+                pa = self.doc.add_paragraph(f"-  {act}")
                 pa.paragraph_format.left_indent = Inches(0.35)
                 pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(9)

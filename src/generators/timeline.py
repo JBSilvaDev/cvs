@@ -37,8 +37,8 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
         p.paragraph_format.space_before = Pt(13)
         p.paragraph_format.space_after = Pt(4)
         DocxStyleHelper.add_bottom_paragraph_border(p, "0E7490", size="18")
-        
-        r = p.add_run(f"●  {titulo.upper()}")
+        # ATS: removido "●" decorativo do título da seção
+        r = p.add_run(titulo.upper())
         r.font.size = Pt(11)
         r.font.bold = True
         r.font.color.rgb = self.c_teal
@@ -96,7 +96,8 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
         r.font.color.rgb = self.c_dark
 
     def _build_experiencias(self) -> None:
-        self._add_section_title("Linha do Tempo Profissional")
+        # ATS: título padronizado "Experiência Profissional"
+        self._add_section_title("Experiência Profissional")
         if not self.curriculo.experiencias:
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -129,7 +130,8 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
             # Coluna da esquerda: Período destacado
             p_per = c_left.paragraphs[0]
             p_per.paragraph_format.space_after = Pt(2)
-            r_per = p_per.add_run(f"┃ {exp.periodo}")
+            # ATS: removido "┃" decorativo do período
+            r_per = p_per.add_run(exp.periodo)
             r_per.font.size = Pt(9)
             r_per.font.bold = True
             r_per.font.color.rgb = self.c_teal
@@ -154,13 +156,11 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
                 p_desc.runs[0].font.size = Pt(9)
                 p_desc.runs[0].font.color.rgb = self.c_dark
 
+            # ATS: bullet simples "-" em vez de "▸" especial
             for atv in exp.atividades:
                 p_atv = c_right.add_paragraph()
                 p_atv.paragraph_format.space_after = Pt(2)
-                r_arr = p_atv.add_run("▸  ")
-                r_arr.font.size = Pt(8)
-                r_arr.font.color.rgb = self.c_cyan
-                r_txt = p_atv.add_run(atv)
+                r_txt = p_atv.add_run(f"-  {atv}")
                 r_txt.font.size = Pt(9)
                 r_txt.font.color.rgb = self.c_dark
 
@@ -246,7 +246,7 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
             if i < len(col1):
                 p1 = c1.paragraphs[0]
                 p1.paragraph_format.space_after = Pt(2)
-                r1 = p1.add_run(f"●  {col1[i]}")
+                r1 = p1.add_run(col1[i])
                 r1.font.size = Pt(9)
                 r1.font.bold = True
                 r1.font.color.rgb = self.c_dark
@@ -254,7 +254,7 @@ class CurriculoTimelineGenerator(AbstractCurriculoGenerator):
             if i < len(col2):
                 p2 = c2.paragraphs[0]
                 p2.paragraph_format.space_after = Pt(2)
-                r2 = p2.add_run(f"●  {col2[i]}")
+                r2 = p2.add_run(col2[i])
                 r2.font.size = Pt(9)
                 r2.font.bold = True
                 r2.font.color.rgb = self.c_dark

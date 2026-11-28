@@ -64,6 +64,7 @@ Agora com suporte completo e interativo para:
 
 ## 🎯 Vantagens
 
+- **Compatibilidade com Sistemas ATS:** Todos os 10 modelos são estruturados sem emojis ou símbolos decorativos, preservando a identidade visual de cada layout e garantindo leitura limpa por robôs de recrutamento (Gupy, Workday, Taleo, Kenoby, etc.).
 - **Privacidade & LGPD Total:** Nenhum dado é enviado para a nuvem ou banco de dados externo. Tudo fica armazenado apenas no seu próprio navegador (`localStorage`).
 - **Otimização Assistida por IA:** Integração direta com a API do Google Gemini para transformar descrições simples em textos de alto impacto para recrutadores e sistemas ATS.
 - **Feedback Visual Moderno & Fluido:** Animações elegantes de carregamento durante a abertura da página e no processamento em tempo real da IA, proporcionando uma experiência contínua e interativa.

@@ -137,8 +137,9 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
                 pd.paragraph_format.left_indent = Inches(0.15)
                 pd.runs[0].font.size = Pt(9.5)
 
+            # ATS: bullet simples "-" em vez de caractere especial
             for act in exp.atividades:
-                pa = self.doc.add_paragraph(f"▸  {act}")
+                pa = self.doc.add_paragraph(f"-  {act}")
                 pa.paragraph_format.left_indent = Inches(0.25)
                 pa.paragraph_format.space_after = Pt(2)
                 pa.runs[0].font.size = Pt(9)
@@ -199,7 +200,7 @@ class CurriculoClassicoGenerator(AbstractCurriculoGenerator):
                     DocxStyleHelper.set_cell_margins(cell, top=80, bottom=80, left=120, right=120)
                     DocxStyleHelper.set_cell_borders(cell, left={"val": "single", "sz": "18", "color": "E74C3C"})
                     p = cell.paragraphs[0]
-                    r = p.add_run(f"✓  {habs[i + col_idx]}")
+                    r = p.add_run(habs[i + col_idx])
                     r.font.size = Pt(9)
                     r.font.bold = True
                     r.font.color.rgb = self.c_navy

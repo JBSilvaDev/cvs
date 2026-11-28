@@ -216,7 +216,7 @@ class CurriculoCompactoGenerator(AbstractCurriculoGenerator):
         self._add_section_title("Habilidades & Conhecimentos")
         p = self.doc.add_paragraph()
         p.paragraph_format.space_after = Pt(3)
-        skills_str = " • ".join(self.curriculo.habilidades)
+        skills_str = " | ".join(self.curriculo.habilidades)
         r = p.add_run(skills_str)
         r.font.name = "Arial"
         r.font.size = Pt(9)

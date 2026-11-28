@@ -32,11 +32,12 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
             s.left_margin = Inches(0.55)
             s.right_margin = Inches(0.55)
 
-    def _add_tech_header(self, emoji: str, titulo: str) -> None:
+    def _add_tech_header(self, titulo: str) -> None:
+        # ATS: removidos emojis dos titulos de secao
         p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(12)
         p.paragraph_format.space_after = Pt(4)
-        r = p.add_run(f"{emoji}  {titulo.upper()}")
+        r = p.add_run(titulo.upper())
         r.font.size = Pt(11.5)
         r.font.bold = True
         r.font.color.rgb = self.c_indigo
@@ -62,18 +63,19 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
             p_skills = c.add_paragraph()
             p_skills.paragraph_format.space_before = Pt(2)
             p_skills.paragraph_format.space_after = Pt(4)
-            skills_txt = "  •  ".join(top_skills)
+            skills_txt = "  |  ".join(top_skills)  # ATS: "•" trocado por "|"
             r_skills = p_skills.add_run(skills_txt)
-            r_skills.font.size = Pt(8.5)
+            r_skills.font.size = Pt(9)
             r_skills.font.bold = True
             r_skills.font.color.rgb = RGBColor(199, 210, 254)  # Indigo 200
 
+        # ATS: removidos emojis de contato (📧 📱 📍 🌐)
         cand = self.curriculo.candidato
         info = [
-            f"📧 {cand.email}" if cand.email else None,
-            f"📱 {cand.telefone}" if cand.telefone else None,
-            f"📍 {cand.localidade}" if cand.localidade else None,
-            f"🌐 {cand.nacionalidade}" if cand.nacionalidade else None,
+            f"E-mail: {cand.email}" if cand.email else None,
+            f"Tel: {cand.telefone}" if cand.telefone else None,
+            f"Local: {cand.localidade}" if cand.localidade else None,
+            f"Pais: {cand.nacionalidade}" if cand.nacionalidade else None,
         ]
         p_ct = c.add_paragraph("    ".join(filter(None, info)))
         p_ct.runs[0].font.size = Pt(9)
@@ -81,7 +83,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.color.rgb = self.c_white
 
     def _build_sobre_mim(self) -> None:
-        self._add_tech_header("👤", "Sobre Mim")
+        self._add_tech_header("Sobre Mim")
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
@@ -101,7 +103,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         r.font.color.rgb = self.c_slate
 
     def _build_objetivo(self) -> None:
-        self._add_tech_header("🎯", "Objetivo Profissional")
+        self._add_tech_header("Objetivo Profissional")
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
@@ -121,7 +123,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
         r.font.color.rgb = self.c_slate
 
     def _build_experiencias(self) -> None:
-        self._add_tech_header("💼", "Experiência Profissional")
+        self._add_tech_header("Experiência Profissional")
         if not self.curriculo.experiencias:
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -171,17 +173,18 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                 pd = c.add_paragraph(exp.descricao)
                 pd.runs[0].font.size = Pt(9)
                 pd.runs[0].font.color.rgb = self.c_slate
+            # ATS: bullet simples "-" em vez de "✓" especial
             for act in exp.atividades:
-                pa = c.add_paragraph(f"✓  {act}")
+                pa = c.add_paragraph(f"-  {act}")
                 pa.paragraph_format.left_indent = Inches(0.15)
-                pa.runs[0].font.size = Pt(8.5)
+                pa.runs[0].font.size = Pt(9)
 
             p_sep = self.doc.add_paragraph()
             p_sep.paragraph_format.space_before = Pt(0)
             p_sep.paragraph_format.space_after = Pt(2)
 
     def _build_educacao_certificados(self) -> None:
-        self._add_tech_header("🎓", "Formação & Certificações")
+        self._add_tech_header("Formação & Certificações")
         tbl = self.doc.add_table(rows=0, cols=2)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         DocxStyleHelper.remove_table_borders(tbl)
@@ -215,7 +218,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                     rt.font.color.rgb = self.c_dark
                     if periodo:
                         p_dt = cell.add_paragraph(periodo)
-                        p_dt.runs[0].font.size = Pt(8.5)
+                        p_dt.runs[0].font.size = Pt(9)
                         p_dt.runs[0].font.bold = True
                         p_dt.runs[0].font.color.rgb = self.c_indigo
                     if inst:
@@ -224,23 +227,21 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                         p_in.runs[0].font.color.rgb = self.c_gray
                     if desc:
                         p_de = cell.add_paragraph(desc)
-                        p_de.runs[0].font.size = Pt(8.5)
+                        p_de.runs[0].font.size = Pt(9)
                         p_de.runs[0].font.color.rgb = self.c_slate
 
     def _build_habilidades(self) -> None:
-        self._add_tech_header("⚡", "Habilidades & Competências")
+        self._add_tech_header("Habilidades & Competências")
         tbl = self.doc.add_table(rows=0, cols=2)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         DocxStyleHelper.remove_table_borders(tbl)
 
-        emojis = ["✨", "🚀", "💡", "🤝", "🔍", "🛡️"]
         habs = self.curriculo.habilidades
         for i in range(0, len(habs), 2):
             row = tbl.add_row()
             for col_idx in range(2):
                 if i + col_idx < len(habs):
                     idx = i + col_idx
-                    emoji = emojis[idx % len(emojis)]
                     cell = row.cells[col_idx]
                     cell.width = Inches(3.585)
                     DocxStyleHelper.set_cell_background(cell, "EEF2FF")
@@ -253,8 +254,7 @@ class CurriculoTechGenerator(AbstractCurriculoGenerator):
                         right={"val": "single", "sz": "4", "color": "C7D2FE"},
                     )
                     p = cell.paragraphs[0]
-                    r = p.add_run(f"{emoji}  {habs[idx]}")
+                    r = p.add_run(habs[idx])
                     r.font.size = Pt(9)
                     r.font.bold = True
                     r.font.color.rgb = RGBColor(67, 56, 202)
-

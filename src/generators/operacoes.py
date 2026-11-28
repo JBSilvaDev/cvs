@@ -32,16 +32,12 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
             s.left_margin = Inches(0.55)
             s.right_margin = Inches(0.55)
 
-    def _add_section_title(self, tag_num: str, titulo: str) -> None:
+    def _add_section_title(self, titulo: str) -> None:
+        # ATS: removida numeração "[01]" decorativa dos títulos — seções com nome padronizado
         p = self.doc.add_paragraph()
         p.paragraph_format.space_before = Pt(13)
         p.paragraph_format.space_after = Pt(4)
         DocxStyleHelper.add_bottom_paragraph_border(p, "EA580C", size="16")
-        
-        r_tag = p.add_run(f"[{tag_num}]  ")
-        r_tag.font.size = Pt(10)
-        r_tag.font.bold = True
-        r_tag.font.color.rgb = self.c_orange
 
         r_tit = p.add_run(titulo.upper())
         r_tit.font.size = Pt(10.5)
@@ -71,7 +67,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
         p_ct.runs[0].font.color.rgb = RGBColor(226, 232, 240)
 
     def _build_sobre_mim(self) -> None:
-        self._add_section_title("01", "Resumo Operacional & Perfil")
+        self._add_section_title("Resumo Operacional & Perfil")
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
@@ -85,7 +81,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
         r.font.color.rgb = self.c_dark
 
     def _build_objetivo(self) -> None:
-        self._add_section_title("02", "Objetivo & Área de Atuação")
+        self._add_section_title("Objetivo & Área de Atuação")
         tbl = self.doc.add_table(rows=1, cols=1)
         tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
         c = tbl.cell(0, 0)
@@ -99,7 +95,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
         r.font.color.rgb = self.c_dark
 
     def _build_experiencias(self) -> None:
-        self._add_section_title("03", "Histórico Operacional & Experiência")
+        self._add_section_title("Histórico Operacional & Experiência")
         if not self.curriculo.experiencias:
             tbl = self.doc.add_table(rows=1, cols=1)
             tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
@@ -153,19 +149,17 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
                 p_desc.runs[0].font.size = Pt(9)
                 p_desc.runs[0].font.color.rgb = self.c_dark
 
+            # ATS: bullet simples "-" em vez de "■" especial
             for atv in exp.atividades:
                 p_atv = self.doc.add_paragraph()
                 p_atv.paragraph_format.space_after = Pt(2)
                 p_atv.paragraph_format.left_indent = Inches(0.2)
-                r_sq = p_atv.add_run("■  ")
-                r_sq.font.size = Pt(7)
-                r_sq.font.color.rgb = self.c_orange
-                r_txt = p_atv.add_run(atv)
+                r_txt = p_atv.add_run(f"-  {atv}")
                 r_txt.font.size = Pt(9)
                 r_txt.font.color.rgb = self.c_dark
 
     def _build_educacao(self) -> None:
-        self._add_section_title("04", "Formação Técnica & Acadêmica")
+        self._add_section_title("Formação Técnica & Acadêmica")
         for edu in self.curriculo.educacao:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_after = Pt(1)
@@ -188,7 +182,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
         if not self.curriculo.cursos_certificados:
             return
 
-        self._add_section_title("05", "Certificações & Treinamentos de Normas")
+        self._add_section_title("Certificações & Treinamentos de Normas")
         for c in self.curriculo.cursos_certificados:
             p = self.doc.add_paragraph()
             p.paragraph_format.space_after = Pt(1)
@@ -225,7 +219,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
         if not self.curriculo.habilidades:
             return
 
-        self._add_section_title("06", "Competências Operacionais & Normativas")
+        self._add_section_title("Competências Operacionais & Normativas")
         habs = self.curriculo.habilidades
         mid = (len(habs) + 1) // 2
         col1 = habs[:mid]
@@ -246,7 +240,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
             if i < len(col1):
                 p1 = c1.paragraphs[0]
                 p1.paragraph_format.space_after = Pt(2)
-                r1 = p1.add_run(f"⚙️  {col1[i]}")
+                r1 = p1.add_run(col1[i])
                 r1.font.size = Pt(9)
                 r1.font.bold = True
                 r1.font.color.rgb = self.c_dark
@@ -254,7 +248,7 @@ class CurriculoOperacoesGenerator(AbstractCurriculoGenerator):
             if i < len(col2):
                 p2 = c2.paragraphs[0]
                 p2.paragraph_format.space_after = Pt(2)
-                r2 = p2.add_run(f"⚙️  {col2[i]}")
+                r2 = p2.add_run(col2[i])
                 r2.font.size = Pt(9)
                 r2.font.bold = True
                 r2.font.color.rgb = self.c_dark

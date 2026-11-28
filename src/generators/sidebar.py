@@ -59,17 +59,9 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         self._save(output_path)
 
     def _build_sidebar_content(self, cell) -> None:
-        p_av = cell.paragraphs[0]
-        p_av.alignment = WD_ALIGN_PARAGRAPH.CENTER
-        p_av.paragraph_format.space_after = Pt(14)
-        r_av = p_av.add_run("● CS ●")
-        r_av.font.size = Pt(18)
-        r_av.font.bold = True
-        r_av.font.color.rgb = self.c_cyan
-
-        def add_sb_title(t):
-            p = cell.add_paragraph()
-            p.paragraph_format.space_before = Pt(12)
+        def add_sb_title(t, first=False):
+            p = cell.paragraphs[0] if first else cell.add_paragraph()
+            p.paragraph_format.space_before = Pt(0 if first else 12)
             p.paragraph_format.space_after = Pt(6)
             DocxStyleHelper.add_bottom_paragraph_border(p, "334155", size="6")
             r = p.add_run(t.upper())
@@ -77,7 +69,7 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
             r.font.bold = True
             r.font.color.rgb = self.c_cyan
 
-        add_sb_title("Contato")
+        add_sb_title("Contato", first=True)
         cand = self.curriculo.candidato
         for item, lbl in [(cand.email, "E-mail"), (cand.telefone, "Telefone"), (cand.localidade, "Localização"), (cand.nacionalidade, "Nacionalidade")]:
             if item:
@@ -95,8 +87,9 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
         if self.curriculo.habilidades:
             add_sb_title("Habilidades")
             for h in self.curriculo.habilidades:
-                ph = cell.add_paragraph(f"▸  {h}")
-                ph.runs[0].font.size = Pt(8.5)
+                # ATS: bullet simples "-" em vez de "▸" especial
+                ph = cell.add_paragraph(f"-  {h}")
+                ph.runs[0].font.size = Pt(9)
                 ph.runs[0].font.color.rgb = self.c_muted
 
         if self.curriculo.educacao:
@@ -187,9 +180,9 @@ class CurriculoSidebarGenerator(AbstractCurriculoGenerator):
                     pd = cell.add_paragraph(exp.descricao)
                     pd.runs[0].font.size = Pt(9)
                 for act in exp.atividades:
-                    pa = cell.add_paragraph(f"•  {act}")
+                    pa = cell.add_paragraph(f"-  {act}")
                     pa.paragraph_format.left_indent = Inches(0.15)
-                    pa.runs[0].font.size = Pt(8.5)
+                    pa.runs[0].font.size = Pt(9)
 
     def _build_header(self) -> None:
         pass

@@ -102,7 +102,7 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
             rc.font.size = Pt(10.5)
             rc.font.color.rgb = self.c_black
             if exp.periodo:
-                p.add_run(f"   –   {exp.periodo}").font.color.rgb = self.c_gray
+                p.add_run(f"   -   {exp.periodo}").font.color.rgb = self.c_gray
             if exp.empresa:
                 pe = c_r.add_paragraph(exp.empresa)
                 pe.runs[0].font.size = Pt(9.5)
@@ -110,8 +110,9 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
             if exp.descricao:
                 pd = c_r.add_paragraph(exp.descricao)
                 pd.runs[0].font.size = Pt(9)
+            # ATS: bullet simples "-" em vez de "–" especial
             for act in exp.atividades:
-                pa = c_r.add_paragraph(f"–  {act}")
+                pa = c_r.add_paragraph(f"-  {act}")
                 pa.paragraph_format.left_indent = Inches(0.15)
                 pa.runs[0].font.size = Pt(8.5)
 
@@ -152,7 +153,7 @@ class CurriculoMinimalistaGenerator(AbstractCurriculoGenerator):
     def _build_habilidades(self) -> None:
         c_r = self._create_asymmetric_section("Competências")
         p = c_r.paragraphs[0]
-        r = p.add_run("   •   ".join(self.curriculo.habilidades))
+        r = p.add_run("   |   ".join(self.curriculo.habilidades))
         r.font.size = Pt(9)
         r.font.color.rgb = self.c_dark
 

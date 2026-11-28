@@ -38,7 +38,8 @@ class CurriculoModernoGenerator(AbstractCurriculoGenerator):
         p.paragraph_format.space_before = Pt(13)
         p.paragraph_format.space_after = Pt(4)
         DocxStyleHelper.add_bottom_paragraph_border(p, "047857", size="16")
-        r = p.add_run(f"❖  {titulo.upper()}")
+        # ATS: removido caractere especial "❖" do título da seção
+        r = p.add_run(titulo.upper())
         r.font.size = Pt(11)
         r.font.bold = True
         r.font.color.rgb = self.c_emerald
@@ -239,7 +240,7 @@ class CurriculoModernoGenerator(AbstractCurriculoGenerator):
             if i < len(col1):
                 p1 = c1.paragraphs[0]
                 p1.paragraph_format.space_after = Pt(2)
-                r1 = p1.add_run(f"❖  {col1[i]}")
+                r1 = p1.add_run(col1[i])
                 r1.font.size = Pt(9)
                 r1.font.bold = True
                 r1.font.color.rgb = self.c_slate
@@ -247,7 +248,7 @@ class CurriculoModernoGenerator(AbstractCurriculoGenerator):
             if i < len(col2):
                 p2 = c2.paragraphs[0]
                 p2.paragraph_format.space_after = Pt(2)
-                r2 = p2.add_run(f"❖  {col2[i]}")
+                r2 = p2.add_run(col2[i])
                 r2.font.size = Pt(9)
                 r2.font.bold = True
                 r2.font.color.rgb = self.c_slate

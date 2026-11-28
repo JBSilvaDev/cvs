@@ -50,7 +50,7 @@ const CurriculoPreviews = {
               </div>
               <div style="font-size: 12px; color: #7F8C8D; margin-bottom: 4px;">${e.empresa}</div>
               ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #444;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #555; margin-left: 14px;">▸ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #555; margin-left: 14px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #F9F9F9; padding: 10px 14px; border-left: 3px solid #2C3E50; font-style: italic; font-size: 12px; color: #555;">
@@ -81,7 +81,7 @@ const CurriculoPreviews = {
             <h2 style="font-size: 13.5px; font-weight: bold; color: #2C3E50; border-bottom: 2px solid #E74C3C; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Habilidades</h2>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
               ${hab.map(h => `
-                <div style="background: #F9F9F9; padding: 6px 10px; border-left: 3px solid #E74C3C; font-size: 11.5px; font-weight: 600; color: #2C3E50;">✓ ${h}</div>
+                <div style="background: #F9F9F9; padding: 6px 10px; border-left: 3px solid #E74C3C; font-size: 11.5px; font-weight: 600; color: #2C3E50;">${h}</div>
               `).join('')}
             </div>
           </div>
@@ -132,12 +132,12 @@ const CurriculoPreviews = {
           ${exp.length ? exp.map(e => `
             <div style="margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
-                <span style="font-weight: bold; font-size: 13px; color: #1A365D;">● ${e.cargo}</span>
+                <span style="font-weight: bold; font-size: 13px; color: #1A365D;">${e.cargo}</span>
                 <span style="font-family: 'Segoe UI', sans-serif; font-weight: bold; font-size: 11px; color: #C05621;">[${e.periodo}]</span>
               </div>
               <div style="font-family: 'Segoe UI', sans-serif; font-weight: 600; font-size: 12px; color: #2D3748; margin: 2px 0 4px 12px;">${e.empresa}</div>
               ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 12px; color: #4A5568;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #4A5568; margin-left: 20px;">■ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-family: 'Segoe UI', sans-serif; font-size: 11.5px; color: #4A5568; margin-left: 20px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #F7FAFC; padding: 10px 14px; border-left: 3px solid #1A365D; font-style: italic; font-size: 12px; color: #4A5568;">
@@ -168,7 +168,7 @@ const CurriculoPreviews = {
 
         ${hab.length ? `
           <div>
-            <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 8px; text-transform: uppercase;">Competências</h2>
+            <h2 style="font-family: 'Segoe UI', sans-serif; font-size: 13px; font-weight: bold; color: #1A365D; border-bottom: 2px solid #C05621; padding-bottom: 3px; margin-bottom: 8px; text-transform: uppercase;">Competências & Habilidades</h2>
             <div style="font-family: 'Segoe UI', sans-serif; font-size: 12px; font-weight: 600; color: #1A365D;">
               ${hab.join(' &nbsp;&nbsp;|&nbsp;&nbsp; ')}
             </div>
@@ -220,10 +220,10 @@ const CurriculoPreviews = {
           <div style="flex: 1;">
             ${exp.length ? exp.map(e => `
               <div style="margin-bottom: 12px;">
-                <div style="font-weight: 700; font-size: 12.5px; color: #111827;">${e.cargo} <span style="font-weight: 400; color: #6B7280; font-size: 11px;">– ${e.periodo}</span></div>
+                <div style="font-weight: 700; font-size: 12.5px; color: #111827;">${e.cargo} <span style="font-weight: 400; color: #6B7280; font-size: 11px;">- ${e.periodo}</span></div>
                 <div style="font-size: 11.5px; color: #059669; margin-bottom: 3px;">${e.empresa}</div>
                 ${e.descricao ? `<p style="font-size: 11.5px; color: #4B5563; margin: 0 0 4px 0;">${e.descricao}</p>` : ''}
-                ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #6B7280;">– ${a}</div>`).join('')}
+                ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #6B7280;">- ${a}</div>`).join('')}
               </div>
             `).join('') : `
               <div style="font-style: italic; font-size: 12px; color: #4B5563;">
@@ -255,7 +255,7 @@ const CurriculoPreviews = {
           <div style="display: flex;">
             <div style="width: 120px; font-size: 11px; font-weight: 700; color: #9CA3AF; text-transform: uppercase; flex-shrink: 0;">Competências</div>
             <div style="flex: 1; font-size: 11.5px; color: #374151;">
-              ${hab.join(' &nbsp;•&nbsp; ')}
+              ${hab.join(' &nbsp;|&nbsp; ')}
             </div>
           </div>
         ` : ''}
@@ -280,11 +280,6 @@ const CurriculoPreviews = {
       <div style="display: flex; min-height: 270mm; font-family: 'Segoe UI', sans-serif; font-size: 12px; margin: -32px; border-radius: 4px; overflow: hidden;">
         <!-- SIDEBAR ESQUERDA -->
         <div style="width: 35%; background: #1E293B; color: #F8FAFC; padding: 26px 20px;">
-          <div style="text-align: center; margin-bottom: 20px;">
-            <div style="font-size: 18px; font-weight: bold; color: #38BDF8; margin-bottom: 4px;">● CS ●</div>
-            <div style="font-size: 10px; color: #94A3B8; text-transform: uppercase; letter-spacing: 1px;">Perfil Profissional</div>
-          </div>
-
           <div style="margin-bottom: 20px;">
             <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 10px;">Contato</div>
             ${c.email ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">E-MAIL</div><div style="font-size: 11px; color: white; margin-bottom: 6px;">${c.email}</div>` : ''}
@@ -296,7 +291,7 @@ const CurriculoPreviews = {
           ${hab.length ? `
             <div style="margin-bottom: 20px;">
               <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 8px;">Habilidades</div>
-              ${hab.map(h => `<div style="font-size: 10.5px; color: #CBD5E1; margin-bottom: 4px;">▸ ${h}</div>`).join('')}
+              ${hab.map(h => `<div style="font-size: 10.5px; color: #CBD5E1; margin-bottom: 4px;">- ${h}</div>`).join('')}
             </div>
           ` : ''}
 
@@ -344,7 +339,7 @@ const CurriculoPreviews = {
                 </div>
                 <div style="font-size: 11px; color: #64748B; margin-bottom: 3px;">${e.empresa}</div>
                 ${e.descricao ? `<p style="font-size: 11px; color: #334155; margin: 0 0 3px 0;">${e.descricao}</p>` : ''}
-                ${(e.atividades || []).map(a => `<div style="font-size: 10.5px; color: #475569; margin-left: 10px;">• ${a}</div>`).join('')}
+                ${(e.atividades || []).map(a => `<div style="font-size: 10.5px; color: #475569; margin-left: 10px;">- ${a}</div>`).join('')}
               </div>
             `).join('') : `
               <p style="font-size: 11.5px; font-style: italic; color: #475569; margin: 0;">
@@ -393,26 +388,26 @@ const CurriculoPreviews = {
             </div>
           ` : ''}
           <div style="font-size: 11px; color: white; font-weight: 500; margin-top: 6px;">
-            ${[c.email ? '📧 ' + c.email : null, c.telefone ? '📱 ' + c.telefone : null, c.localidade ? '📍 ' + c.localidade : null, c.nacionalidade ? '🌐 ' + c.nacionalidade : null].filter(Boolean).join(' &nbsp;&nbsp; ')}
+            ${[c.email ? 'E-mail: ' + c.email : null, c.telefone ? 'Tel: ' + c.telefone : null, c.localidade ? 'Local: ' + c.localidade : null, c.nacionalidade ? 'País: ' + c.nacionalidade : null].filter(Boolean).join(' &nbsp;&nbsp; ')}
           </div>
         </div>
 
         ${sobreMim ? `
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">👤 Sobre Mim</div>
+            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Sobre Mim</div>
             <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #475569;">${sobreMim}</div>
           </div>
         ` : ''}
 
         ${obj ? `
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">🎯 Objetivo Profissional</div>
+            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Objetivo Profissional</div>
             <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-size: 12px; color: #475569;">${obj}</div>
           </div>
         ` : ''}
 
         <div style="margin-bottom: 16px;">
-          <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">💼 Experiência Profissional</div>
+          <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Experiência Profissional</div>
           ${exp.length ? exp.map(e => `
             <div style="background: white; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px; margin-bottom: 8px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -421,7 +416,7 @@ const CurriculoPreviews = {
               </div>
               <div style="font-size: 11.5px; color: #64748B; margin: 2px 0 4px 0;">${e.empresa}</div>
               ${e.descricao ? `<p style="font-size: 11.5px; color: #475569; margin: 0 0 6px 0;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #334155; margin-left: 8px;">✓ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #334155; margin-left: 8px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #4F46E5; padding: 10px 14px; border-radius: 6px; font-style: italic; font-size: 12px; color: #475569;">
@@ -431,7 +426,7 @@ const CurriculoPreviews = {
         </div>
 
         <div style="margin-bottom: 16px;">
-          <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">🎓 Formação & Certificações</div>
+          <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Formação & Certificações</div>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             ${edu.map(ed => `
               <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 6px; padding: 8px 10px;">
@@ -452,12 +447,9 @@ const CurriculoPreviews = {
 
         ${hab.length ? `
           <div>
-            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">⚡ Habilidades & Competências</div>
+            <div style="font-size: 12px; font-weight: 800; color: #4F46E5; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Habilidades & Competências</div>
             <div style="display: flex; flex-wrap: wrap; gap: 6px;">
-              ${hab.map((h, i) => {
-                const emojis = ['✨', '🚀', '💡', '🤝', '🔍', '🛡️'];
-                return `<span style="background: #EEF2FF; border: 1px solid #C7D2FE; color: #4338CA; font-weight: 600; font-size: 11px; padding: 4px 10px; border-radius: 16px;">${emojis[i % emojis.length]} ${h}</span>`;
-              }).join('')}
+              ${hab.map(h => `<span style="background: #EEF2FF; border: 1px solid #C7D2FE; color: #4338CA; font-weight: 600; font-size: 11px; padding: 4px 10px; border-radius: 16px;">${h}</span>`).join('')}
             </div>
           </div>
         ` : ''}
@@ -489,29 +481,29 @@ const CurriculoPreviews = {
 
         ${sobreMim ? `
           <div style="margin-bottom: 16px;">
-            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">❖ Sobre Mim</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Sobre Mim</h2>
             <div style="background: #F0FDF4; border-left: 3px solid #047857; padding: 8px 12px; font-size: 12px; color: #1E293B;">${sobreMim}</div>
           </div>
         ` : ''}
 
         ${obj ? `
           <div style="margin-bottom: 16px;">
-            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">❖ Objetivo Profissional</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Objetivo Profissional</h2>
             <div style="background: #F8FAFC; border-left: 3px solid #10B981; padding: 8px 12px; font-style: italic; font-size: 12px; color: #334155;">${obj}</div>
           </div>
         ` : ''}
 
         <div style="margin-bottom: 16px;">
-          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Experiência Profissional</h2>
+          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
           ${exp.length ? exp.map(e => `
             <div style="margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
                 <span style="font-weight: bold; font-size: 13px; color: #1E293B;">${e.cargo}</span>
                 <span style="font-weight: bold; font-size: 11px; color: #047857;">${e.periodo}</span>
               </div>
-              <div style="font-size: 11.5px; color: #64748B; margin-bottom: 4px;">• ${e.empresa}</div>
+              <div style="font-size: 11.5px; color: #64748B; margin-bottom: 4px;">${e.empresa}</div>
               ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #334155;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 12px;">▸ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 12px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #F8FAFC; padding: 10px 14px; border-left: 3px solid #047857; font-style: italic; font-size: 12px; color: #64748B;">
@@ -521,7 +513,7 @@ const CurriculoPreviews = {
         </div>
 
         <div style="margin-bottom: 16px;">
-          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Formação & Cursos</h2>
+          <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Formação & Cursos</h2>
           ${edu.map(ed => `
             <div style="margin-bottom: 8px;">
               <div style="font-weight: bold; color: #1E293B; font-size: 12.5px;">${ed.curso} <span style="color: #047857; font-size: 11px;">(${ed.periodo})</span></div>
@@ -539,10 +531,10 @@ const CurriculoPreviews = {
 
         ${hab.length ? `
           <div>
-            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">❖ Principais Habilidades</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #047857; border-bottom: 2px solid #047857; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Principais Habilidades</h2>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
               ${hab.map(h => `
-                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; padding: 6px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #065F46;">❖ ${h}</div>
+                <div style="background: #F0FDF4; border: 1px solid #BBF7D0; padding: 6px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #065F46;">${h}</div>
               `).join('')}
             </div>
           </div>
@@ -583,12 +575,12 @@ const CurriculoPreviews = {
         ${obj ? `
           <div style="margin-bottom: 16px;">
             <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Objetivo de Carreira</h2>
-            <div style="font-style: italic; font-size: 12px; color: #881337; padding: 4px 0;">❝ ${obj} ❞</div>
+            <div style="font-style: italic; font-size: 12px; color: #881337; padding: 4px 0;">${obj}</div>
           </div>
         ` : ''}
 
         <div style="margin-bottom: 16px;">
-          <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Trajetória Profissional</h2>
+          <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
           ${exp.length ? exp.map(e => `
             <div style="margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -597,7 +589,7 @@ const CurriculoPreviews = {
               </div>
               <div style="font-size: 12px; font-weight: 600; color: #881337; margin-bottom: 4px;">${e.empresa}</div>
               ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #3F3F46;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #52525B; margin-left: 12px;">♦ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #52525B; margin-left: 12px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #FDF2F8; padding: 10px 14px; border-left: 3px solid #881337; font-style: italic; font-size: 12px; color: #71717A;">
@@ -626,7 +618,7 @@ const CurriculoPreviews = {
           <div>
             <h2 style="font-family: Georgia, serif; font-size: 13.5px; font-weight: bold; color: #881337; border-bottom: 2px solid #881337; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Habilidades & Competências</h2>
             <div style="background: #FAFAFA; border-left: 3px solid #881337; padding: 10px 14px; font-size: 12px; color: #27272A; font-weight: 500;">
-              ${hab.join(' &nbsp; ♦ &nbsp; ')}
+              ${hab.join(' &nbsp;|&nbsp; ')}
             </div>
           </div>
         ` : ''}
@@ -658,20 +650,20 @@ const CurriculoPreviews = {
 
         ${sobreMim ? `
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;"><span style="color: #EA580C;">[01]</span> RESUMO OPERACIONAL & PERFIL</div>
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;">RESUMO OPERACIONAL & PERFIL</div>
             <div style="background: #F8FAFC; border-left: 3px solid #0F172A; padding: 8px 12px; font-size: 12px; color: #334155;">${sobreMim}</div>
           </div>
         ` : ''}
 
         ${obj ? `
           <div style="margin-bottom: 16px;">
-            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;"><span style="color: #EA580C;">[02]</span> OBJETIVO & ÁREA DE ATUAÇÃO</div>
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 8px;">OBJETIVO & ÁREA DE ATUAÇÃO</div>
             <div style="background: #FFF7ED; border-left: 3px solid #EA580C; padding: 8px 12px; font-size: 12px; color: #334155;">${obj}</div>
           </div>
         ` : ''}
 
         <div style="margin-bottom: 16px;">
-          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[03]</span> HISTÓRICO OPERACIONAL & EXPERIÊNCIA</div>
+          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;">HISTÓRICO OPERACIONAL & EXPERIÊNCIA</div>
           ${exp.length ? exp.map(e => `
             <div style="margin-bottom: 12px;">
               <div style="display: flex; justify-content: space-between; align-items: baseline;">
@@ -680,7 +672,7 @@ const CurriculoPreviews = {
               </div>
               <div style="font-size: 11px; font-weight: 700; color: #64748B; margin-bottom: 4px;">UNIDADE / EMPRESA: ${(e.empresa || '').toUpperCase()}</div>
               ${e.descricao ? `<p style="font-size: 12px; margin: 0 0 4px 0; color: #334155;">${e.descricao}</p>` : ''}
-              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 10px;">■ ${a}</div>`).join('')}
+              ${(e.atividades || []).map(a => `<div style="font-size: 11.5px; color: #475569; margin-left: 10px;">- ${a}</div>`).join('')}
             </div>
           `).join('') : `
             <div style="background: #F8FAFC; padding: 10px 14px; border-left: 3px solid #EA580C; font-style: italic; font-size: 12px; color: #64748B;">
@@ -690,7 +682,7 @@ const CurriculoPreviews = {
         </div>
 
         <div style="margin-bottom: 16px;">
-          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[04]</span> FORMAÇÃO & TREINAMENTOS</div>
+          <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;">FORMAÇÃO & TREINAMENTOS</div>
           ${edu.map(ed => `
             <div style="margin-bottom: 8px;">
               <div style="font-weight: 700; color: #0F172A; font-size: 12px;">${ed.curso} <span style="color: #EA580C; font-size: 11px;">// ${ed.periodo}</span></div>
@@ -707,10 +699,10 @@ const CurriculoPreviews = {
 
         ${hab.length ? `
           <div>
-            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;"><span style="color: #EA580C;">[05]</span> COMPETÊNCIAS OPERACIONAIS</div>
+            <div style="font-size: 12px; font-weight: 800; color: #0F172A; border-bottom: 2px solid #EA580C; padding-bottom: 3px; margin-bottom: 10px;">COMPETÊNCIAS OPERACIONAIS</div>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
               ${hab.map(h => `
-                <div style="background: #F8FAFC; border: 1px solid #CBD5E1; padding: 6px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #0F172A;">⚙️ ${h}</div>
+                <div style="background: #F8FAFC; border: 1px solid #CBD5E1; padding: 6px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; color: #0F172A;">${h}</div>
               `).join('')}
             </div>
           </div>
@@ -743,30 +735,30 @@ const CurriculoPreviews = {
 
         ${sobreMim ? `
           <div style="margin-bottom: 16px;">
-            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">● Perfil Profissional</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Perfil Profissional</h2>
             <div style="background: #ECFEFF; border-left: 3px solid #0E7490; padding: 8px 12px; font-size: 12px; color: #0F172A;">${sobreMim}</div>
           </div>
         ` : ''}
 
         ${obj ? `
           <div style="margin-bottom: 16px;">
-            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">● Objetivo de Carreira</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 8px; text-transform: uppercase;">Objetivo de Carreira</h2>
             <div style="background: #F0F9FF; border-left: 3px solid #0284C7; padding: 8px 12px; font-style: italic; font-size: 12px; color: #0F172A;">${obj}</div>
           </div>
         ` : ''}
 
         <div style="margin-bottom: 16px;">
-          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Linha do Tempo Profissional</h2>
+          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Experiência Profissional</h2>
           ${exp.length ? exp.map(e => `
             <div style="display: flex; gap: 14px; margin-bottom: 12px; border-left: 2px solid #06B6D4; padding-left: 12px; position: relative;">
               <div style="min-width: 95px; font-weight: bold; font-size: 11px; color: #0E7490; padding-top: 1px;">
-                ┃ ${e.periodo}
+                ${e.periodo}
               </div>
               <div style="flex: 1;">
                 <div style="font-weight: bold; font-size: 13px; color: #0F172A;">${e.cargo}</div>
-                <div style="font-size: 11.5px; color: #64748B; margin-bottom: 3px;">• ${e.empresa}</div>
+                <div style="font-size: 11.5px; color: #64748B; margin-bottom: 3px;">${e.empresa}</div>
                 ${e.descricao ? `<p style="font-size: 11.5px; margin: 0 0 3px 0; color: #334155;">${e.descricao}</p>` : ''}
-                ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #475569;">▸ ${a}</div>`).join('')}
+                ${(e.atividades || []).map(a => `<div style="font-size: 11px; color: #475569;">- ${a}</div>`).join('')}
               </div>
             </div>
           `).join('') : `
@@ -777,7 +769,7 @@ const CurriculoPreviews = {
         </div>
 
         <div style="margin-bottom: 16px;">
-          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Formação & Certificações</h2>
+          <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Formação & Certificações</h2>
           ${edu.map(ed => `
             <div style="margin-bottom: 8px;">
               <div style="font-weight: bold; color: #0F172A; font-size: 12px;">${ed.curso} <span style="color: #0E7490; font-size: 11px;">(${ed.periodo})</span></div>
@@ -794,10 +786,10 @@ const CurriculoPreviews = {
 
         ${hab.length ? `
           <div>
-            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">● Habilidades-Chave</h2>
+            <h2 style="font-size: 13px; font-weight: bold; color: #0E7490; border-bottom: 2px solid #0E7490; padding-bottom: 4px; margin-bottom: 10px; text-transform: uppercase;">Habilidades-Chave</h2>
             <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 6px;">
               ${hab.map(h => `
-                <div style="background: #ECFEFF; border: 1px solid #A5F3FC; padding: 5px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #0E7490;">● ${h}</div>
+                <div style="background: #ECFEFF; border: 1px solid #A5F3FC; padding: 5px 10px; border-radius: 4px; font-size: 11.5px; font-weight: 600; color: #0E7490;">${h}</div>
               `).join('')}
             </div>
           </div>
@@ -881,7 +873,7 @@ const CurriculoPreviews = {
           <div>
             <h2 style="font-size: 12px; font-weight: bold; color: #18181B; border-bottom: 1px solid #18181B; padding-bottom: 2px; margin-bottom: 6px; text-transform: uppercase;">Habilidades & Conhecimentos</h2>
             <div style="font-size: 11.5px; color: #3F3F46;">
-              ${hab.join(' • ')}
+              ${hab.join(' | ')}
             </div>
           </div>
         ` : ''}
@@ -928,7 +920,7 @@ const CurriculoPreviews = {
             <!-- Sobre Mim -->
             ${sobreMim ? `
               <div style="margin-bottom: 12px;">
-                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">👤 Sobre Mim</h3>
+                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Sobre Mim</h3>
                 <p style="margin: 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${sobreMim}</p>
               </div>
             ` : ''}
@@ -936,7 +928,7 @@ const CurriculoPreviews = {
             <!-- Objetivo Profissional -->
             ${obj ? `
               <div style="margin-bottom: 12px;">
-                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">🎯 Objetivo Profissional</h3>
+                <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin: 0 0 6px 0; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Objetivo Profissional</h3>
                 <p style="margin: 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${obj}</p>
               </div>
             ` : ''}
@@ -952,7 +944,7 @@ const CurriculoPreviews = {
                   <div style="font-size: 11px; color: #6366F1; font-weight: 600; margin-bottom: 3px;">${e.empresa}</div>
                   ${e.descricao ? `<p style="margin: 0 0 3px 0; font-size: 10.5px; line-height: 1.35; text-align: justify; color: #334155;">${e.descricao}</p>` : ''}
                   ${(e.atividades || []).map(a => `
-                    <div style="font-size: 10.5px; color: #334155; margin-left: 10px; line-height: 1.35;">▸ ${a}</div>
+                    <div style="font-size: 10.5px; color: #334155; margin-left: 10px; line-height: 1.35;">- ${a}</div>
                   `).join('')}
                 </div>
               `).join('') : `
@@ -1006,7 +998,7 @@ const CurriculoPreviews = {
 
             <!-- QR Code de Contato Rápido -->
             <div style="margin-top: 12px; padding-top: 10px; border-top: 1px dashed #CBD5E1; text-align: center;">
-              <div style="font-size: 9px; font-weight: bold; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;">📱 Contato / QR Code</div>
+              <div style="font-size: 9px; font-weight: bold; color: #64748B; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 5px;">Contato / QR Code</div>
               <div style="display: inline-block; background: #FFFFFF; padding: 4px; border: 1px solid #E2E8F0; border-radius: 6px; box-shadow: 0 1px 2px rgba(0,0,0,0.05);">
                 <img src="https://api.qrserver.com/v1/create-qr-code/?size=80x80&data=${encodeURIComponent(qrData)}" alt="QR Code Contato" style="width: 68px; height: 68px; display: block;" />
               </div>

@@ -179,11 +179,8 @@ class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
                     p_atv = cell.add_paragraph()
                     p_atv.paragraph_format.left_indent = Inches(0.12)
                     p_atv.paragraph_format.space_after = Pt(1.5)
-                    r_b = p_atv.add_run("▸ ")
-                    r_b.font.color.rgb = self.c_indigo
-                    r_b.font.size = Pt(8.5)
-                    r_t = p_atv.add_run(atv)
-                    r_t.font.size = Pt(8.5)
+                    r_t = p_atv.add_run(f"-  {atv}")
+                    r_t.font.size = Pt(9)
                     r_t.font.color.rgb = self.c_text
         elif self.curriculo.sem_experiencia_texto:
             p = cell.add_paragraph(self.curriculo.sem_experiencia_texto)
@@ -248,12 +245,9 @@ class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
             for h in self.curriculo.habilidades:
                 p_h = cell.add_paragraph()
                 p_h.paragraph_format.space_after = Pt(2)
-                r_dot = p_h.add_run("■ ")
-                r_dot.font.color.rgb = self.c_indigo
-                r_dot.font.size = Pt(7)
-                r_txt = p_h.add_run(h)
+                r_txt = p_h.add_run(f"-  {h}")
                 r_txt.font.bold = True
-                r_txt.font.size = Pt(8.5)
+                r_txt.font.size = Pt(9)
                 r_txt.font.color.rgb = self.c_text
 
         # 4. Bloco de Contato / QR Code
@@ -300,7 +294,7 @@ class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
             p_qr_title.paragraph_format.space_before = Pt(12)
             p_qr_title.paragraph_format.space_after = Pt(3)
             DocxStyleHelper.add_top_paragraph_border(p_qr_title, "CBD5E1", size="4")
-            r_title = p_qr_title.add_run("📱 CONTATO / QR CODE")
+            r_title = p_qr_title.add_run("CONTATO / QR CODE")
             r_title.font.bold = True
             r_title.font.size = Pt(8)
             r_title.font.color.rgb = self.c_muted
@@ -322,8 +316,6 @@ class CurriculoTechMidnightGenerator(AbstractCurriculoGenerator):
             p_qr = cell.add_paragraph()
             p_qr.paragraph_format.space_before = Pt(10)
             p_qr.paragraph_format.space_after = Pt(2)
-            r_qr_icon = p_qr.add_run("📱 ")
-            r_qr_icon.font.size = Pt(9)
             r_qr_lbl = p_qr.add_run("Contato & WhatsApp")
             r_qr_lbl.font.bold = True
             r_qr_lbl.font.size = Pt(8.5)
