@@ -1065,3 +1065,67 @@ function showToast(msg, type = 'info') {
     setTimeout(() => toast.remove(), 300);
   }, 3500);
 }
+
+/**
+ * Toggle "Sem Cor de Fundo"
+ * Adiciona/remove a classe .no-bg-mode no #preview-container.
+ * O CSS em app.css intercepta [data-cv-header] e [data-cv-sidebar]
+ * para remover backgrounds escuros e ajustar cores de texto.
+ * O estado persiste via localStorage.
+ */
+function toggleNoBgMode() {
+  const container = document.getElementById('preview-container');
+  const btn       = document.getElementById('btn-toggle-no-bg');
+  const icon      = document.getElementById('btn-no-bg-icon');
+  const label     = document.getElementById('btn-no-bg-label');
+
+  if (!container || !btn) return;
+
+  const isActive = container.classList.toggle('no-bg-mode');
+
+  // Persiste preferência
+  localStorage.setItem('cv_no_bg_mode', isActive ? '1' : '0');
+
+  // Atualiza visual do botão
+  if (isActive) {
+    btn.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+    btn.classList.remove('bg-white', 'text-slate-700');
+    icon.setAttribute('data-lucide', 'droplet-off');
+    if (label) label.textContent = 'Com Fundo';
+  } else {
+    btn.classList.remove('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+    btn.classList.add('bg-white', 'text-slate-700');
+    icon.setAttribute('data-lucide', 'droplet');
+    if (label) label.textContent = 'Sem Fundo';
+  }
+
+  // Re-renderiza ícone Lucide atualizado
+  if (typeof lucide !== 'undefined' && lucide.createIcons) {
+    lucide.createIcons();
+  }
+}
+
+/**
+ * Restaura o estado do toggle de fundo na inicialização da página.
+ * Chamado pelo DOMContentLoaded em index.html.
+ */
+function initNoBgMode() {
+  const saved = localStorage.getItem('cv_no_bg_mode');
+  if (saved === '1') {
+    // Simula o clique para aplicar estado ativo de forma consistente
+    const container = document.getElementById('preview-container');
+    if (container) {
+      container.classList.add('no-bg-mode');
+      // Atualiza visual do botão sem chamar o toggle (evita flip)
+      const btn   = document.getElementById('btn-toggle-no-bg');
+      const icon  = document.getElementById('btn-no-bg-icon');
+      const label = document.getElementById('btn-no-bg-label');
+      if (btn) {
+        btn.classList.add('bg-indigo-50', 'border-indigo-300', 'text-indigo-700');
+        btn.classList.remove('bg-white', 'text-slate-700');
+      }
+      if (icon) icon.setAttribute('data-lucide', 'droplet-off');
+      if (label) label.textContent = 'Com Fundo';
+    }
+  }
+}

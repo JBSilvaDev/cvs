@@ -477,6 +477,11 @@
             <i data-lucide="refresh-cw" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span>Atualizar Visualização</span>
           </button>
+          <!-- Toggle: Sem Cor de Fundo -->
+          <button id="btn-toggle-no-bg" onclick="toggleNoBgMode()" class="text-xs bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 font-semibold px-2.5 sm:px-3 py-1.5 rounded-md shadow-sm transition flex items-center gap-1.5" title="Alternar visualização com ou sem cor de fundo nos cabeçalhos">
+            <i data-lucide="droplet" class="w-3.5 h-3.5 text-indigo-600" id="btn-no-bg-icon"></i>
+            <span id="btn-no-bg-label" class="hidden sm:inline">Sem Fundo</span>
+          </button>
           <span id="preview-page-info" class="text-xs font-medium text-slate-500 bg-white/80 px-2.5 py-1.5 rounded-md border border-slate-300 shadow-sm flex items-center gap-1.5">
             <i data-lucide="file" class="w-3.5 h-3.5 text-indigo-600"></i>
             <span>1 Página</span>
@@ -568,6 +573,7 @@
       if (typeof atualizarCamposFormulario === 'function') atualizarCamposFormulario();
       if (typeof atualizarEditorJson === 'function') atualizarEditorJson(true);
       if (typeof renderizarPreview === 'function') renderizarPreview();
+      if (typeof initNoBgMode === 'function') initNoBgMode();  // restaura toggle sem fundo
 
       // Verifica status da chave de API Gemini
       console.log('%c🤖 [App] 3/5 - Checando credenciais da IA Gemini...', 'color: #3b82f6;');

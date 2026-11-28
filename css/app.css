@@ -228,3 +228,48 @@
       animation: pulse-attention 1.6s ease-in-out infinite;
       font-weight: 700;
     }
+
+    /* ============================================================
+     * MODO SEM FUNDO  (toggle "Sem Cor de Fundo")
+     * Ativado quando #preview-container tem a classe .no-bg-mode.
+     * Remove backgrounds escuros de headers/sidebars e ajusta
+     * as cores de texto para ficarem legíveis sobre fundo branco.
+     * Uma borda discreta substitui o fundo removido.
+     * ============================================================ */
+
+    /* Header principal de cada modelo (data-cv-header) */
+    #preview-container.no-bg-mode [data-cv-header] {
+      background: transparent !important;
+      background-color: transparent !important;
+      background-image: none !important;
+      box-shadow: none !important;
+      /* borda discreta que substitui o fundo */
+      border: 1.5px solid #CBD5E1 !important;
+      border-radius: 6px !important;
+      /* texto: sobrescreve white/light → escuro */
+      color: #1E293B !important;
+    }
+
+    /* Sidebar escura (data-cv-sidebar) */
+    #preview-container.no-bg-mode [data-cv-sidebar] {
+      background: transparent !important;
+      background-color: transparent !important;
+      /* borda lateral esquerda + topo/baixo discretos */
+      border: 1.5px solid #CBD5E1 !important;
+      border-radius: 4px !important;
+      color: #1E293B !important;
+    }
+
+    /* Chips/tags de habilidades com fundo colorido (data-cv-chip) */
+    #preview-container.no-bg-mode [data-cv-chip] {
+      background: transparent !important;
+      background-color: transparent !important;
+      color: #1E293B !important;
+      border: 1px solid #94A3B8 !important;
+    }
+
+    /* Textos filhos diretos que herdam cores claras do header/sidebar */
+    #preview-container.no-bg-mode [data-cv-header] *,
+    #preview-container.no-bg-mode [data-cv-sidebar] * {
+      color: #1E293B !important;
+    }

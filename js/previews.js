@@ -19,7 +19,7 @@ const CurriculoPreviews = {
 
     return `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #333; line-height: 1.5; font-size: 13px;">
-        <div style="background-color: #2C3E50; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #E74C3C; margin-bottom: 20px;">
+        <div data-cv-header style="background-color: #2C3E50; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #E74C3C; margin-bottom: 20px;">
           <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 1px;">${c.nome || ''}</h1>
           <p style="font-size: 11.5px; color: #ECF0F1; margin: 0;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
@@ -279,7 +279,7 @@ const CurriculoPreviews = {
     return `
       <div style="display: flex; min-height: 270mm; font-family: 'Segoe UI', sans-serif; font-size: 12px; margin: -32px; border-radius: 4px; overflow: hidden;">
         <!-- SIDEBAR ESQUERDA -->
-        <div style="width: 35%; background: #1E293B; color: #F8FAFC; padding: 26px 20px;">
+        <div data-cv-sidebar style="width: 35%; background: #1E293B; color: #F8FAFC; padding: 26px 20px;">
           <div style="margin-bottom: 20px;">
             <div style="font-size: 10.5px; font-weight: bold; color: #38BDF8; text-transform: uppercase; border-bottom: 1px solid #334155; padding-bottom: 4px; margin-bottom: 10px;">Contato</div>
             ${c.email ? `<div style="font-size: 9px; color: #94A3B8; font-weight: bold;">E-MAIL</div><div style="font-size: 11px; color: white; margin-bottom: 6px;">${c.email}</div>` : ''}
@@ -380,7 +380,7 @@ const CurriculoPreviews = {
 
     return `
       <div style="font-family: 'Inter', system-ui, sans-serif; color: #0F172A; line-height: 1.5; font-size: 12.5px;">
-        <div style="background: linear-gradient(135deg, #4F46E5, #7C3AED); color: white; padding: 22px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
+        <div data-cv-header style="background: linear-gradient(135deg, #4F46E5, #7C3AED); color: white; padding: 22px; border-radius: 10px; margin-bottom: 18px; box-shadow: 0 4px 6px -1px rgba(79, 70, 229, 0.2);">
           <h1 style="font-size: 24px; font-weight: 800; margin: 0 0 4px 0; letter-spacing: -0.5px;">${c.nome || ''}</h1>
           ${hab.length ? `
             <div style="font-size: 11px; font-weight: 600; color: #C7D2FE; margin: 4px 0 6px 0; letter-spacing: 0.5px;">
@@ -472,7 +472,7 @@ const CurriculoPreviews = {
 
     return `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #334155; line-height: 1.5; font-size: 13px;">
-        <div style="background-color: #064E3B; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #10B981; margin-bottom: 18px;">
+        <div data-cv-header style="background-color: #064E3B; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #10B981; margin-bottom: 18px;">
           <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.5px;">${c.nome || ''}</h1>
           <p style="font-size: 11.5px; color: #D1FAE5; margin: 0;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
@@ -641,7 +641,7 @@ const CurriculoPreviews = {
 
     return `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #1E293B; line-height: 1.5; font-size: 13px;">
-        <div style="background-color: #0F172A; color: white; padding: 20px; border-left: 6px solid #EA580C; margin-bottom: 18px; border-radius: 4px;">
+        <div data-cv-header style="background-color: #0F172A; color: white; padding: 20px; border-left: 6px solid #EA580C; margin-bottom: 18px; border-radius: 4px;">
           <h1 style="font-size: 22px; font-weight: 800; margin: 0 0 4px 0; letter-spacing: 1px;">${(c.nome || '').toUpperCase()}</h1>
           <p style="font-size: 11.5px; color: #E2E8F0; margin: 0;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;|&nbsp; ')}
@@ -726,7 +726,7 @@ const CurriculoPreviews = {
 
     return `
       <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; color: #0F172A; line-height: 1.5; font-size: 13px;">
-        <div style="background-color: #083344; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #06B6D4; margin-bottom: 18px;">
+        <div data-cv-header style="background-color: #083344; color: white; padding: 22px; text-align: center; border-radius: 6px; border-bottom: 4px solid #06B6D4; margin-bottom: 18px;">
           <h1 style="font-size: 24px; font-weight: bold; margin: 0 0 6px 0; letter-spacing: 0.5px;">${(c.nome || '').toUpperCase()}</h1>
           <p style="font-size: 11.5px; color: #CFFAFE; margin: 0;">
             ${[c.email, c.telefone, c.localidade, c.nacionalidade].filter(Boolean).join(' &nbsp;•&nbsp; ')}
@@ -901,7 +901,7 @@ const CurriculoPreviews = {
     return `
       <div style="font-family: Arial, sans-serif; color: #1E293B; line-height: 1.4; font-size: 11.5px; box-sizing: border-box;">
         <!-- Header Moderno Escuro -->
-        <div style="background: #1A1A2E; color: #FFFFFF; padding: 16px 20px; text-align: center; border-radius: 6px; margin-bottom: 14px;">
+        <div data-cv-header style="background: #1A1A2E; color: #FFFFFF; padding: 16px 20px; text-align: center; border-radius: 6px; margin-bottom: 14px;">
           <h1 style="margin: 0; font-size: 22px; font-weight: bold; text-transform: uppercase; letter-spacing: 1.5px;">${c.nome || ''}</h1>
           ${topSkills.length ? `
             <div style="font-size: 11px; font-weight: 600; color: #C7D2FE; margin: 5px 0 7px 0; letter-spacing: 0.5px;">
@@ -956,7 +956,7 @@ const CurriculoPreviews = {
           </div>
 
           <!-- Coluna Lateral (Direita - 37%) -->
-          <div style="flex: 1; background: #F4F4F5; padding: 12px; border-radius: 6px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
+          <div data-cv-sidebar style="flex: 1; background: #F4F4F5; padding: 12px; border-radius: 6px; min-width: 0; display: flex; flex-direction: column; justify-content: space-between;">
             <div>
               ${edu.length ? `
                 <div style="margin-bottom: 12px;">
@@ -989,7 +989,7 @@ const CurriculoPreviews = {
                   <h3 style="border-bottom: 2px solid #6366F1; padding-bottom: 3px; margin-bottom: 8px; font-size: 11.5px; color: #1A1A2E; text-transform: uppercase; font-weight: bold; letter-spacing: 0.8px;">Habilidades</h3>
                   <div style="display: flex; flex-wrap: wrap; gap: 4px;">
                     ${hab.map(h => `
-                      <span style="display: inline-block; background: #6366F1; color: #FFFFFF; padding: 2.5px 6px; border-radius: 4px; font-size: 9.5px; font-weight: bold; letter-spacing: 0.3px;">${h}</span>
+                      <span data-cv-chip style="display: inline-block; background: #6366F1; color: #FFFFFF; padding: 2.5px 6px; border-radius: 4px; font-size: 9.5px; font-weight: bold; letter-spacing: 0.3px;">${h}</span>
                     `).join('')}
                   </div>
                 </div>
