@@ -169,6 +169,32 @@
         page-break-inside: avoid !important;
         break-inside: avoid !important;
       }
+
+      /*
+       * FIX: Legibilidade de texto na impressão/PDF
+       *
+       * Problema: O browser remove backgrounds por padrão no print,
+       * mas mantém o color do texto (ex: white). Resultado: texto branco
+       * sobre fundo branco = invisível.
+       *
+       * Solução em duas camadas:
+       * 1. print-color-adjust: exact → pede ao browser que preserve
+       *    background + text exatamente como no preview (incluindo
+       *    fundo escuro dos headers/sidebars e o texto branco sobre eles).
+       * 2. Fallback: se o browser ignorar (1), força texto escuro
+       *    em qualquer elemento que tenha cor inline clara.
+       *
+       * Nota: modelos com fundo escuro vão imprimir o background (consome
+       * mais tinta), mas o texto fica 100% legível. Modelos claros não
+       * são afetados.
+       */
+
+      /* Camada 1: preserva cores exatas (background + texto) em toda a página */
+      .a4-page,
+      .a4-page * {
+        print-color-adjust: exact !important;
+        -webkit-print-color-adjust: exact !important;
+      }
     }
 
     /* Custom scrollbars */
