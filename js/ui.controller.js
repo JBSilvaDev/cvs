@@ -763,6 +763,85 @@ function carregarExemploJson() {
         }
       }
 
+      // Se for modelo Tech Midnight (Modelo 7: header + grade de 2 colunas)
+      if (['7', 'tech_midnight', 'midnight', 'portfolio', 'dev'].includes(String(modeloSelecionado))) {
+        const headerNode = rootNode.children[0];
+        const gridNode = rootNode.children[1];
+        if (headerNode && gridNode && gridNode.children.length >= 2) {
+          const mainCol = gridNode.children[0];
+          const sideCol = gridNode.children[1];
+          const headerHeight = headerNode.offsetHeight + 16;
+          const firstPageLimit = Math.max(200, maxInnerHeight - headerHeight);
+
+          const paginateColumnBlocks = (blocks) => {
+            const colPages = [];
+            let cur = [];
+            let curH = 0;
+            blocks.forEach(block => {
+              const bH = block.offsetHeight + 12;
+              const limit = colPages.length === 0 ? firstPageLimit : maxInnerHeight;
+              if (curH + bH <= limit || cur.length === 0) {
+                cur.push(block.outerHTML);
+                curH += bH;
+              } else {
+                colPages.push(cur);
+                cur = [block.outerHTML];
+                curH = bH;
+              }
+            });
+            if (cur.length > 0) colPages.push(cur);
+            return colPages;
+          };
+
+          const mainBlocks = Array.from(mainCol.children);
+          const sideTopBlocks = sideCol.children[0] ? Array.from(sideCol.children[0].children) : [];
+          const sideBottomBlock = sideCol.children[1] ? [sideCol.children[1]] : [];
+          const sideBlocks = [...sideTopBlocks, ...sideBottomBlock];
+
+          const mainPages = paginateColumnBlocks(mainBlocks);
+          const sidePages = paginateColumnBlocks(sideBlocks);
+          const totalPaginas = Math.max(mainPages.length, sidePages.length, 1);
+
+          const gridStyle = gridNode.getAttribute('style') || '';
+          const mainStyle = mainCol.getAttribute('style') || '';
+          const sideStyle = sideCol.getAttribute('style') || '';
+
+          document.body.removeChild(measureHost);
+
+          let htmlFinal = '';
+          for (let idx = 0; idx < totalPaginas; idx++) {
+            const numPagina = idx + 1;
+            const mainHtml = (mainPages[idx] || []).join('');
+            const sideHtml = (sidePages[idx] || []).join('');
+            const headerHtml = idx === 0 ? headerNode.outerHTML : '';
+
+            htmlFinal += `
+              <div class="a4-page-card">
+                <div class="a4-page-header-tag no-print">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>Página ${numPagina} de ${totalPaginas}</span>
+                </div>
+                <div class="a4-page text-slate-800">
+                  <div style="${rootStyle}">
+                    ${headerHtml}
+                    <div style="${gridStyle}">
+                      <div style="${mainStyle}">${mainHtml}</div>
+                      <div style="${sideStyle}">${sideHtml}</div>
+                    </div>
+                  </div>
+                  <div class="a4-page-footer-border no-print"></div>
+                </div>
+              </div>
+            `;
+          }
+
+          container.innerHTML = htmlFinal;
+          atualizarBadgePaginas(totalPaginas);
+          ajustarEscalaMobilePreview();
+          return;
+        }
+      }
+
       // Modelos padrão (1, 2, 3, 5)
       const blocks = Array.from(rootNode.children);
 
